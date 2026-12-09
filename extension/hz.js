@@ -16,9 +16,10 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = t => { t = Math.max(0, t | 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const prefs = { ap: true, py: true, en: 'shown', on: true, min: false };
-  let SEEN = new Set(), KNOWN = new Set(), QS = {};
+  let SEEN = new Set(), KNOWN = new Set(), QS = {}, TONE = false;
   const LOCAL = {};
-  chrome.storage.local.get(['prefs', 'seen', 'known', 'qs'], r => {
+  chrome.storage.local.get(['prefs', 'seen', 'known', 'qs', 'tone'], r => {
+    TONE = !!r.tone;
     Object.assign(prefs, r.prefs || {}); SEEN = new Set(r.seen || []); KNOWN = new Set(r.known || []); QS = r.qs || {};
     if (panel) syncButtons(); start();
   });
@@ -374,8 +375,10 @@
     const py = PY[c] || '', tp = strip(py);
     const ok = x => x !== c && PY[x] && strip(PY[x]) !== tp;
     if (t === 'pinyin') {
-      const o = shuffle([...(sylIndex()[tp] || [])].filter(p => p !== py)).slice(0, 2);
-      for (const x of shuffle(pool.filter(ok))) { if (o.length >= 3) break; if (!o.includes(PY[x])) o.push(PY[x]); }
+      const o = TONE ? shuffle([...(sylIndex()[tp] || [])].filter(p => p !== py)).slice(0, 2) : [];
+      const used = new Set([tp, ...o.map(strip)]);
+      const more = shuffle(pool.filter(ok)).concat(shuffle([...SEEN].filter(ok)));
+      for (const x of more) { if (o.length >= 3) break; const p = PY[x]; if (!o.includes(p) && (TONE || !used.has(strip(p)))) { o.push(p); used.add(strip(p)); } }
       return { c, t, py, ans: py, opts: shuffle([py, ...o]), sent };
     }
     let d = shuffle(pool.filter(ok)).slice(0, 3);
@@ -446,5 +449,6 @@
     if (ch.seen) { SEEN = new Set(ch.seen.newValue || []); if (V) { V.base = null; renderDiff(); } }
     if (ch.known) KNOWN = new Set(ch.known.newValue || []);
     if (ch.qs) QS = ch.qs.newValue || {};
+    if (ch.tone) TONE = !!ch.tone.newValue;
   });
 })();

@@ -18,7 +18,7 @@
     try {
       const d = JSON.parse(e.detail);
       const st = await chrome.storage.local.get('inflight');
-      const upd = { seen: d.seen || [], known: d.known || [], qs: d.qs || {}, lastSync: Date.now() };
+      const upd = { seen: d.seen || [], known: d.known || [], qs: d.qs || {}, tone: !!d.tone, lastSync: Date.now() };
       if (st.inflight && st.inflight.id === d.id) upd.inflight = null;
       await chrome.storage.local.set(upd);
       if (upd.inflight === null) { const p = (await chrome.storage.local.get('pending')).pending; if (!empty(p)) sendBatch(); }

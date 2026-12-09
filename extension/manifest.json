@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Hanzi Reader",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Tap-to-learn Chinese subtitles on YouTube, Netflix, iQIYI and Viki with pinyin, sound and English. Saves every character you watch to your Hanzi Reader notebook.",
   "permissions": ["storage"],
   "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },

@@ -368,6 +368,7 @@ details.bk{margin-top:30px}
   <p class="lead">Two ways to practise with the characters in your notebook.</p>
   <div class="pgrid">
     <div class="card l2"><h3>Review quiz</h3><p>Ten questions on characters you've seen: listen and pick, choose the pinyin, or fill the gap in a sentence. Correct answers count toward mastery.</p><div class="row"><button class="btn" data-review>Start review quiz</button></div></div>
+    <div class="card l3"><h3>Tone challenge</h3><p>Pinyin questions normally offer different syllables, so they test whether you know a character's sound. Turn this on to get same-syllable choices like mā / má / mǎ instead, for practising tone marks. It applies to quizzes here and in the Chrome extension.</p><div class="row"><button class="btn ghost" id="toneT"></button></div></div>
     <div class="card l4"><h3>Handwriting</h3><p>Get the pinyin and a sentence with a gap, then write the character in the grid and compare. It's for practice and doesn't change mastery.</p><div class="row"><button class="btn ghost" data-hw>Practise handwriting</button></div></div>
   </div>
   <div id="pracBox"></div>
@@ -807,8 +808,8 @@ function sentFor(m,c){for(const ch of m.ch)for(let pi=0;pi<ch.p.length;pi++){for
 function distract(c,py,m,n){const tp=strip(py);const ok=x=>x!==c&&(!tp||strip(pys(x)[0]||'')!==tp);
  let pool=[...new Set([...(m?stats(m).uq:[]),...Object.keys(S.c)])].filter(ok);if(pool.length<n)pool=[...new Set([...pool,...[...libTotal()].filter(ok)])];return shuffle(pool).slice(0,n)}
 function mkQ(c,t,py,sent,m){
- if(t==='pinyin'){let opts=shuffle([...(sylIndex()[strip(py)]||[])].filter(p=>p!==py)).slice(0,2);
-  const others=shuffle(distract(c,py,m,10).map(x=>pys(x)[0]).filter(p=>p&&p!==py));for(const o of others){if(opts.length>=3)break;if(!opts.includes(o))opts.push(o)}
+ if(t==='pinyin'){let opts=S.tone?shuffle([...(sylIndex()[strip(py)]||[])].filter(p=>p!==py)).slice(0,2):[];const used=new Set([strip(py),...opts.map(strip)]);
+  const others=shuffle(distract(c,py,m,12).map(x=>pys(x)[0]).filter(p=>p&&p!==py));for(const o of others){if(opts.length>=3)break;if(!opts.includes(o)&&(S.tone||!used.has(strip(o)))){opts.push(o);used.add(strip(o))}}
   return{c,t,py,ans:py,opts:shuffle([py,...opts]),sent}}
  return{c,t,py,ans:c,opts:shuffle([c,...distract(c,py,m,3)]),sent}}
 function startQuiz(m,n){let pool=m?stats(m).uq.filter(c=>S.c[c]):Object.keys(S.c);
@@ -1123,7 +1124,7 @@ function route(){const h=location.hash.slice(1)||'home';closeSheet();$('#quiz').
  const v=h.startsWith('read-')?'read':h.startsWith('watch-')?'watch':(VIEWS.includes(h)?h:'home');
  $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('nav.top a.t').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='watch'?'films':v==='read'?(byId(h.slice(5))||{}).kind==='film'?'films':'library':v)));
  if(v!=='read'&&io)io.disconnect();
- if(v==='read')openReader(h.slice(5));else if(v==='watch')openWatch(h.slice(6));else{if(v==='notebook'){bookOpen=false;deco=false;selCov=-1;bookMode=false;dkArr=false;dkSel=-1}if(v==='practice')$('#pracBox').innerHTML='';refresh();scrollTo(0,0)}}
+ if(v==='read')openReader(h.slice(5));else if(v==='watch')openWatch(h.slice(6));else{if(v==='notebook'){bookOpen=false;deco=false;selCov=-1;bookMode=false;dkArr=false;dkSel=-1}if(v==='practice'){$('#pracBox').innerHTML='';$('#toneT').textContent='Tone challenge: '+(S.tone?'on':'off')}refresh();scrollTo(0,0)}}
 addEventListener('hashchange',route);
 document.addEventListener('click',ev=>{const t=ev.target;
  const qo=t.closest('[data-qo]');if(qo){answer(+qo.dataset.qo);return}
@@ -1134,6 +1135,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const sp=t.closest('[data-say]');if(sp&&cur){const[ci,pi]=sp.dataset.say.split('.').map(Number);say(cur.ch[ci].p[pi]);return}
  const qz=t.closest('[data-quiz]');if(qz){const m=byId(qz.dataset.quiz);if(m){if(cur&&cur.id===m.id)m.ch.forEach((c,ci)=>c.p.forEach((p,pi)=>logPara(m,ci+'.'+pi,true)));save();if(W)W.v.pause();startQuiz(m,8)}return}
  if(t.closest('[data-review]')){startQuiz(null,10);return}
+ if(t.id==='toneT'){S.tone=!S.tone;save();t.textContent='Tone challenge: '+(S.tone?'on':'off');toast(S.tone?'Pinyin questions will test tone marks':'Pinyin questions will use different syllables');return}
  if(t.closest('[data-hw]')){nextPrac();return}
  const h=t.closest('ruby.h');if(h){if(W&&h.closest('#cz'))W.v.pause();openSheet(h.dataset.c,h.dataset.p);return}
  const dc=t.closest('button[data-c]');if(dc){openSheet(dc.dataset.c);return}
@@ -1176,7 +1178,7 @@ function cleanItem(it){if(!it||typeof it.id!=='string'||!EXTID.test(it.id)||!Arr
  let src=null;if(pf==='yt')src={type:'yt',id:it.id.slice(2)};else{const u=it.src&&String(it.src.url||'');if(/^https:\/\/www\.(netflix\.com|iq\.com|iqiyi\.com|viki\.com)\/[^\s"'<>]*$/.test(u))src={type:'ext',url:u}}
  const cues=it.cues.filter(c=>c&&typeof c.zh==='string'&&HAN.test(c.zh)&&isFinite(+c.s)).slice(0,4000).map(c=>({s:+c.s,e:isFinite(+c.e)?+c.e:+c.s+3,zh:String(c.zh).slice(0,300),en:String(c.en||'').slice(0,300)}));
  if(!cues.length)return null;return{id:it.id,kind:'show',genre:site,title:String(it.title||site+' video').slice(0,200),tn:'',by:String(it.by||site).slice(0,120),blurb:cues.length+' subtitle lines',level:1,cues,src}}
-function ackExt(id){const qs={};for(const[c,e]of Object.entries(S.c))if(e.q&&!e.k)qs[c]=e.q;document.dispatchEvent(new CustomEvent('hanzi-site-ack',{detail:JSON.stringify({id:id||'',seen:Object.keys(S.c),known:Object.keys(S.c).filter(c=>S.c[c].k),qs})}))}
+function ackExt(id){const qs={};for(const[c,e]of Object.entries(S.c))if(e.q&&!e.k)qs[c]=e.q;document.dispatchEvent(new CustomEvent('hanzi-site-ack',{detail:JSON.stringify({id:id||'',seen:Object.keys(S.c),known:Object.keys(S.c).filter(c=>S.c[c].k),qs,tone:!!S.tone})}))}
 function mergeExt(b){if(!b||!b.id||typeof b.id!=='string')return ackExt('');S.extB=S.extB||[];if(S.extB.includes(b.id))return ackExt(b.id);
  let nw=0,vids=0;
  for(const[c,x]of Object.entries(b.c||{})){if([...c].length!==1||!HAN.test(c)||!x||!(+x.n>0))continue;let e=S.c[c];if(!e){e=S.c[c]={n:0,s:{},f:+x.f||Date.now(),k:0,q:0};nw++}
