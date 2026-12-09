@@ -55,7 +55,7 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
   <a class="t" href="#home" data-v="home"><small>校园</small>Home</a>
   <a class="t" href="#library" data-v="library"><small>图书馆</small>Library</a>
   <a class="t" href="#films" data-v="films"><small>放映厅</small>Films</a>
-  <a class="t" href="#notebook" data-v="notebook"><small>作业本</small>Notebook</a>
+  <a class="t" href="#notebook" data-v="notebook"><small>书桌</small>Desk</a>
   <a class="t" href="#practice" data-v="practice"><small>自习室</small>Practice</a>
   <a class="t" href="#shop" data-v="shop"><small>小卖部</small>Shop</a>
   <a class="t" href="#ranks" data-v="ranks"><small>光荣榜</small>Leaderboard</a>
@@ -250,19 +250,46 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 .inv button{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px;cursor:pointer}.inv button:disabled{opacity:.35;cursor:default}.inv svg{display:block;width:100%;height:auto}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:6px}
 .tools input{min-height:42px;font-size:16px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);flex:1 1 160px;max-width:240px}
-details.bk{margin-top:30px}details.bk textarea{width:100%;min-height:90px;font:13px monospace;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+details.bk{margin-top:30px}
+.deskwrap{display:grid;justify-items:center;gap:14px;margin:4px 0 10px}
+.scene{position:relative;width:100%;max-width:980px;aspect-ratio:16/10;border-radius:26px;overflow:hidden;border:3px solid var(--line);box-shadow:0 6px 0 var(--line);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.scene.arr{touch-action:none;outline:3px dashed var(--gink);outline-offset:4px}
+.wall{position:absolute;inset:0 0 37% 0;background:repeating-linear-gradient(90deg,var(--w1) 0 46px,var(--w2) 46px 92px)}
+.win{position:absolute;left:7%;top:9%;width:24%;aspect-ratio:4/3;border-radius:10px;border:7px solid #fff;background:linear-gradient(#8fd3ff,#dff4ff);overflow:hidden;box-shadow:0 4px 0 rgb(0 0 0/.08)}
+.win::before{content:"";position:absolute;left:47%;top:0;bottom:0;width:6px;background:#fff}
+.win i{position:absolute;border-radius:50%;background:#ffc61a}
+.deskt{position:absolute;left:0;right:0;top:63%;bottom:0;background:linear-gradient(var(--d1),var(--d2));box-shadow:inset 0 7px 0 rgb(255 255 255/.28),inset 0 -12px 20px rgb(0 0 0/.12)}
+.deskt::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgb(0 0 0/.12)}
+.dk{position:absolute;transform:translate(-50%,-100%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dk svg{display:block;width:100%;height:auto;overflow:visible}
+.dk.flip svg{transform:scaleX(-1)}
+.scene.arr .dk{cursor:grab}.dk.sel{outline:3px dashed var(--brick);outline-offset:4px;border-radius:10px}
+.dkmini{position:relative;container-type:inline-size;aspect-ratio:3/4;border-radius:5px 10px 10px 5px;overflow:hidden;background:linear-gradient(90deg,rgb(0 0 0/.16) 0 7%,transparent 7%),#7cc3f2;box-shadow:0 5px 0 #4f9fd6,0 10px 16px rgb(0 0 0/.18);transform:rotate(-4deg)}
+.dkmini .ml{position:absolute;left:16%;right:9%;top:11%;background:#fff;border-radius:6px;padding:5% 3%;text-align:center;white-space:nowrap;font:19cqw/1.2 "ZCOOL KuaiLe",sans-serif;color:#f2604a;box-shadow:0 0 0 2px #f2604a inset}
+.dkmini .pl{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px rgb(0 0 0/.25))}.dkmini .pl svg{display:block;width:100%;height:auto}
+.scene.lit::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--lx) var(--ly),rgb(255 222 140/.5),transparent 42%)}
+.scene.night .wall{filter:brightness(.55)}.scene.night .deskt{filter:brightness(.7)}
+.swatch{width:40px;height:40px;border-radius:12px;border:3px solid var(--line);cursor:pointer;padding:0}.swatch.on{border-color:var(--ink)}
+@media(max-width:600px){.scene{aspect-ratio:4/3.4}}details.bk textarea{width:100%;min-height:90px;font:13px monospace;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
 @media(max-width:600px){.nbhead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nbhead .stat:first-child{grid-column:1/-1}.cells{gap:2px 5px}}
 </style>
 <main id="v-notebook" class="view" hidden><section class="band"><div class="wrap">
-  <h2 class="sec"><span class="zh">作业本</span>My notebook</h2>
-  <p class="lead">Every character you've read or watched lives in this exercise book. Your three goals count China's official common characters, so books, films and shows all count. The thick bar is characters seen; the thin green bar is characters mastered in quizzes, which get a red 优 stamp in the book.</p>
-  <div class="goals" id="goals"></div>
-  <div class="nbhead">
-    <div class="stat"><span class="sm">Characters seen anywhere</span><b id="nbAll">0</b><span class="sm" id="nbReads"></span></div>
-    <div class="stat"><span class="sm">Mastered in quizzes</span><b id="nbKnown">0</b><span class="sm" id="nbKnownC"></span></div>
-    <div class="stat"><span class="sm">Standard characters (all 8,105)</span><b id="nbStd">0</b><span class="sm" id="nbBench"></span></div>
+  <h2 class="sec"><span class="zh">书桌</span>My desk</h2>
+  <p class="lead">Your study desk. Tap the notebook to open it and flip through every character you've read or watched. Arrange the desk to move things around and choose colours; get more desk items in the campus shop. Some of them grow with your studying.</p>
+  <div class="deskwrap">
+    <div class="scene" id="scene" aria-label="Your desk"></div>
+    <div class="bknav" id="deskBar"><button class="btn" id="dkOpenNb">Open notebook</button><button class="btn ghost" id="dkArrange">Arrange desk</button></div>
+    <div class="deco" id="dkPanel" hidden>
+      <h3 style="margin:0 0 4px;font-size:22px">Arrange your desk</h3>
+      <p class="sm" style="margin:0 0 10px">Drag anything to move it. Tap an item to resize, flip or put it away. Tap an item below to put it out.</p>
+      <div class="row" id="dkTools" hidden style="margin:0 0 12px"><button class="btn ghost" data-dk="big">Bigger</button><button class="btn ghost" data-dk="small">Smaller</button><button class="btn ghost" data-dk="flip">Flip</button><button class="btn ghost" data-dk="front">To front</button><button class="btn ghost" data-dk="away">Put away</button></div>
+      <p class="sm" style="margin:0 0 6px;font-weight:800">Wall</p><div class="chips" id="dkWall" style="margin:0 0 10px"></div>
+      <p class="sm" style="margin:0 0 6px;font-weight:800">Desk</p><div class="chips" id="dkWood" style="margin:0 0 10px"></div>
+      <p class="sm" style="margin:0 0 6px;font-weight:800">Your desk items</p><div class="inv" id="dkInv"></div>
+    </div>
   </div>
-  <div class="bookarea">
+  <div class="bookarea" id="bookArea" hidden>
+    <div class="row" style="margin:0"><button class="btn ghost" id="bkBack">← Back to desk</button></div>
     <div class="tools" id="nbTools" hidden>
       <div class="chips" id="nbChips" style="margin:0"></div>
       <select id="nbSort" class="chip" aria-label="Sort"><option value="n">Most seen</option><option value="f">Newest</option><option value="py">By pinyin</option></select>
@@ -286,6 +313,14 @@ details.bk{margin-top:30px}details.bk textarea{width:100%;min-height:90px;font:1
       <div class="row" id="covTools" hidden style="margin:0 0 12px"><button class="btn ghost" data-cv="big">Bigger</button><button class="btn ghost" data-cv="small">Smaller</button><button class="btn ghost" data-cv="rot">Turn</button><button class="btn ghost" data-cv="del">Remove</button></div>
       <div class="inv" id="inv"></div>
     </div>
+  </div>
+  <h2 class="sec" style="margin-top:34px"><span class="zh">进度</span>Your progress</h2>
+  <p class="lead">Your three goals count China's official common characters, so books, films and shows all count. The thick bar is characters seen; the thin green bar is characters mastered in quizzes, which get a red 优 stamp in your notebook.</p>
+  <div class="goals" id="goals"></div>
+  <div class="nbhead">
+    <div class="stat"><span class="sm">Characters seen anywhere</span><b id="nbAll">0</b><span class="sm" id="nbReads"></span></div>
+    <div class="stat"><span class="sm">Mastered in quizzes</span><b id="nbKnown">0</b><span class="sm" id="nbKnownC"></span></div>
+    <div class="stat"><span class="sm">Standard characters (all 8,105)</span><b id="nbStd">0</b><span class="sm" id="nbBench"></span></div>
   </div>
   <details class="bk"><summary>Backup and restore</summary>
     <p class="sm">Your notebook syncs to your Claude account when you're signed in. This is a manual backup: copy the text, or paste a backup in and restore it.</p>
@@ -341,6 +376,9 @@ details.bk{margin-top:30px}details.bk textarea{width:100%;min-height:90px;font:1
    <ul><li>1 coin for every new character you see</li><li>1 coin for every subtitle line you watch</li><li>2 coins for every correct quiz answer</li><li>5 coins for every character you master</li><li>20 coins for every story or film you finish</li><li>25 coins for every milestone sticker</li></ul></div>
   <p class="lead">Coins are earned only by studying; nothing here costs real money. Sticker art is placeholder for now.</p>
   <div class="sgrid" id="shopGrid"></div>
+  <h2 class="sec">Desk items</h2>
+  <p class="lead">Decorations for your desk. Some react to your studying. Placeholder art for now.</p>
+  <div class="sgrid" id="deskGrid"></div>
   <h2 class="sec">Milestone stickers</h2>
   <p class="lead">These can't be bought. Earn them by finishing certain works and reaching goals.</p>
   <div class="sgrid" id="achGrid"></div>
@@ -649,7 +687,7 @@ function renderNB(){const K=Object.keys(S.c),k=K.length,E=Object.values(S.c),cm=
  $('#nbBench').textContent=k>std?`${k-std} more outside the list (rare or traditional)`:'Including less common and rare characters';
  $('#nbAll').textContent=k.toLocaleString();$('#nbReads').textContent=`Read ${E.reduce((s,e)=>s+e.n,0).toLocaleString()} times across books, films and shows · ${inLib} of the ${lib.size} in this site's library`;$('#nbKnown').textContent=nKnown();
  $('#nbChips').innerHTML=['All','Learning','Mastered'].map(g=>`<button class="chip${g===nbF?' on':''}" data-nb="${g}">${g}</button>`).join('');
- renderBook()}
+ renderBook();renderDesk();showBook(bookMode)}
 function cell(c,e){const p=pys(c)[0]||'';return `<button class="cell" data-c="${c}" aria-label="${c} ${esc(p)}, seen ${plural(e.n,'time')}${e.k?', mastered':''}"><span class="cpy">${esc(p)}</span><span class="chz">${c}</span><span class="cnt">×${e.n}</span>${e.k?'<i class="stamp">优</i>':''}</button>`}
 const spreadN=()=>innerWidth>=760?2:1;
 function pageHtml(pi,L,pages,pos){const head=`<div class="phead"><span>第${pi+1}页</span><span>Page ${pi+1}</span></div>`;
@@ -938,7 +976,8 @@ function earned(){const E=Object.values(S.c);return E.length+E.filter(e=>e.k).le
 const coins=()=>earned()-(S.spent||0);
 function updCoins(){const n=$('#coinN');if(n)n.textContent=coins()}
 function checkAch(){S.inv=S.inv||[];for(const a of ACH)if(!S.inv.includes(a.id)&&a.fn()>=a.goal){S.inv.push(a.id);setTimeout(()=>toast(`New sticker earned: ${a.name}! +25 coins`),1200)}}
-function renderShop(){const c=coins(),inv=S.inv||[];$('#shopCoins').textContent=c;
+function renderShop(){deskState();const c=coins(),inv=S.inv||[];$('#shopCoins').textContent=c;
+ $('#deskGrid').innerHTML=DK.map(t=>{const own=inv.includes(t.id);return `<div class="stk"><div style="width:88px;height:88px;display:grid;place-items:center">${itemSVG(t.id).replace('<svg ','<svg style="max-width:88px;max-height:88px" ')}</div><h4>${t.name}</h4><span class="ph">${t.note&&t.note!=='Wall'?esc(t.note):'Placeholder art'}</span>${own?'<span class="dn">✓ Owned</span>':c>=t.price?`<button class="btn" data-buy="${t.id}">Buy · ${t.price} coins</button>`:`<button class="btn ghost" disabled>${t.price} coins · need ${t.price-c} more</button>`}</div>`}).join('');
  $('#shopGrid').innerHTML=STK.map(t=>{const own=inv.includes(t.id);return `<div class="stk">${stickerSVG(t.id)}<h4>${t.name}</h4><span class="ph">Placeholder art</span>${own?'<span class="dn">✓ Owned</span>':c>=t.price?`<button class="btn" data-buy="${t.id}">Buy · ${t.price} coins</button>`:`<button class="btn ghost" disabled>${t.price} coins · need ${t.price-c} more</button>`}</div>`}).join('');
  $('#achGrid').innerHTML=ACH.map(a=>{const own=inv.includes(a.id),v=Math.min(a.fn(),a.goal);return `<div class="stk${own?'':' lock'}">${stickerSVG(a.id)}<h4>${a.name}</h4><span class="sm">${a.desc}</span>${own?'<span class="dn">✓ Earned</span>':`<div class="meter" style="width:100%"><i style="width:${100*v/a.goal}%"></i></div><span class="sm">${v} / ${a.goal}</span>`}</div>`}).join('')}
 function renderCover(){const cv=$('#cover');$('#covNick').textContent=S.nick||'________';$('#covN').textContent=seenCount();
@@ -978,6 +1017,70 @@ function renderRanks(){const jb=$('#joinBox');
 $('#bkCopy').onclick=()=>{const t=$('#bkT');t.value=JSON.stringify(S);t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value).then(()=>toast('Backup copied'),()=>toast('Selected: copy it manually'))};
 $('#bkLoad').onclick=()=>{try{const d=JSON.parse($('#bkT').value);if(!d.c)throw 0;S=Object.assign(FRESH(),d);migrate();save();refresh();toast('Notebook restored')}catch(e){toast('That doesn’t look like a backup')}};
 
+/* ---------- the desk ---------- */
+const WALLS={mint:['#d3f0e4','#c4e8d9'],sky:['#d9edff','#c9e3fb'],peach:['#ffe3d6','#ffd5c3'],lilac:['#e9e1fc','#ddd2f9'],butter:['#fff1c9','#ffe8ab'],night:['#2c3254','#262b4a']};
+const WOODS={oak:['#d9a066','#b97d45'],maple:['#f1cb8e','#d6ab68'],walnut:['#8c5c3e','#6d442b'],white:['#f6f1e8','#dcd2c1'],pink:['#ffc6c9','#f2a5ab']};
+const DK=[['d-lamp','Desk lamp',0,'Tap it to switch on'],['d-plant','Study plant',0,'Grows as you master characters'],['d-mug','Tea mug',0,''],
+ ['d-pens','Pencil cup',30,''],['d-books','Book stack',40,''],['d-poster','加油 poster',50,'Wall'],['d-clock','Streak clock',60,'Shows your study streak'],['d-cal','Study calendar',60,'Counts days studied this month'],
+ ['d-lights','Fairy lights',70,'Wall'],['d-cork','Corkboard',80,'Pins your newest characters'],['d-globe','Globe',90,''],['d-radio','Radio',100,'Tap it to hear a character you know'],
+ ['d-trophy','Trophy',150,'Shows your milestone stickers'],['d-cat','Lucky cat',120,'']].map(([id,name,price,note])=>({id,name,price,note}));
+const dkArt=id=>DK.find(x=>x.id===id);
+const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function streak(){const ds=new Set(S.days||[]),d=new Date();if(!ds.has(dayKey(d)))d.setDate(d.getDate()-1);let n=0;while(ds.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function monthDays(){const d=new Date(),p=d.getFullYear()+'-'+(d.getMonth()+1)+'-';return(S.days||[]).filter(x=>x.startsWith(p)).length}
+function itemSVG(id){const T=(x,y,t,sz,c,w)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" fill="${c||'#2b2440'}" font-weight="${w||700}" font-family="ZCOOL KuaiLe,Nunito,sans-serif">${t}</text>`;
+ switch(id){
+ case 'd-lamp':return `<svg viewBox="0 0 100 120"><ellipse cx="50" cy="114" rx="30" ry="6" fill="#2b2440" opacity=".2"/><rect x="28" y="104" width="44" height="12" rx="6" fill="#4d8be6"/><path d="M50 106L36 64L66 30" stroke="#4d8be6" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="36" cy="64" r="6" fill="#ffc61a"/><path d="M54 14L92 38L76 52L44 30Z" fill="#ff8a73"/><ellipse cx="84" cy="46" rx="11" ry="5" fill="#fff6c2" transform="rotate(32 84 46)"/></svg>`;
+ case 'd-plant':{const k=nKnown(),st=Math.min(5,Math.floor(k/10));const lv=[];const L=[[50,62,-20],[50,54,25],[50,46,-35],[50,40,35],[50,32,-10],[50,26,15]];for(let i=0;i<=st;i++){const[x,y,r]=L[i];lv.push(`<ellipse cx="${x+(r<0?-11:11)}" cy="${y}" rx="13" ry="6" fill="${i%2?'#3fbf7f':'#22a77e'}" transform="rotate(${r} ${x} ${y})"/>`)}
+  return `<svg viewBox="0 0 100 120"><path d="M50 84V${66-st*7}" stroke="#22a77e" stroke-width="4"/>${lv.join('')}${st>=5?'<circle cx="50" cy="22" r="8" fill="#ff8fb1"/><circle cx="50" cy="22" r="3" fill="#ffe27a"/>':''}<path d="M28 82H72L66 116H34Z" fill="#f2604a"/><rect x="25" y="78" width="50" height="9" rx="4" fill="#ff8a73"/>${T(50,104,'优×'+k,11,'#fff')}</svg>`}
+ case 'd-mug':return `<svg viewBox="0 0 100 100"><path d="M40 30C34 22 46 18 40 8M54 30C48 22 60 18 54 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/><rect x="22" y="38" width="48" height="58" rx="10" fill="#fff" stroke="#e9dcc0" stroke-width="3"/><path d="M70 52C88 52 88 80 70 80" stroke="#fff" stroke-width="8" fill="none"/>${T(46,76,'茶',26,'#22a77e')}</svg>`;
+ case 'd-pens':return `<svg viewBox="0 0 100 120"><rect x="44" y="10" width="8" height="60" rx="2" fill="#ffc61a" transform="rotate(-12 48 70)"/><rect x="52" y="6" width="8" height="64" rx="2" fill="#3f9be0" transform="rotate(8 56 70)"/><rect x="40" y="18" width="7" height="52" rx="2" fill="#f2604a" transform="rotate(-25 44 70)"/><rect x="28" y="58" width="44" height="58" rx="8" fill="#8f6bf0"/><rect x="28" y="70" width="44" height="8" fill="#fff" opacity=".35"/></svg>`;
+ case 'd-books':return `<svg viewBox="0 0 120 100"><rect x="14" y="74" width="92" height="22" rx="4" fill="#3f9be0"/><rect x="22" y="52" width="80" height="22" rx="4" fill="#f2604a"/><rect x="10" y="30" width="86" height="22" rx="4" fill="#22a77e"/><rect x="18" y="80" width="60" height="4" fill="#fff" opacity=".5"/><rect x="26" y="58" width="50" height="4" fill="#fff" opacity=".5"/>${T(52,46,'汉语',13,'#fff')}</svg>`;
+ case 'd-poster':return `<svg viewBox="0 0 100 130"><rect x="6" y="6" width="88" height="118" rx="6" fill="#fff" stroke="#f2604a" stroke-width="5"/><circle cx="50" cy="8" r="5" fill="#2b2440"/>${T(50,62,'加油',36,'#f2604a')}${T(50,96,'jiā yóu!',14,'#3f9be0','800')}</svg>`;
+ case 'd-clock':{const n=streak();return `<svg viewBox="0 0 110 90"><rect x="6" y="10" width="98" height="72" rx="18" fill="#ff8a73"/><rect x="18" y="22" width="74" height="40" rx="8" fill="#2b2440"/>${T(55,51,n+'天',24,'#7dffb0')}${T(55,76,'streak',11,'#fff','800')}<circle cx="22" cy="8" r="8" fill="#ffc61a"/><circle cx="88" cy="8" r="8" fill="#ffc61a"/></svg>`}
+ case 'd-cal':{const d=new Date();return `<svg viewBox="0 0 90 100"><rect x="6" y="10" width="78" height="86" rx="10" fill="#fff" stroke="#e9dcc0" stroke-width="3"/><rect x="6" y="10" width="78" height="26" rx="10" fill="#f2604a"/><rect x="6" y="26" width="78" height="10" fill="#f2604a"/>${T(45,30,(d.getMonth()+1)+'月',16,'#fff')}${T(45,72,monthDays(),30,'#2b2440')}${T(45,88,'days studied',9,'#6d6680','800')}<rect x="22" y="4" width="6" height="14" rx="3" fill="#2b2440"/><rect x="62" y="4" width="6" height="14" rx="3" fill="#2b2440"/></svg>`}
+ case 'd-lights':return `<svg viewBox="0 0 200 60"><path d="M4 10Q100 60 196 10" stroke="#6d6680" stroke-width="2" fill="none"/>${[20,45,70,100,130,155,180].map((x,i)=>{const y=10+50*(1-Math.pow((x-100)/96,2))*0.5;return `<circle cx="${x}" cy="${y+6}" r="6" fill="${['#ffc61a','#ff8fb1','#7dd3ff','#7dffb0'][i%4]}"/>`}).join('')}</svg>`;
+ case 'd-cork':{const r=Object.entries(S.c).sort((a,b)=>b[1].f-a[1].f).slice(0,6).map(e=>e[0]);return `<svg viewBox="0 0 160 110"><rect x="4" y="4" width="152" height="102" rx="8" fill="#c98d55" stroke="#a8703e" stroke-width="6"/>${r.map((c,i)=>{const x=14+(i%3)*48,y=14+Math.floor(i/3)*46;return `<g class="dkc" data-c="${c}" style="cursor:pointer"><rect x="${x}" y="${y}" width="40" height="38" rx="3" fill="${['#fff6a8','#ffd6e0','#d6f0ff'][i%3]}" transform="rotate(${i%2?4:-3} ${x+20} ${y+19})"/><circle cx="${x+20}" cy="${y+3}" r="3.5" fill="#f2604a"/>${T(x+20,y+30,c,22,'#2b2440','500').replace('ZCOOL KuaiLe,Nunito','Noto Serif SC,serif')}</g>`}).join('')}${r.length?'':T(80,60,'新字',22,'#fff')}</svg>`}
+ case 'd-globe':return `<svg viewBox="0 0 100 120"><path d="M20 60A32 32 0 0 0 80 60" stroke="#ffc61a" stroke-width="5" fill="none"/><circle cx="50" cy="56" r="28" fill="#3f9be0"/><path d="M34 44Q42 36 50 44T62 50Q58 62 48 60T34 44ZM56 70Q64 64 70 70Q66 78 58 78Z" fill="#7dffb0"/><rect x="47" y="84" width="6" height="18" fill="#ffc61a"/><rect x="30" y="102" width="40" height="10" rx="5" fill="#ffc61a"/></svg>`;
+ case 'd-radio':return `<svg viewBox="0 0 120 90"><path d="M84 30L104 4" stroke="#6d6680" stroke-width="3"/><rect x="6" y="28" width="108" height="58" rx="14" fill="#22a77e"/><circle cx="38" cy="57" r="19" fill="#fff6c2"/>${[0,1,2].map(i=>`<circle cx="38" cy="57" r="${5+i*5}" fill="none" stroke="#c9b97a" stroke-width="1.5"/>`).join('')}<rect x="66" y="42" width="38" height="12" rx="4" fill="#fff6c2"/><circle cx="74" cy="70" r="6" fill="#ffc61a"/><circle cx="96" cy="70" r="6" fill="#ffc61a"/></svg>`;
+ case 'd-trophy':{const n=(S.inv||[]).filter(i=>i.startsWith('a-')).length;return `<svg viewBox="0 0 100 120"><path d="M28 14H72V40C72 58 62 68 50 68C38 68 28 58 28 40Z" fill="#ffc61a"/><path d="M28 22H14C14 44 26 48 30 48M72 22H86C86 44 74 48 70 48" stroke="#ffc61a" stroke-width="6" fill="none"/><rect x="44" y="66" width="12" height="20" fill="#e8a317"/><rect x="26" y="86" width="48" height="26" rx="5" fill="#8a6a4f"/>${T(50,44,n,22,'#fff')}${T(50,104,'stickers',10,'#fff','800')}</svg>`}
+ case 'd-cat':return `<svg viewBox="0 0 100 120"><ellipse cx="50" cy="86" rx="32" ry="30" fill="#fff" stroke="#e9dcc0" stroke-width="3"/><circle cx="50" cy="48" r="28" fill="#fff" stroke="#e9dcc0" stroke-width="3"/><path d="M26 34L28 12L44 24ZM74 34L72 12L56 24Z" fill="#fff" stroke="#e9dcc0" stroke-width="3"/><path d="M30 18L32 28L38 24ZM70 18L68 28L62 24Z" fill="#ff8fb1"/><path d="M38 48Q42 44 46 48M54 48Q58 44 62 48" stroke="#2b2440" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M47 56Q50 59 53 56" stroke="#2b2440" stroke-width="2" fill="none"/><rect x="30" y="68" width="40" height="7" rx="3" fill="#f2604a"/><circle cx="50" cy="78" r="5" fill="#ffc61a"/><ellipse cx="80" cy="56" rx="10" ry="16" fill="#fff" stroke="#e9dcc0" stroke-width="3"/>${T(50,104,'福',16,'#f2604a')}</svg>`;
+ }return''}
+let dkArr=false,dkSel=-1,bookMode=false;
+function deskState(){S.desk=S.desk||{};const d=S.desk;d.wall=WALLS[d.wall]?d.wall:'sky';d.wood=WOODS[d.wood]?d.wood:'oak';
+ if(!d.items){d.items=[{id:'d-lamp',x:16,y:80,s:15},{id:'d-plant',x:84,y:82,s:12},{id:'d-mug',x:70,y:88,s:8}];S.inv=S.inv||[];for(const i of['d-lamp','d-plant','d-mug'])if(!S.inv.includes(i))S.inv.push(i)}
+ d.nb=d.nb||{x:42,y:95,s:14};return d}
+function miniCover(){return `<div class="dkmini"><div class="ml">作业本</div>${(S.cover||[]).map(p=>`<div class="pl" style="left:${p.x}%;top:${p.y}%;width:${p.s}%;transform:translate(-50%,-50%) rotate(${p.r}deg)">${stickerSVG(p.id)}</div>`).join('')}</div>`}
+function renderDesk(){const d=deskState(),sc=$('#scene');const[w1,w2]=WALLS[d.wall],[d1,d2]=WOODS[d.wood];
+ sc.style.cssText=`--w1:${w1};--w2:${w2};--d1:${d1};--d2:${d2}`;sc.classList.toggle('arr',dkArr);sc.classList.toggle('night',d.wall==='night');
+ const it=(o,i,inner)=>`<div class="dk${i===dkSel?' sel':''}${o.f?' flip':''}" data-dki="${i}" style="left:${o.x}%;top:${o.y}%;width:${o.s}%">${inner}</div>`;
+ sc.innerHTML=`<div class="wall"></div><div class="win" aria-hidden="true"><i style="left:58%;top:42%;width:40%;height:62%"></i><i style="left:66%;top:30%;width:26%;height:36%;background:#ffdd66"></i></div><div class="deskt"></div>`
+  +d.items.map((o,i)=>it(o,i,itemSVG(o.id))).join('')+it(d.nb,'nb',miniCover());
+ sc.querySelector('[data-dki="nb"]').setAttribute('aria-label','Your notebook. Open it');
+ $('#dkPanel').hidden=!dkArr;$('#dkArrange').textContent=dkArr?'Done arranging':'Arrange desk';$('#dkTools').hidden=!(dkArr&&dkSel!==-1);
+ const away=dkSel==='nb';$$('#dkTools [data-dk="away"],#dkTools [data-dk="front"],#dkTools [data-dk="flip"]').forEach(b=>b.hidden=away);
+ if(dkArr){$('#dkWall').innerHTML=Object.entries(WALLS).map(([k,v])=>`<button class="swatch${k===d.wall?' on':''}" data-wall="${k}" style="background:${v[0]}" aria-label="${k} wall"></button>`).join('');
+  $('#dkWood').innerHTML=Object.entries(WOODS).map(([k,v])=>`<button class="swatch${k===d.wood?' on':''}" data-wood="${k}" style="background:${v[0]}" aria-label="${k} desk"></button>`).join('');
+  const out=new Set(d.items.map(o=>o.id)),own=(S.inv||[]).filter(i=>i.startsWith('d-'));
+  $('#dkInv').innerHTML=own.length?own.map(id=>`<button data-dkput="${id}" ${out.has(id)?'disabled':''} aria-label="Put out ${esc(dkArt(id).name)}">${itemSVG(id)}</button>`).join(''):'<p class="sm" style="grid-column:1/-1;margin:0">Buy desk items in the campus shop.</p>'}}
+function showBook(on){bookMode=on;$('#bookArea').hidden=!on;$('.deskwrap').hidden=on;if(on){dkArr=false;dkSel=-1}}
+{const sc=$('#scene');let drag=null;
+ const ref=k=>k==='nb'?S.desk.nb:S.desk.items[+k];
+ sc.addEventListener('pointerdown',e=>{const el=e.target.closest('.dk');if(!dkArr){return}
+  if(!el){if(dkSel!==-1){dkSel=-1;renderDesk()}return}
+  const k=el.dataset.dki;dkSel=k==='nb'?'nb':+k;drag={el,r:sc.getBoundingClientRect(),moved:false,k};el.setPointerCapture(e.pointerId);
+  sc.querySelectorAll('.dk').forEach(x=>x.classList.toggle('sel',x===el));$('#dkTools').hidden=false;$$('#dkTools [data-dk="away"],#dkTools [data-dk="front"],#dkTools [data-dk="flip"]').forEach(b=>b.hidden=k==='nb');e.preventDefault()});
+ sc.addEventListener('pointermove',e=>{if(!drag)return;const o=ref(drag.k);if(!o)return;
+  o.x=Math.max(2,Math.min(98,(e.clientX-drag.r.left)/drag.r.width*100));o.y=Math.max(8,Math.min(100,(e.clientY-drag.r.top)/drag.r.height*100));
+  drag.el.style.left=o.x+'%';drag.el.style.top=o.y+'%';drag.moved=true});
+ const end=()=>{if(drag&&drag.moved)save();drag=null};sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
+ sc.addEventListener('click',e=>{if(dkArr)return;const c=e.target.closest('.dkc');if(c){openSheet(c.dataset.c);return}
+  const el=e.target.closest('.dk');if(!el)return;const k=el.dataset.dki;if(k==='nb'){showBook(true);openBook();return}
+  const o=S.desk.items[+k];if(!o)return;
+  if(o.id==='d-lamp'){const on=sc.classList.toggle('lit');sc.style.setProperty('--lx',o.x+'%');sc.style.setProperty('--ly',(o.y-8)+'%');return}
+  if(o.id==='d-radio'){const K=Object.keys(S.c);if(!K.length){toast('Read something first, then the radio has characters to play');return}const c=K[Math.random()*K.length|0];say(c);toast(`Radio: ${c} · ${pys(c)[0]||''}`);return}
+  const a=dkArt(o.id);if(a&&a.note&&a.note!=='Wall')toast(`${a.name}: ${a.note.toLowerCase()}`)})}
+
 /* ---------- routing & events ---------- */
 const VIEWS=['home','library','films','notebook','practice','shop','ranks'];
 function refresh(){const h=location.hash.slice(1)||'home';if(h==='home')renderHome();if(h==='library')renderLib();if(h==='films')renderFilms();if(h==='notebook')renderNB();if(h==='shop')renderShop();if(h==='ranks')renderRanks()}
@@ -986,7 +1089,7 @@ function route(){const h=location.hash.slice(1)||'home';closeSheet();$('#quiz').
  const v=h.startsWith('read-')?'read':h.startsWith('watch-')?'watch':(VIEWS.includes(h)?h:'home');
  $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('nav.top a.t').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='watch'?'films':v==='read'?(byId(h.slice(5))||{}).kind==='film'?'films':'library':v)));
  if(v!=='read'&&io)io.disconnect();
- if(v==='read')openReader(h.slice(5));else if(v==='watch')openWatch(h.slice(6));else{if(v==='notebook'){bookOpen=false;deco=false;selCov=-1}if(v==='practice')$('#pracBox').innerHTML='';refresh();scrollTo(0,0)}}
+ if(v==='read')openReader(h.slice(5));else if(v==='watch')openWatch(h.slice(6));else{if(v==='notebook'){bookOpen=false;deco=false;selCov=-1;bookMode=false;dkArr=false;dkSel=-1}if(v==='practice')$('#pracBox').innerHTML='';refresh();scrollTo(0,0)}}
 addEventListener('hashchange',route);
 document.addEventListener('click',ev=>{const t=ev.target;
  const qo=t.closest('[data-qo]');if(qo){answer(+qo.dataset.qo);return}
@@ -1007,10 +1110,20 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const g=t.closest('[data-g]');if(g){libF=g.dataset.g;renderLib();return}
  const nb=t.closest('[data-nb]');if(nb){nbF=nb.dataset.nb;bpage=0;renderNB();return}
  if(t.id==='bkOpen'){openBook();return}
+ if(t.id==='dkOpenNb'){showBook(true);openBook();return}
+ if(t.id==='bkBack'){bookOpen=false;deco=false;showBook(false);renderBook();renderDesk();return}
+ if(t.id==='dkArrange'){dkArr=!dkArr;dkSel=-1;renderDesk();return}
+ const wl=t.closest('[data-wall]');if(wl){S.desk.wall=wl.dataset.wall;save();renderDesk();return}
+ const wd=t.closest('[data-wood]');if(wd){S.desk.wood=wd.dataset.wood;save();renderDesk();return}
+ const dp=t.closest('[data-dkput]');if(dp){{const n=S.desk.items.length,wall=['d-poster','d-lights','d-cork'].includes(dp.dataset.dkput);S.desk.items.push({id:dp.dataset.dkput,x:wall?55+(n*11)%35:28+(n*13)%48,y:wall?42:86,s:wall?14:11})}dkSel=S.desk.items.length-1;save();renderDesk();return}
+ const dt=t.closest('[data-dk]');if(dt&&dkSel!==-1){const a=dt.dataset.dk,o=dkSel==='nb'?S.desk.nb:S.desk.items[dkSel];if(!o)return;
+  if(a==='big')o.s=Math.min(45,o.s+2);if(a==='small')o.s=Math.max(5,o.s-2);if(a==='flip')o.f=!o.f;
+  if(a==='front'){S.desk.items.push(S.desk.items.splice(dkSel,1)[0]);dkSel=S.desk.items.length-1}
+  if(a==='away'){S.desk.items.splice(dkSel,1);dkSel=-1}save();renderDesk();return}
  if(t.id==='bkClose'){bookOpen=false;renderBook();return}
  if(t.id==='bkDeco'){deco=!deco;selCov=-1;renderBook();return}
  if(t.id==='bkPrev'||t.id==='bkNext'){const sp=spreadN(),old=$$('#pages > .page').map(e=>e.outerHTML),d=t.id==='bkNext'?1:-1;bpage=Math.max(0,bpage+d*sp);renderBook(d,old);return}
- const b=t.closest('[data-buy]');if(b){const it=STK.find(x=>x.id===b.dataset.buy);S.inv=S.inv||[];if(it&&coins()>=it.price&&!S.inv.includes(it.id)){S.spent=(S.spent||0)+it.price;S.inv.push(it.id);save();renderShop();toast(`Bought ${it.name}! Put it on your notebook cover.`)}return}
+ const b=t.closest('[data-buy]');if(b){const id=b.dataset.buy,it=STK.find(x=>x.id===id)||dkArt(id);S.inv=S.inv||[];if(it&&coins()>=it.price&&!S.inv.includes(it.id)){S.spent=(S.spent||0)+it.price;S.inv.push(it.id);save();renderShop();toast(id.startsWith('d-')?`Bought ${it.name}! Put it out with Arrange desk.`:`Bought ${it.name}! Put it on your notebook cover.`)}return}
  const pl=t.closest('[data-place]');if(pl){S.cover=S.cover||[];S.cover.push({id:pl.dataset.place,x:50,y:72,s:24,r:0});selCov=S.cover.length-1;save();renderCover();return}
  const cvb=t.closest('[data-cv]');if(cvb&&selCov>=0){const p=S.cover[selCov],a=cvb.dataset.cv;if(a==='big')p.s=Math.min(60,p.s+4);if(a==='small')p.s=Math.max(10,p.s-4);if(a==='rot')p.r=(p.r+15)%360;if(a==='del'){S.cover.splice(selCov,1);selCov=-1}save();renderCover();return}
  const lc=t.closest('[data-lb]');if(lc){lbSort=lc.dataset.lb;renderRanks();return}
