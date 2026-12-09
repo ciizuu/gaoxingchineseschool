@@ -219,12 +219,20 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 .pl{position:absolute;touch-action:none;filter:drop-shadow(0 3px 3px rgb(0 0 0/.25))}.book.deco .pl{cursor:grab}.pl svg{display:block;width:100%;height:auto}
 .pl.sel{outline:2px dashed #fff;outline-offset:3px;border-radius:50%}
 .pages{display:none}
-.book.open .pages{display:grid;grid-template-columns:repeat(var(--sp,1),minmax(0,1fr));filter:drop-shadow(0 10px 0 #e9dcc0)}
-.pages.turn{animation:turn .35s ease-out}
-@keyframes turn{from{opacity:.2;transform:translateX(18px) rotateY(-8deg)}to{opacity:1;transform:none}}
+.book.open .pages{display:grid;grid-template-columns:repeat(var(--sp,1),minmax(0,1fr));position:relative;perspective:2200px;border-radius:16px;box-shadow:0 10px 0 #e9dcc0}
 .page{background:#fffdf5;color:#2b2440;border:2px solid #efe2c6;padding:12px 14px 16px;border-radius:16px}
-.pages>.page:first-child:not(:last-child){border-radius:16px 4px 4px 16px;border-right:1px solid #e4d4b2;box-shadow:inset -14px 0 18px -14px rgb(0 0 0/.18)}
-.pages>.page:last-child:not(:first-child){border-radius:4px 16px 16px 4px;border-left:0;box-shadow:inset 14px 0 18px -14px rgb(0 0 0/.18)}
+.page.pg-l{border-radius:16px 4px 4px 16px;border-right:1px solid #e4d4b2;box-shadow:inset -14px 0 18px -14px rgb(0 0 0/.18)}
+.page.pg-r{border-radius:4px 16px 16px 4px;border-left:0;box-shadow:inset 14px 0 18px -14px rgb(0 0 0/.18)}
+.leaf{position:absolute;top:0;bottom:0;z-index:3;transform-style:preserve-3d;transition:transform .66s cubic-bezier(.45,.05,.3,1)}
+.leaf.r{left:50%;width:50%;transform-origin:left center}.leaf.r.go{transform:rotateY(-180deg)}
+.leaf.l{left:0;width:50%;transform-origin:right center}.leaf.l.go{transform:rotateY(180deg)}
+.leaf.s{left:0;width:100%;transform-origin:left center;transition:transform .6s cubic-bezier(.45,.05,.3,1),opacity .6s}
+.leaf.s.go{transform:rotateY(-115deg);opacity:0}.leaf.s.in{transform:rotateY(-115deg);opacity:0}.leaf.s.in.go{transform:none;opacity:1}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.face>.page{height:100%;overflow:hidden}
+.face.front::after,.face.back::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgb(0 0 0/.12),transparent 35%);opacity:0;transition:opacity .66s}
+.leaf.go .face::after{opacity:1}
 .phead{display:flex;justify-content:space-between;font:15px "ZCOOL KuaiLe",sans-serif;color:#f2604a;border-bottom:2px solid #ffd7cf;margin-bottom:10px;padding-bottom:4px}
 .cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}
 .cell{position:relative;display:flex;flex-direction:column;align-items:center;padding:2px 0 4px;border:0;background:transparent;cursor:pointer;color:#2b2440;border-radius:10px}
@@ -643,21 +651,32 @@ function renderNB(){const K=Object.keys(S.c),k=K.length,E=Object.values(S.c),cm=
  $('#nbChips').innerHTML=['All','Learning','Mastered'].map(g=>`<button class="chip${g===nbF?' on':''}" data-nb="${g}">${g}</button>`).join('');
  renderBook()}
 function cell(c,e){const p=pys(c)[0]||'';return `<button class="cell" data-c="${c}" aria-label="${c} ${esc(p)}, seen ${plural(e.n,'time')}${e.k?', mastered':''}"><span class="cpy">${esc(p)}</span><span class="chz">${c}</span><span class="cnt">×${e.n}</span>${e.k?'<i class="stamp">优</i>':''}</button>`}
-function renderBook(turn){const bk=$('#book');bk.classList.toggle('open',bookOpen);bk.classList.toggle('deco',deco&&!bookOpen);
+const spreadN=()=>innerWidth>=760?2:1;
+function pageHtml(pi,L,pages,pos){const head=`<div class="phead"><span>第${pi+1}页</span><span>Page ${pi+1}</span></div>`;
+ if(pi>=pages)return `<div class="page ${pos}">${head}<p class="emptyp">Blank page, waiting for new characters.</p></div>`;
+ const ch=L.slice(pi*PER,pi*PER+PER);
+ return `<div class="page ${pos}">${head}${ch.length?`<div class="cells">${ch.map(([c,e])=>cell(c,e)).join('')}${'<span class="cell empty" aria-hidden="true"><span class="cpy"></span><span class="chz"></span></span>'.repeat(PER-ch.length)}</div>`:`<p class="emptyp">${seenCount()?'No characters match.':'No characters yet. Read your first lesson and they’ll appear here.'}</p>`}</div>`}
+function spreadHtml(){const L=nbList(),sp=spreadN(),pages=Math.max(1,Math.ceil(L.length/PER));bpage=Math.min(bpage,pages-1);bpage-=bpage%sp;
+ const out=[];for(let k=0;k<sp;k++)out.push(pageHtml(bpage+k,L,pages,sp===1?'pg-s':k?'pg-r':'pg-l'));return{out,pages,sp}}
+let flipT=0;
+function renderBook(dir,old){const bk=$('#book');bk.classList.toggle('open',bookOpen);bk.classList.toggle('deco',deco&&!bookOpen);
  $('#bkClosed').hidden=bookOpen;$('#bkOpenNav').hidden=!bookOpen;$('#nbTools').hidden=!bookOpen;$('#decoPanel').hidden=!(deco&&!bookOpen);
  $('#bkDeco').textContent=deco?'Done decorating':'Decorate cover';
  renderCover();if(!bookOpen)return;
- const L=nbList(),sp=innerWidth>=760?2:1,pages=Math.max(1,Math.ceil(L.length/PER));bpage=Math.min(bpage,pages-1);bpage-=bpage%sp;
- const pg=$('#pages');pg.style.setProperty('--sp',sp);let h='';
- for(let k=0;k<sp;k++){const pi=bpage+k;
-  if(pi>=pages){h+=`<div class="page"><div class="phead"><span>第${pi+1}页</span><span>Page ${pi+1}</span></div><p class="emptyp">Blank page, waiting for new characters.</p></div>`;continue}
-  const ch=L.slice(pi*PER,pi*PER+PER);
-  h+=`<div class="page"><div class="phead"><span>第${pi+1}页</span><span>Page ${pi+1}</span></div>${ch.length?`<div class="cells">${ch.map(([c,e])=>cell(c,e)).join('')}${'<span class="cell empty" aria-hidden="true"><span class="cpy"></span><span class="chz"></span></span>'.repeat(PER-ch.length)}</div>`:`<p class="emptyp">${seenCount()?'No characters match.':'No characters yet. Read your first lesson and they’ll appear here.'}</p>`}</div>`}
- pg.innerHTML=h;if(turn){pg.classList.remove('turn');void pg.offsetWidth;pg.classList.add('turn')}
+ const {out,pages,sp}=spreadHtml(),pg=$('#pages');pg.style.setProperty('--sp',sp);clearTimeout(flipT);
  $('#bkPg').textContent=sp>1&&bpage+1<pages?`Pages ${bpage+1}–${bpage+2} of ${pages}`:`Page ${bpage+1} of ${pages}`;
- $('#bkPrev').disabled=bpage===0;$('#bkNext').disabled=bpage+sp>=pages}
+ $('#bkPrev').disabled=bpage===0;$('#bkNext').disabled=bpage+sp>=pages;
+ if(!dir||!old||old.length!==sp||matchMedia('(prefers-reduced-motion:reduce)').matches){pg.innerHTML=out.join('');return}
+ let under,leaf;
+ if(sp===2){if(dir>0){under=[old[0],out[1]];leaf=`<div class="leaf r"><div class="face front">${old[1]}</div><div class="face back">${out[0]}</div></div>`}
+  else{under=[out[0],old[1]];leaf=`<div class="leaf l"><div class="face front">${old[0]}</div><div class="face back">${out[1]}</div></div>`}}
+ else{if(dir>0){under=[out[0]];leaf=`<div class="leaf s"><div class="face front">${old[0]}</div></div>`}
+  else{under=[old[0]];leaf=`<div class="leaf s in"><div class="face front">${out[0]}</div></div>`}}
+ pg.innerHTML=under.join('')+leaf;const lf=pg.querySelector('.leaf');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>lf.classList.add('go')));
+ flipT=setTimeout(()=>{pg.innerHTML=out.join('')},680)}
 function openBook(){if(bookOpen)return;deco=false;selCov=-1;const bk=$('#book');bk.classList.add('opening');
- const go=()=>{bk.classList.remove('opening');bookOpen=true;bpage=0;renderBook(true)};
+ const go=()=>{bk.classList.remove('opening');bookOpen=true;bpage=0;renderBook()};
  matchMedia('(prefers-reduced-motion:reduce)').matches?go():setTimeout(go,560)}
 
 /* ---------- reader ---------- */
@@ -990,7 +1009,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  if(t.id==='bkOpen'){openBook();return}
  if(t.id==='bkClose'){bookOpen=false;renderBook();return}
  if(t.id==='bkDeco'){deco=!deco;selCov=-1;renderBook();return}
- if(t.id==='bkPrev'||t.id==='bkNext'){const sp=innerWidth>=760?2:1;bpage=Math.max(0,bpage+(t.id==='bkNext'?sp:-sp));renderBook(true);return}
+ if(t.id==='bkPrev'||t.id==='bkNext'){const sp=spreadN(),old=$$('#pages > .page').map(e=>e.outerHTML),d=t.id==='bkNext'?1:-1;bpage=Math.max(0,bpage+d*sp);renderBook(d,old);return}
  const b=t.closest('[data-buy]');if(b){const it=STK.find(x=>x.id===b.dataset.buy);S.inv=S.inv||[];if(it&&coins()>=it.price&&!S.inv.includes(it.id)){S.spent=(S.spent||0)+it.price;S.inv.push(it.id);save();renderShop();toast(`Bought ${it.name}! Put it on your notebook cover.`)}return}
  const pl=t.closest('[data-place]');if(pl){S.cover=S.cover||[];S.cover.push({id:pl.dataset.place,x:50,y:72,s:24,r:0});selCov=S.cover.length-1;save();renderCover();return}
  const cvb=t.closest('[data-cv]');if(cvb&&selCov>=0){const p=S.cover[selCov],a=cvb.dataset.cv;if(a==='big')p.s=Math.min(60,p.s+4);if(a==='small')p.s=Math.max(10,p.s-4);if(a==='rot')p.r=(p.r+15)%360;if(a==='del'){S.cover.splice(selCov,1);selCov=-1}save();renderCover();return}
