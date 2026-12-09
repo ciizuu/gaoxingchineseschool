@@ -16,10 +16,10 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = t => { t = Math.max(0, t | 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const prefs = { ap: true, py: true, en: 'shown', on: true, min: false };
-  let SEEN = new Set(), KNOWN = new Set();
+  let SEEN = new Set(), KNOWN = new Set(), QS = {};
   const LOCAL = {};
-  chrome.storage.local.get(['prefs', 'seen', 'known'], r => {
-    Object.assign(prefs, r.prefs || {}); SEEN = new Set(r.seen || []); KNOWN = new Set(r.known || []);
+  chrome.storage.local.get(['prefs', 'seen', 'known', 'qs'], r => {
+    Object.assign(prefs, r.prefs || {}); SEEN = new Set(r.seen || []); KNOWN = new Set(r.known || []); QS = r.qs || {};
     if (panel) syncButtons(); start();
   });
   const savePrefs = () => chrome.storage.local.set({ prefs });
@@ -58,6 +58,7 @@
 
   function start() {
     const id = prefs.on ? pageId() : null;
+    Q = null;
     if (!id) { removePanel(); V = null; return; }
     if (V && V.vid === id && panel && document.contains(panel)) return;
     V = { vid: id, title: '', author: '', cues: [], en: [], mode: 'wait', idx: -1, lp: -1, logged: new Set(), tries: 0, wantTl: false, triedEn: false, tt: new Set() };
@@ -130,7 +131,7 @@
     if (han > 0.5) {
       const z = c.filter(x => HAN.test(x.t)).map(x => ({ s: x.s, e: x.e, zh: zhPart(x.t), en: enPart(x.t) }));
       if (V.mode === 'full' && V.cues.length >= z.length) return;
-      V.cues = z; V.mode = 'full'; mergeEn(); renderList(); status(''); dirty(); tick();
+      V.cues = z; V.mode = 'full'; V.base = null; mergeEn(); renderList(); renderDiff(); status(''); dirty(); tick();
       if (url && !V.en.length && !V.triedEn && !z.some(q => q.en)) { V.triedEn = true; const u = enVariant(url); if (u) send('fetch', { url: u }); }
     } else if (han < 0.1 && c.length > 3) {
       V.en = c; mergeEn(); renderList(); setCur(V.idx, true);
@@ -207,10 +208,10 @@
     if (!IS_YT) panel.className = 'hz-float';
     panel.innerHTML = `<div class="hz-top"><span class="hz-logo">字</span><b>Hanzi Reader</b><span class="hz-status"></span><span class="hz-sp"></span>
       <button data-a="ap"></button><button data-a="py"></button><button data-a="en"></button><a class="hz-nb" href="${SITE}#notebook" target="_blank" rel="noopener">My notebook ↗</a>${IS_YT ? '' : '<button data-a="min" class="hz-minb" aria-label="Minimise"></button>'}</div>
-      <div class="hz-body"><div class="hz-cur"><div class="hz-zh"></div><div class="hz-en"></div></div>
-      <div class="hz-ctl"><button data-a="prev">⏮ Previous</button><button data-a="rep">↻ Replay</button><button data-a="next">Next ⏭</button><span class="hz-count"></span></div>
+      <div class="hz-body"><div class="hz-diff" hidden></div><div class="hz-cur"><div class="hz-zh"></div><div class="hz-en"></div></div>
+      <div class="hz-ctl"><button data-a="prev">⏮ Previous</button><button data-a="rep">↻ Replay</button><button data-a="next">Next ⏭</button><button data-a="quiz" class="hz-qbtn">✎ Quiz me</button><span class="hz-count"></span></div>
       <div class="hz-pop" hidden></div>
-      <details class="hz-tl"><summary>Transcript</summary><div class="hz-list"></div></details></div>`;
+      <details class="hz-tl"><summary>Transcript</summary><div class="hz-list"></div></details></div><div class="hz-quiz" hidden></div>`;
     if (IS_YT) anchor.prepend(panel); else host().appendChild(panel);
     panel.addEventListener('click', onClick);
     syncButtons(); renderList();
@@ -292,6 +293,11 @@
     if (k === 'rep') jump(V.idx);
     if (k === 'next') jump(V.idx + 1);
     if (k === 'close') { $('.hz-pop').hidden = true; return; }
+    if (k === 'quiz') { startQuiz(); return; }
+    if (k === 'qo') { answer(+a.dataset.i); return; }
+    if (k === 'qnext') { Q.i++; renderQ(); return; }
+    if (k === 'qclose') { closeQuiz(); return; }
+    if (k === 'qhint') { const h = $('.hz-qh'); if (h) h.hidden = false; return; }
     if (['ap', 'py', 'en', 'min'].includes(k)) { savePrefs(); syncButtons(); }
   }
   document.addEventListener('keydown', e => {
@@ -302,7 +308,7 @@
   }, true);
 
   /* ---------- saving for the notebook ---------- */
-  let buf = { c: {}, lines: 0 }, ft = 0;
+  let buf = { c: {}, lines: 0 }, ft = 0, qbuf = [], doneBuf = {};
   const itemId = () => PFX + String(V.vid).replace(/[^\w-]/g, '').slice(0, 40);
   function logLine(c) {
     const id = itemId(); buf.lines++;
@@ -325,6 +331,7 @@
   }
   function flush() {
     const b = buf; buf = { c: {}, lines: 0 };
+    const qz = qbuf, dn = doneBuf; qbuf = []; doneBuf = {};
     const item = V && V.cues.length ? itemOf() : null;
     chrome.storage.local.get('pending', r => {
       const p = r.pending || {}; p.c = p.c || {}; p.items = p.items || {}; p.days = p.days || []; p.lines = p.lines || 0;
@@ -336,10 +343,99 @@
       const d = new Date(), dy = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
       if (b.lines && !p.days.includes(dy)) p.days.push(dy);
       if (item) p.items[item.id] = item;
+      p.quiz = (p.quiz || []).concat(qz).slice(-2000); p.done = Object.assign(p.done || {}, dn);
       chrome.storage.local.set({ pending: p });
     });
   }
   addEventListener('pagehide', flush);
+
+  /* ---------- difficulty ---------- */
+  const LVN = [null, 'Beginner', 'Elementary', 'Intermediate', 'Upper-intermediate', 'Advanced'];
+  function renderDiff() {
+    const d = $('.hz-diff'); if (!d || !V) return;
+    if (V.mode !== 'full' || !V.cues.length) { d.hidden = true; return; }
+    if (!V.base) V.base = new Set([...SEEN, ...Object.keys(LOCAL)]);
+    const tok = []; for (const c of V.cues) for (const ch of c.zh) if (HAN.test(ch)) tok.push(ch);
+    const uq = [...new Set(tok)], u = uq.length, lv = u < 120 ? 1 : u < 300 ? 2 : u < 550 ? 3 : u < 900 ? 4 : 5;
+    let k = 0; for (const c of tok) if (V.base.has(c)) k++;
+    const pct = tok.length ? Math.round(100 * k / tok.length) : 0, nw = uq.filter(c => !V.base.has(c)).length;
+    d.hidden = false;
+    d.innerHTML = `<span class="hz-lv hz-l${lv}">Level ${lv} · ${LVN[lv]}</span> ` + (V.base.size
+      ? `You know <b>${pct}%</b> of its characters · <b>${nw}</b> new <span class="hz-fit">${pct >= 85 ? 'Good fit' : pct >= 65 ? 'A bit of a challenge' : 'A stretch for now'}</span>`
+      : `${u} different characters · open your notebook site once to see how many you already know`);
+  }
+
+  /* ---------- end-of-video quiz ---------- */
+  let Q = null, SYL = null;
+  const strip = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ü/g, 'v');
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function sylIndex() { if (SYL) return SYL; SYL = {}; for (const p of Object.values(PY)) { const k = strip(p); (SYL[k] = SYL[k] || new Set()).add(p); } return SYL; }
+  function mk(c, t, sent, pool) {
+    const py = PY[c] || '', tp = strip(py);
+    const ok = x => x !== c && PY[x] && strip(PY[x]) !== tp;
+    if (t === 'pinyin') {
+      const o = shuffle([...(sylIndex()[tp] || [])].filter(p => p !== py)).slice(0, 2);
+      for (const x of shuffle(pool.filter(ok))) { if (o.length >= 3) break; if (!o.includes(PY[x])) o.push(PY[x]); }
+      return { c, t, py, ans: py, opts: shuffle([py, ...o]), sent };
+    }
+    let d = shuffle(pool.filter(ok)).slice(0, 3);
+    if (d.length < 3) d = d.concat(shuffle([...SEEN].filter(x => ok(x) && !d.includes(x))).slice(0, 3 - d.length));
+    if (d.length < 3) d = d.concat(shuffle([...'人大小天日月山水火口手我你他好学生中国家'].filter(x => ok(x) && !d.includes(x))).slice(0, 3 - d.length));
+    return { c, t, py, ans: c, opts: shuffle([c, ...d]), sent };
+  }
+  function startQuiz() {
+    if (!V || !V.cues.length) { flash('Subtitles haven’t loaded yet.'); return; }
+    const watched = [...V.logged].map(i => V.cues[i]).filter(Boolean);
+    const freq = {}; for (const c of watched) for (const ch of c.zh) if (HAN.test(ch) && PY[ch]) freq[ch] = (freq[ch] || 0) + 1;
+    const pool = Object.keys(freq);
+    if (watched.length < 3 || pool.length < 4) { flash('Watch a few more lines first, then take the quiz.'); return; }
+    const sc = c => (KNOWN.has(c) ? 0 : 3) + (QS[c] ? 1.5 : 0) + Math.min(2, freq[c] / 2) + Math.random() * 2.5;
+    const pick = pool.map(c => [c, sc(c)]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+    const T = ['listen', 'pinyin', 'blank'];
+    Q = { qs: shuffle(pick).map((c, i) => {
+      const sent = watched.find(q => q.zh.includes(c) && [...q.zh].filter(x => HAN.test(x)).length >= 3);
+      let t = T[i % 3]; if (t === 'blank' && !sent) t = 'pinyin';
+      return mk(c, t, sent, pool);
+    }), i: 0, res: [], newM: [], lost: [], ans: false };
+    ctl.pause(); $('.hz-body').hidden = true; $('.hz-quiz').hidden = false; renderQ();
+  }
+  function flash(t) { const s = $('.hz-status'); if (!s) return; s.textContent = t; setTimeout(() => { if (s.textContent === t) s.textContent = ''; }, 4000); }
+  function renderQ() {
+    const q = Q.qs[Q.i], n = Q.qs.length, box = $('.hz-quiz');
+    if (!q) return endQuiz();
+    let pr = '';
+    if (q.t === 'listen') pr = `<p class="hz-qk">Listen. Which character is it?</p><button class="hz-play" data-say="${q.c}">🔊 Play sound</button> <button data-a="qhint">Show pinyin</button> <span class="hz-qh" hidden>${esc(q.py)}</span>`;
+    if (q.t === 'pinyin') pr = `<p class="hz-qk">How do you say this character?</p><div class="hz-qchar">${q.c}</div>`;
+    if (q.t === 'blank') pr = `<p class="hz-qk">Which character fills the gap?</p><p class="hz-qsent">${esc(q.sent.zh).split(q.c).join('<u>　</u>')}</p>${q.sent.en ? `<p class="hz-qen">${esc(q.sent.en)}</p>` : ''}`;
+    box.innerHTML = `<div class="hz-qtop"><b>Video quiz · ${Q.i + 1} of ${n}</b><button data-a="qclose">Quit</button></div><div class="hz-qbar"><i style="width:${100 * Q.i / n}%"></i></div>${pr}
+      <div class="hz-qopts${q.t === 'pinyin' ? ' py' : ''}">${q.opts.map((o, k) => `<button class="hz-qo" data-a="qo" data-i="${k}">${esc(o)}</button>`).join('')}</div><div class="hz-qfb"></div>`;
+    Q.ans = false; if (q.t === 'listen') say(q.c);
+  }
+  function answer(k) {
+    if (!Q || Q.ans) return; Q.ans = true;
+    const q = Q.qs[Q.i], ok = q.opts[k] === q.ans; let note = '';
+    panel.querySelectorAll('.hz-qo').forEach((b, j) => { b.disabled = true; if (q.opts[j] === q.ans) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+    if (ok) { QS[q.c] = (QS[q.c] || 0) + 1; if (QS[q.c] >= 2 && !KNOWN.has(q.c)) { KNOWN.add(q.c); Q.newM.push(q.c); note = ' Mastered! 优'; } else if (!KNOWN.has(q.c)) note = ' One more correct quiz answer to master it.'; }
+    else { if (KNOWN.has(q.c)) { KNOWN.delete(q.c); Q.lost.push(q.c); note = ' It goes back to “learning”.'; } QS[q.c] = 0; }
+    Q.res.push({ c: q.c, ok }); qbuf.push({ c: q.c, ok }); dirty(); say(q.c);
+    $('.hz-qfb').innerHTML = `<div class="hz-fb ${ok ? 'ok' : 'no'}"><b>${ok ? 'Correct!' : 'Not quite.'}</b> ${q.c} is read <b>${esc(q.py)}</b>.${note}</div><button class="hz-next" data-a="qnext">${Q.i + 1 < Q.qs.length ? 'Next question' : 'See results'}</button>`;
+  }
+  function endQuiz() {
+    const n = Q.res.length, k = Q.res.filter(r => r.ok).length, pct = n ? k / n : 0;
+    if (n) { doneBuf[itemId()] = 1; dirty(); }
+    const [st, en] = pct >= 0.9 ? ['优秀', 'Excellent!'] : pct >= 0.7 ? ['良好', 'Good job!'] : pct >= 0.5 ? ['及格', 'You passed!'] : ['加油', 'Keep going!'];
+    $('.hz-quiz').innerHTML = `<div class="hz-qend"><div class="hz-stamp">${st}</div><div><div class="hz-qscore">${k} / ${n} · ${en}</div>
+      ${Q.newM.length ? `<p>Newly mastered: <b class="hz-cn">${Q.newM.join(' ')}</b></p>` : ''}${Q.lost.length ? `<p>Back to learning: <b class="hz-cn">${Q.lost.join(' ')}</b></p>` : ''}
+      <p class="hz-qen">Results go into your notebook the next time you open your Hanzi Reader site. A character is mastered after two quizzes in a row.</p>
+      <div class="hz-row"><a href="${SITE}#notebook" target="_blank" rel="noopener">Open my notebook ↗</a><button data-a="qclose">Back to the video</button></div></div></div>`;
+  }
+  function closeQuiz() { Q = null; $('.hz-quiz').hidden = true; $('.hz-body').hidden = false; }
+  document.addEventListener('ended', e => {
+    if (!e.target || e.target.tagName !== 'VIDEO' || !V || V.mode === 'wait' || Q || !panel) return;
+    if ([...V.logged].length < 3) return;
+    $('.hz-zh').innerHTML = `<span class="hz-endmsg">That’s the end! 看完了！</span> <button data-a="quiz" class="hz-qbtn">✎ Take the quiz</button>`;
+    $('.hz-en').textContent = '';
+  }, true);
 
   /* ---------- navigation ---------- */
   if (IS_YT) document.addEventListener('yt-navigate-finish', start);
@@ -347,7 +443,8 @@
   setInterval(() => { if (location.href !== lastHref) { lastHref = location.href; if (V && V.cues.length) flush(); setTimeout(start, 800); } }, 1000);
   chrome.storage.onChanged.addListener(ch => {
     if (ch.prefs && ch.prefs.newValue && ch.prefs.newValue.on !== prefs.on) { prefs.on = ch.prefs.newValue.on; start(); }
-    if (ch.seen) SEEN = new Set(ch.seen.newValue || []);
+    if (ch.seen) { SEEN = new Set(ch.seen.newValue || []); if (V) { V.base = null; renderDiff(); } }
     if (ch.known) KNOWN = new Set(ch.known.newValue || []);
+    if (ch.qs) QS = ch.qs.newValue || {};
   });
 })();

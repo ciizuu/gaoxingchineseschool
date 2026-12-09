@@ -988,15 +988,19 @@ function cleanItem(it){if(!it||typeof it.id!=='string'||!EXTID.test(it.id)||!Arr
  let src=null;if(pf==='yt')src={type:'yt',id:it.id.slice(2)};else{const u=it.src&&String(it.src.url||'');if(/^https:\/\/www\.(netflix\.com|iq\.com|iqiyi\.com|viki\.com)\/[^\s"'<>]*$/.test(u))src={type:'ext',url:u}}
  const cues=it.cues.filter(c=>c&&typeof c.zh==='string'&&HAN.test(c.zh)&&isFinite(+c.s)).slice(0,4000).map(c=>({s:+c.s,e:isFinite(+c.e)?+c.e:+c.s+3,zh:String(c.zh).slice(0,300),en:String(c.en||'').slice(0,300)}));
  if(!cues.length)return null;return{id:it.id,kind:'show',genre:site,title:String(it.title||site+' video').slice(0,200),tn:'',by:String(it.by||site).slice(0,120),blurb:cues.length+' subtitle lines',level:1,cues,src}}
-function ackExt(id){document.dispatchEvent(new CustomEvent('hanzi-site-ack',{detail:JSON.stringify({id:id||'',seen:Object.keys(S.c),known:Object.keys(S.c).filter(c=>S.c[c].k)})}))}
+function ackExt(id){const qs={};for(const[c,e]of Object.entries(S.c))if(e.q&&!e.k)qs[c]=e.q;document.dispatchEvent(new CustomEvent('hanzi-site-ack',{detail:JSON.stringify({id:id||'',seen:Object.keys(S.c),known:Object.keys(S.c).filter(c=>S.c[c].k),qs})}))}
 function mergeExt(b){if(!b||!b.id||typeof b.id!=='string')return ackExt('');S.extB=S.extB||[];if(S.extB.includes(b.id))return ackExt(b.id);
  let nw=0,vids=0;
  for(const[c,x]of Object.entries(b.c||{})){if([...c].length!==1||!HAN.test(c)||!x||!(+x.n>0))continue;let e=S.c[c];if(!e){e=S.c[c]={n:0,s:{},f:+x.f||Date.now(),k:0,q:0};nw++}
   e.n+=+x.n;for(const[id,n]of Object.entries(x.s||{}))if(EXTID.test(id)&&+n>0)e.s[id]=(e.s[id]||0)+(+n);if(+x.f&&+x.f<e.f)e.f=+x.f}
  S.lines=(S.lines||0)+(Math.max(0,+b.lines||0));for(const d of(Array.isArray(b.days)?b.days:[]))if(typeof d==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(d)){S.days=S.days||[];if(!S.days.includes(d))S.days.push(d)}
+ let qn=0,qm=0;
+ for(const r of(Array.isArray(b.quiz)?b.quiz.slice(-2000):[])){if(!r||typeof r.c!=='string'||[...r.c].length!==1||!HAN.test(r.c))continue;const e=S.c[r.c];if(!e)continue;qn++;
+  if(r.ok===true){e.q=(e.q||0)+1;S.qc=(S.qc||0)+1;if(e.q>=2&&!e.k){e.k=1;qm++}}else{if(e.k)e.k=0;e.q=0}}
+ for(const id of Object.keys(b.done||{}))if(EXTID.test(id))S.done[id]=1;
  for(const raw of Object.values(b.items||{})){const it=cleanItem(raw);if(!it)continue;const old=IMPORTS.find(x=>x.id===it.id);if(old&&old.cues&&old.cues.length>it.cues.length)continue;saveItem(it);vids++}
  S.extB.push(b.id);S.extB=S.extB.slice(-50);save();refresh();
- if(nw||vids)toast(`From the extension: ${plural(nw,'new character')}${vids?' and '+plural(vids,'video'):''} added`);ackExt(b.id)}
+ if(nw||vids||qn)toast(`From the extension: ${plural(nw,'new character')}${vids?', '+plural(vids,'video'):''}${qn?`, ${plural(qn,'quiz answer')}${qm?` (${qm} newly mastered)`:''}`:''}`);ackExt(b.id)}
 document.addEventListener('hanzi-ext-batch',e=>{let b=null;try{b=JSON.parse(e.detail)}catch(x){}mergeExt(b)});
 
 /* ---------- suggested YouTube videos listed in videos/videos.json ---------- */

@@ -16,7 +16,7 @@ List YouTube videos in `videos/videos.json` and they appear on the Films page wi
 
 ## Chrome extension (YouTube, Netflix, iQIYI, Viki)
 
-The `extension` folder is a Chrome extension that adds a Hanzi Reader panel to videos with Chinese subtitles on YouTube (under the player) and Netflix, iQIYI and Viki (floating in the corner): tap-to-hear characters with pinyin, English, auto-pause, line replay and a transcript. Characters and videos you watch are passed to the notebook the next time you open the site, and each video shows up in the Screening room with its own quiz.
+The `extension` folder is a Chrome extension that adds a Hanzi Reader panel to videos with Chinese subtitles on YouTube (under the player) and Netflix, iQIYI and Viki (floating in the corner): tap-to-hear characters with pinyin, English, auto-pause, line replay and a transcript. As soon as a video's subtitles load, the panel shows its level and how many of its characters you already know, and at the end it gives a graded quiz. Characters, videos and quiz results are passed to the notebook the next time you open the site, and each video shows up in the Screening room with its transcript.
 
 To install: download `hanzi-reader-extension.zip` from the site's Films page (or this repo) and unzip it, open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked**, and choose the `extension` folder. It works in desktop Chrome, Edge and Brave.
 
