@@ -232,8 +232,8 @@
     const en = $('.hz-en'); if (en) en.className = 'hz-en' + (prefs.en === 'blurred' ? ' hz-blur' : prefs.en === 'hidden' ? ' hz-hide' : '');
   }
   function ruby(line) {
-    return [...line].map(c => HAN.test(c)
-      ? `<ruby class="hz-h${SEEN.has(c) || LOCAL[c] ? '' : ' hz-new'}${KNOWN.has(c) ? ' hz-known' : ''}" data-c="${c}">${c}<rt>${esc(PY[c] || '')}</rt></ruby>`
+    return [...line].map((c, i) => HAN.test(c)
+      ? `<ruby class="hz-h${SEEN.has(c) || LOCAL[c] ? '' : ' hz-new'}${KNOWN.has(c) ? ' hz-known' : ''}" data-c="${c}" data-i="${i}">${c}<rt>${esc(PY[c] || '')}</rt></ruby>`
       : esc(c)).join('');
   }
   function renderList() {
@@ -271,17 +271,38 @@
   const pickVoice = () => { const vs = speechSynthesis.getVoices(); zhVoice = vs.find(x => /^zh[-_]CN/i.test(x.lang)) || vs.find(x => /^(zh|cmn)/i.test(x.lang)) || null; };
   try { pickVoice(); speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {}
   function say(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-CN'; if (zhVoice) u.voice = zhVoice; u.rate = 0.8; speechSynthesis.speak(u); } catch (e) {} }
-  function card(c) {
+  /* dictionary: CC-CEDICT, CC BY-SA 4.0 */
+  const DICT = {}, dwait = {};
+  function dshard(w) { const n = w.codePointAt(0) % 64; if (DICT[n]) return Promise.resolve(DICT[n]);
+    return dwait[n] = dwait[n] || fetch(chrome.runtime.getURL('dict/s' + String(n).padStart(2, '0') + '.json')).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => (DICT[n] = d)); }
+  async function lookup(w) { const d = await dshard(w); return Array.isArray(d[w]) ? d[w] : null; }
+  async function wordsAt(text, i) { const a = [...text], out = [];
+    for (let L = 4; L >= 2; L--) for (let j = Math.max(0, i - L + 1); j <= i && j + L <= a.length; j++) {
+      const w = a.slice(j, j + L); if (!w.every(c => HAN.test(c))) continue; const k = w.join('');
+      if (out.some(o => o.w.includes(k))) continue; const r = await lookup(k); if (r) out.push({ w: k, r }); }
+    return out.slice(0, 3); }
+  const rows = (r, p) => [...r].sort((a, b) => (b[0] === p) - (a[0] === p)).slice(0, 3).map(([py, d]) => `<div><b class="hz-mpy">${esc(py)}</b> ${esc(d)}</div>`).join('');
+  async function meaning(c, i) {
+    const box = $('.hz-mean'); if (!box) return;
+    const cue = V && V.cues[V.idx], ctxt = cue ? cue.zh : '';
+    const [r, ws] = await Promise.all([lookup(c), ctxt && i >= 0 ? wordsAt(ctxt, i) : Promise.resolve([])]);
+    if (!box.isConnected || box.dataset.c !== c) return;
+    box.innerHTML = (r ? rows(r, PY[c] || '') : '<div class="hz-where">No dictionary entry.</div>')
+      + (ws.length ? '<div class="hz-where" style="margin-top:6px;font-weight:800">Words it makes here</div>' + ws.map(o => `<div class="hz-wrow"><button data-say="${o.w}" class="hz-w">${o.w}</button><div>${rows(o.r.slice(0, 2), '')}</div></div>`).join('') : '')
+      + '<div class="hz-where" style="font-size:10px;margin-top:4px">Definitions: CC-CEDICT, CC BY-SA 4.0</div>';
+  }
+  function card(c, i) {
     const pop = $('.hz-pop'); ctl.pause();
     const where = SEEN.has(c) ? 'Already in your notebook' : LOCAL[c] ? 'New: it goes into your notebook when you open the site' : 'New character';
     pop.innerHTML = `<div class="hz-big">${c}</div><div><div class="hz-py">${esc(PY[c] || '')}</div><div class="hz-where">${where}${KNOWN.has(c) ? ' · 优 mastered' : ''}${LOCAL[c] ? ' · seen ' + LOCAL[c] + '× this session' : ''}</div>
-      <div class="hz-row"><button data-say="${c}">🔊 Play sound</button><a href="https://www.mdbg.net/chinese/dictionary?page=worddict&wdqb=${encodeURIComponent(c)}" target="_blank" rel="noopener">Meaning ↗</a><button data-a="close">Close</button></div></div>`;
-    pop.hidden = false; say(c);
+      <div class="hz-mean" data-c="${c}">Looking up…</div>
+      <div class="hz-row"><button data-say="${c}">🔊 Play sound</button><button data-a="close">Close</button></div></div>`;
+    pop.hidden = false; say(c); meaning(c, i);
   }
   function onClick(e) {
     e.stopPropagation();
     const t = e.target;
-    const h = t.closest('ruby[data-c]'); if (h) { card(h.dataset.c); return; }
+    const h = t.closest('ruby[data-c]'); if (h) { card(h.dataset.c, h.closest('.hz-zh') ? +h.dataset.i : -1); return; }
     const s = t.closest('[data-say]'); if (s) { say(s.dataset.say); return; }
     const ln = t.closest('[data-ln]'); if (ln) { jump(+ln.dataset.ln); return; }
     const a = t.closest('[data-a]'); if (!a) { if (t.closest('.hz-en')) t.closest('.hz-en').classList.remove('hz-blur'); return; }

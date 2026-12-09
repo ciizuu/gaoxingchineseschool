@@ -10,6 +10,10 @@ A cute, campus-themed website for learning to read and write simplified Mandarin
 
 Everything is in one file, `index.html`. Progress is saved in the browser. The honor board (leaderboard) and account sync only work on the Claude-hosted version.
 
+## Dictionary
+
+Tapping any character shows its English meanings and the words it forms in that sentence, on the site and in the extension. The definitions come from [CC-CEDICT](https://cc-cedict.org/wiki/) (CC BY-SA 4.0), split into small files in `dict/` that load as needed; see `dict/README.md`. Built with `tools/makedict.py`.
+
 ## Classic novels
 
 `books/` holds full public-domain novels split into one JSON file per chapter, which the site loads only when a chapter is opened. They're built with `tools/makebook.py` from a plain-text edition: it removes the e-book header and footer, splits the chapters, rejoins wrapped lines into paragraphs and converts traditional characters to simplified using the dictionaries from [OpenCC](https://github.com/BYVoid/OpenCC) (Apache License 2.0).

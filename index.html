@@ -472,6 +472,10 @@ details.bk{margin-top:30px}
 .shead .pyb{font-size:38px}
 .mast{display:inline-block;margin:6px 0 10px;padding:6px 12px;border-radius:12px;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--mint) 16%,var(--card))}
 .mast.lrn{background:color-mix(in srgb,var(--sky) 14%,var(--card))}
+.mean{margin:16px 0 4px;padding:12px 14px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:4px 0}.mrow p{margin:0 0 4px;font-size:15px;line-height:1.45}
+.mhz{font:500 34px/1 "Noto Serif SC",serif;color:var(--brick)}.mpy{font-weight:900;color:var(--sky);margin-right:4px}
+.mw{font:500 22px "Noto Serif SC",serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:2px 8px;cursor:pointer;white-space:nowrap}
 .srcs{list-style:none;padding:0;margin:10px 0}.srcs li{padding:12px 0;border-top:2px dotted var(--line)}
 .srcs a{color:var(--ink);font-weight:800;cursor:pointer;text-decoration:underline;text-decoration-color:var(--grid);text-decoration-thickness:2px}
 .ex{margin:6px 0 0;font:18px/1.7 "Noto Serif SC",serif;cursor:pointer}.ex mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
@@ -762,7 +766,7 @@ function openBook(){if(bookOpen)return;deco=false;selCov=-1;const bk=$('#book');
 
 /* ---------- reader ---------- */
 let pyOn=true,enOn=true,io=null,seenP=new Set(),cur=null,goCh=null;
-function rubyize(p){const a=[...p],y=pys(p);return a.map((c,i)=>HAN.test(c)?`<ruby class="h${S.c[c]?'':' nw'}" data-c="${c}" data-p="${esc(y[i])}">${c}<rt>${esc(y[i])||'&nbsp;'}</rt></ruby>`:esc(c)).join('')}
+function rubyize(p){const a=[...p],y=pys(p);return a.map((c,i)=>HAN.test(c)?`<ruby class="h${S.c[c]?'':' nw'}" data-c="${c}" data-i="${i}" data-p="${esc(y[i])}">${c}<rt>${esc(y[i])||'&nbsp;'}</rt></ruby>`:esc(c)).join('')}
 function endBox(m){return `<p style="margin:0 0 4px;font:22px 'ZCOOL KuaiLe',sans-serif">${S.done[m.id]?'You finished this one!':m.kind==='film'?'Read the guide? Watch the film, then take the quiz.':'Reached the end? Time for a quick quiz!'}</p><p class="sm" style="margin:0 0 12px">The quiz checks which characters you really know. That's the only way to master them.</p><button class="btn" data-quiz="${m.id}">${S.done[m.id]?'Retake the quiz':'Take the end-of-story quiz'}</button>`}
 function openReader(id){const mm=id.match(/^([a-z]+)-(\d+)$/);if(mm&&!CHAP[id]){const bk=byId(mm[1]);if(bk&&bk.lazy){openChapter(bk,+mm[2]);return}}
  const m=byId(id);if(!m){location.hash='library';return}if(m.lazy){renderToc(m);return}cur=m;seenP=new Set();
@@ -797,23 +801,39 @@ function renderToc(bk){cur=null;if(io)io.disconnect();const c=cov(bk),done=chDon
 function logPara(m,k,quiet){if(seenP.has(k))return 0;seenP.add(k);const[ci,pi]=k.split('.').map(Number);let nw=0;
  for(const c of m.ch[ci].p[pi])if(HAN.test(c)&&log(c,m.src||m.id))nw++;if(!quiet){save();if(nw)toast(`+${plural(nw,'new character')} saved to your notebook`)}return nw}
 
+
+/* ---------- dictionary (CC-CEDICT, CC BY-SA 4.0) ---------- */
+const DICT={},dictWait={};
+function dshard(w){const n=w.codePointAt(0)%64;if(DICT[n])return Promise.resolve(DICT[n]);
+ return dictWait[n]=dictWait[n]||fetch('dict/s'+String(n).padStart(2,'0')+'.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>(DICT[n]=d))}
+async function lookup(w){const d=await dshard(w);const r=d[w];return Array.isArray(r)?r:null}
+async function wordsAt(text,i){const a=[...text],out=[];
+ for(let L=4;L>=2;L--)for(let j=Math.max(0,i-L+1);j<=i&&j+L<=a.length;j++){const w=a.slice(j,j+L);if(!w.every(c=>HAN.test(c)))continue;const k=w.join('');if(out.some(o=>o.w.includes(k)))continue;const r=await lookup(k);if(r)out.push({w:k,r})}
+ return out.slice(0,3)}
+const defRows=(r,p)=>[...r].sort((a,b)=>(b[0]===p)-(a[0]===p)).map(([py,d])=>`<p><span class="mpy">${esc(py)}</span> ${esc(d)}</p>`).join('');
+async function fillMeaning(c,p,ctx){const el=$('#mean');if(!el)return;
+ const[r,ws]=await Promise.all([lookup(c),ctx?wordsAt(ctx.text,ctx.i):Promise.resolve([])]);
+ if(!el.isConnected||el.dataset.c!==c)return;
+ el.innerHTML=(r?`<div class="mrow"><span class="mhz">${c}</span><div>${defRows(r,p)}</div></div>`:'<p class="sm" style="margin:0">No dictionary entry for this character.</p>')
+  +(ws.length?`<p class="sm" style="margin:12px 0 4px;font-weight:800">Words it makes here</p>`+ws.map(o=>`<div class="mrow"><button class="mw" data-sayc="${o.w}" aria-label="Hear ${o.w}">${o.w}</button><div>${defRows(o.r.slice(0,2),'')}</div></div>`).join(''):'')
+  +`<p class="sm" style="margin:10px 0 0;font-size:11px">Definitions from <a href="https://cc-cedict.org/wiki/" target="_blank" rel="noopener">CC-CEDICT</a>, CC BY-SA 4.0.</p>`}
 /* ---------- character sheet ---------- */
 function examples(m,c){if(m.lazy){const out=[];for(const x of Object.values(CHAP))if(x.src===m.id)for(const e of examples(x,c)){if(out.length<2)out.push(Object.assign(e,{go:x.id}))}return out}const out=[];m.ch.forEach((ch,ci)=>ch.p.forEach((p,pi)=>p.split(/(?<=[。！？；])/).forEach(s=>{if(s.includes(c)&&out.length<2)out.push({ci,s,h:esc(s).split(c).join(`<mark>${c}</mark>`),e:ch.e&&ch.e[pi]})})));return out}
 function mastLine(e){if(!e)return'';if(e.k)return'<span class="mast">优 Mastered: correct in 2 quizzes in a row</span>';
  return `<span class="mast lrn">Learning: ${e.q?'1 more correct quiz answer to master it':'answer it right in 2 quizzes in a row to master it'}</span>`}
-function openSheet(c,p){const e=S.c[c];p=p||pys(c)[0]||'';say(c);
+function openSheet(c,p,ctx){const e=S.c[c];p=p||pys(c)[0]||'';say(c);
  const src=e?Object.entries(e.s).sort((a,b)=>b[1]-a[1]):[];
  $('#sheet').innerHTML=`<div class="shead"><div class="bigc">${c}</div><div><div class="pyb">${esc(p)}</div>
  <p class="sm" style="margin:2px 0 0;font-weight:800">${(t=>t===1?'Common character: one of the 3,500 used most':t===2?'Standard character, second tier (less common)':t===3?'Standard character, third tier (rare)':'Outside the standard list (rare or traditional)')(tierOf(c))}</p><p class="sm" style="margin:2px 0 0">${e?`Seen ${plural(e.n,'time')} in ${src.length} ${src.length===1?'work':'works'} · first seen ${new Date(e.f).toLocaleDateString()}`:'Not in your notebook yet'}</p>${mastLine(e)}
  <div class="row" style="margin:0"><button class="btn" data-sayc="${c}">${SPK} Play sound</button>
- <a class="btn ghost" href="https://www.mdbg.net/chinese/dictionary?page=worddict&wdqb=${encodeURIComponent(c)}" target="_blank" rel="noopener">Look up meaning</a>
  <button class="btn ghost" id="shX">Close</button></div></div></div>
+ <div class="mean" id="mean" data-c="${c}"><p class="sm" style="margin:0">Looking up the meaning…</p></div>
  <h3 style="margin:22px 0 4px;font-size:22px">Where you've seen it</h3>
  <ul class="srcs">${src.map(([id,n])=>{const m=byId(id);if(!m)return'';return `<li><a data-go="${id}" data-ch="0"><span class="cn">${esc(m.title)}</span> ${esc(m.tn||'')}</a> <span class="sm">${m.kind==='film'?'Film':m.kind==='show'?'Your video':'Book'} · Level ${m.level} · ${plural(n,'time')}</span>${examples(m,c).map(x=>`<p class="ex" data-go="${x.go||id}" data-ch="${x.ci}">${x.h} <button class="spk" data-sayc="${esc(x.s)}" aria-label="Hear this sentence">${SPK}</button></p>${x.e?`<p class="exe">${esc(x.e)}</p>`:''}`).join('')}</li>`}).join('')||'<li class="sm">Read a text that contains it and it will show up here.</li>'}</ul>
  <h3 style="margin:22px 0 4px;font-size:22px">Trace it</h3><p class="sm" style="margin:0 0 8px">Write over the grey character with your finger or mouse, then turn the guide off and try from memory.</p>
  <div class="tz" id="sPad"><span class="gh">${c}</span><canvas></canvas></div>
  <div class="row"><button class="btn ghost" id="sClr">Clear</button><button class="btn ghost" id="sGh">Guide: on</button></div>`;
- $('#scrim').hidden=false;mountPad($('#sPad'));
+ $('#scrim').hidden=false;mountPad($('#sPad'));fillMeaning(c,p,ctx);
  $('#shX').onclick=closeSheet;$('#sClr').onclick=()=>$('#sPad').clear();
  $('#sGh').onclick=ev=>{const g=$('#sPad .gh');const off=g.style.visibility==='hidden';g.style.visibility=off?'':'hidden';ev.target.textContent='Guide: '+(off?'on':'off')}}
 function closeSheet(){$('#scrim').hidden=true}
@@ -1160,7 +1180,10 @@ document.addEventListener('click',ev=>{const t=ev.target;
  if(t.closest('[data-review]')){startQuiz(null,10);return}
  if(t.id==='toneT'){S.tone=!S.tone;save();t.textContent='Tone challenge: '+(S.tone?'on':'off');toast(S.tone?'Pinyin questions will test tone marks':'Pinyin questions will use different syllables');return}
  if(t.closest('[data-hw]')){nextPrac();return}
- const h=t.closest('ruby.h');if(h){if(W&&h.closest('#cz'))W.v.pause();openSheet(h.dataset.c,h.dataset.p);return}
+ const h=t.closest('ruby.h');if(h){let ctx=null;const i=+h.dataset.i;
+  if(h.closest('#cz')){if(W){W.v.pause();const q=(W.m.cues||[])[W.idx];if(q)ctx={text:q.zh,i}}}
+  else{const pa=h.closest('.para');if(pa&&cur&&pa.dataset.k){const[ci,pi]=pa.dataset.k.split('.').map(Number);ctx={text:cur.ch[ci].p[pi],i}}else if(pa){ctx={text:[...pa.childNodes].map(n=>n.nodeType===3?n.nodeValue:(n.dataset&&n.dataset.c)||'').join(''),i}}}
+  openSheet(h.dataset.c,h.dataset.p,ctx);return}
  const dc=t.closest('button[data-c]');if(dc){openSheet(dc.dataset.c);return}
  const go=t.closest('[data-go]');if(go){goCh=+go.dataset.ch;closeSheet();const id=go.dataset.go;if(location.hash==='#read-'+id)openReader(id);else location.hash='read-'+id;return}
  const toc=t.closest('[data-toc]');if(toc){$('#ch'+toc.dataset.toc).scrollIntoView({behavior:'smooth'});return}

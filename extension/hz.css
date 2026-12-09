@@ -57,3 +57,7 @@ html[dark] #hzr{--hz-bg:#1f2434;--hz-card:#141826;--hz-ink:#f1ecff;--hz-mute:#aa
 .hz-qscore{font-size:22px;font-weight:900}.hz-cn{font:500 20px "Noto Serif SC",serif}
 .hz-endmsg{font:700 20px Nunito,sans-serif}
 #hzr.hz-min .hz-quiz{display:none}
+.hz-pop{align-items:flex-start}
+.hz-mean{margin:6px 0 2px;font-size:14px;line-height:1.45;max-width:520px}.hz-mpy{color:var(--hz-blue)}
+.hz-wrow{display:flex;gap:8px;align-items:flex-start;margin-top:4px}
+#hzr .hz-w{font:500 18px "Noto Serif SC",serif;padding:2px 8px;min-height:0}
