@@ -10,6 +10,12 @@ A cute, campus-themed website for learning to read and write simplified Mandarin
 
 Everything is in one file, `index.html`. Progress is saved in the browser. The honor board (leaderboard) and account sync only work on the Claude-hosted version.
 
+## Classic novels
+
+`books/` holds full public-domain novels split into one JSON file per chapter, which the site loads only when a chapter is opened. They're built with `tools/makebook.py` from a plain-text edition: it removes the e-book header and footer, splits the chapters, rejoins wrapped lines into paragraphs and converts traditional characters to simplified using the dictionaries from [OpenCC](https://github.com/BYVoid/OpenCC) (Apache License 2.0).
+
+- 西游记 Journey to the West: 100 chapters
+
 ## Suggested videos
 
 List YouTube videos in `videos/videos.json` and they appear on the Films page with a button to watch them on YouTube, where the Chrome extension adds interactive subtitles. The site never stores anyone's subtitles. See [`videos/README.md`](videos/README.md).
