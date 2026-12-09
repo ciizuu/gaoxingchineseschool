@@ -395,7 +395,7 @@ details.bk{margin-top:30px}
 <main id="v-shop" class="view" hidden><section class="band"><div class="wrap">
   <h2 class="sec"><span class="zh">小卖部</span>Campus shop</h2>
   <div class="wallet"><div><span style="font-weight:800">Your coins</span><br><b id="shopCoins">0</b></div>
-   <ul><li>1 coin for every new character you see</li><li>1 coin for every subtitle line you watch</li><li>2 coins for every correct quiz answer</li><li>5 coins for every character you master</li><li>20 coins for every story or film you finish</li><li>25 coins for every milestone sticker</li></ul></div>
+   <ul><li>1 coin for every quiz question you get right</li><li>3 coins for every character you master</li><li>10 coins for every story, film or episode you finish (by taking its quiz)</li></ul></div>
   <p class="lead">Coins are earned only by studying; nothing here costs real money. Sticker art is placeholder for now.</p>
   <div class="sgrid" id="shopGrid"></div>
   <h2 class="sec">Desk items</h2>
@@ -685,7 +685,7 @@ function renderHome(){const k=seenCount(),cm=nCommon();
  <h2 class="sec"><span class="zh">指南</span>How it works</h2><div class="shelf">
  <div class="card l1"><h3>1. Read and listen</h3><p>Pinyin sits above every character and English below every line. Tap any character to hear it. Yellow ones are new to you, and every character you read goes into your notebook.</p></div>
  <div class="card l2"><h3>2. Take the quiz</h3><p>Each story and film ends with a short quiz. Answer a character correctly in two quizzes in a row and it gets a red 优 stamp: mastered.</p></div>
- <div class="card l4"><h3>3. Collect and decorate</h3><p>Earn coins and milestone stickers as you learn, spend them in the campus shop, and decorate your exercise book's cover.</p></div></div>`}
+ <div class="card l4"><h3>3. Collect and decorate</h3><p>Earn coins by getting quiz answers right, mastering characters and finishing stories and films, plus milestone stickers as you learn. Then spend them in the campus shop on desk items and stickers for your notebook.</p></div></div>`}
 const GEN=['All','Starter','Easy reader','Classical poetry','Classical prose','Modern fiction'];
 const SHELVES=[['Starter','入门'],['Easy reader','故事'],['Classical poetry','古诗'],['Classical prose','古文'],['Modern fiction','白话小说'],['My import','我的书']];
 const SPC={'Starter':['#22b07f','#178a62'],'Easy reader':['#ff9f2e','#d97f14'],'Classical poetry':['#3f9be0','#2a7cbf'],'Classical prose':['#8a6a4f','#6a4f39'],'Modern fiction':['#f2604a','#c9432f'],'My import':['#8f6bf0','#6e4fd1']};
@@ -820,7 +820,7 @@ function startQuiz(m,n){let pool=m?stats(m).uq.filter(c=>S.c[c]):Object.keys(S.c
  const T=['listen','pinyin','blank'];
  const qs=shuffle(pick).map((c,i)=>{const src=m||byId(Object.keys(S.c[c].s)[0]);const sent=src&&sentFor(src,c);const py=(sent&&sent.py)||pys(c)[0]||'';
   let t=T[i%3];if(t==='blank'&&!sent)t=py?'pinyin':'listen';if(t==='pinyin'&&!py)t='blank';if(t==='blank'&&!sent)t='listen';return mkQ(c,t,py,sent,m)});
- Q={m,qs,i:0,res:[],ans:false,newM:[],lost:[]};$('#quiz').hidden=false;renderQ()}
+ Q={m,qs,i:0,res:[],ans:false,newM:[],lost:[],was:!!(m&&S.done[m.id])};$('#quiz').hidden=false;renderQ()}
 function renderQ(){const q=Q.qs[Q.i],n=Q.qs.length;if(!q)return endQuiz();let pr='';
  if(q.t==='listen')pr=`<p class="qk">Listen. Which character is it?</p><button class="bigplay" data-sayc="${q.c}">${SPK} Play sound</button><p style="text-align:center;margin:0"><button class="linkb" data-hint>Can't hear it? Show pinyin</button> <span class="qpy" id="qh" hidden>${esc(q.py)}</span></p>`;
  if(q.t==='pinyin')pr=`<p class="qk">How do you say this character?</p><div class="qchar">${q.c}</div>`;
@@ -836,7 +836,7 @@ function answer(k){if(Q.ans)return;Q.ans=true;const q=Q.qs[Q.i],ok=q.opts[k]===q
  $('#qfb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correct!':'Not quite.'}</b> ${q.c} is read <b>${esc(q.py)}</b>.${note}</div><button class="btn" data-qnext>${Q.i+1<Q.qs.length?'Next question':'See results'}</button>`}
 function endQuiz(){const n=Q.res.length,k=Q.res.filter(r=>r.ok).length,pct=n?k/n:0;if(Q.m&&n)S.done[Q.m.id]=1;save();Q.ended=true;
  const[st,en]=pct>=.9?['优秀','Excellent!']:pct>=.7?['良好','Good job!']:pct>=.5?['及格','You passed!']:['加油','Keep going!'];
- $('#quizIn').innerHTML=`<div class="qend"><div class="bigstamp">${st}</div><p class="qscore">${k} / ${n}</p><p style="font-weight:800;margin:0">${en} +${k*2} coins${Q.m&&n?' · +20 for finishing':''}</p>
+ $('#quizIn').innerHTML=`<div class="qend"><div class="bigstamp">${st}</div><p class="qscore">${k} / ${n}</p><p style="font-weight:800;margin:0">${en} +${k} ${k===1?'coin':'coins'}${Q.m&&n&&!Q.was?' · +10 for finishing':''}${Q.newM.length?` · +${Q.newM.length*3} for mastering`:''}</p>
  ${Q.newM.length?`<p>Newly mastered: <span class="cn" style="font-size:22px">${Q.newM.join(' ')}</span></p>`:''}${Q.lost.length?`<p class="sm">Back to learning: <span class="cn">${Q.lost.join(' ')}</span></p>`:''}
  <p class="sm" style="margin:12px 0 0">Tap a character to review it.</p><div class="qres">${Q.res.map(r=>`<button class="qr ${r.ok?'ok':'no'}" data-c="${r.c}" aria-label="${r.c}, ${r.ok?'correct':'wrong'}">${r.c}</button>`).join('')}</div>
  <p class="sm">A character is mastered after you answer it correctly in two quizzes in a row. A wrong answer sends it back to learning.</p><div class="row" style="justify-content:center"><button class="btn" data-qclose>Done</button></div></div>`}
@@ -1007,10 +1007,10 @@ function stickerSVG(id){const a=art(id);if(!a)return'';
  const shape=id.startsWith('a-')?`<polygon points="${Array.from({length:16},(_,i)=>{const r=i%2?38:48,t=Math.PI*i/8-Math.PI/2;return(50+r*Math.cos(t)).toFixed(1)+','+(50+r*Math.sin(t)).toFixed(1)}).join(' ')}" fill="${a.col}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`
   :`<circle cx="50" cy="50" r="45" fill="${a.col}" stroke="#fff" stroke-width="6"/><circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="34" cy="28" rx="12" ry="6" fill="#fff" opacity=".3" transform="rotate(-30 34 28)"/>`;
  return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(a.name)} sticker">${shape}<text x="50" y="64" text-anchor="middle" font-size="40" fill="#fff" font-family="ZCOOL KuaiLe,sans-serif">${a.ch}</text></svg>`}
-function earned(){const E=Object.values(S.c);return E.length+E.filter(e=>e.k).length*5+Object.keys(S.done).length*20+(S.lines||0)+(S.qc||0)*2+(S.inv||[]).filter(i=>i.startsWith('a-')).length*25}
-const coins=()=>earned()-(S.spent||0);
+function earned(){return (S.qc||0)+nKnown()*3+Object.keys(S.done).length*10}
+const coins=()=>Math.max(0,earned()-(S.spent||0));
 function updCoins(){const n=$('#coinN');if(n)n.textContent=coins()}
-function checkAch(){S.inv=S.inv||[];for(const a of ACH)if(!S.inv.includes(a.id)&&a.fn()>=a.goal){S.inv.push(a.id);setTimeout(()=>toast(`New sticker earned: ${a.name}! +25 coins`),1200)}}
+function checkAch(){S.inv=S.inv||[];for(const a of ACH)if(!S.inv.includes(a.id)&&a.fn()>=a.goal){S.inv.push(a.id);setTimeout(()=>toast(`New sticker earned: ${a.name}!`),1200)}}
 function renderShop(){deskState();const c=coins(),inv=S.inv||[];$('#shopCoins').textContent=c;
  $('#deskGrid').innerHTML=DK.map(t=>{const own=inv.includes(t.id);return `<div class="stk"><div style="width:88px;height:88px;display:grid;place-items:center">${itemSVG(t.id).replace('<svg ','<svg style="max-width:88px;max-height:88px" ')}</div><h4>${t.name}</h4><span class="ph">${t.note&&t.note!=='Wall'?esc(t.note):'Placeholder art'}</span>${own?'<span class="dn">✓ Owned</span>':c>=t.price?`<button class="btn" data-buy="${t.id}">Buy · ${t.price} coins</button>`:`<button class="btn ghost" disabled>${t.price} coins · need ${t.price-c} more</button>`}</div>`}).join('');
  $('#shopGrid').innerHTML=STK.map(t=>{const own=inv.includes(t.id);return `<div class="stk">${stickerSVG(t.id)}<h4>${t.name}</h4><span class="ph">Placeholder art</span>${own?'<span class="dn">✓ Owned</span>':c>=t.price?`<button class="btn" data-buy="${t.id}">Buy · ${t.price} coins</button>`:`<button class="btn ghost" disabled>${t.price} coins · need ${t.price-c} more</button>`}</div>`}).join('');
