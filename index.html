@@ -168,15 +168,16 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
     <div class="row"><button class="btn" id="impGo">Open in player</button></div>
   </div>
   <div class="imp" style="margin:0 0 26px">
-    <h3 style="margin:0;font-size:24px">Chrome extension for YouTube <span id="extOk" class="dn" hidden>✓ Connected</span></h3>
-    <p style="margin:6px 0 0">Watch any YouTube video that has Chinese subtitles, right on YouTube, with a Hanzi Reader panel under the player: tap-to-hear characters with pinyin, English, auto-pause and a transcript. <span class="w-only">Everything you watch comes into this notebook the next time you open this site, and each video appears below under “Your videos” with its own quiz.</span><span class="c-only">It connects to your public site at ciizuu.github.io/gaoxingchineseschool, not to this copy inside Claude.</span></p>
+    <h3 style="margin:0;font-size:24px">Chrome extension: YouTube, Netflix, iQIYI and Viki <span id="extOk" class="dn" hidden>✓ Connected</span></h3>
+    <p style="margin:6px 0 0">Watch with Chinese subtitles right on YouTube, Netflix, iQIYI or Viki, with a Hanzi Reader panel: tap-to-hear characters with pinyin, English, auto-pause, line replay and a transcript. <span class="w-only">Everything you watch comes into this notebook the next time you open this site, and each video appears below under “Your videos” with its own quiz.</span><span class="c-only">It connects to your public site at ciizuu.github.io/gaoxingchineseschool, not to this copy inside Claude.</span></p>
     <ol class="sm" style="margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.7">
-      <li>On a computer, download <a href="https://github.com/ciizuu/gaoxingchineseschool/archive/refs/heads/main.zip" target="_blank" rel="noopener">the site's files as a ZIP</a> and unzip it.</li>
+      <li>On a computer, download the extension with the button below and unzip it.</li>
       <li>In Chrome, open <b>chrome://extensions</b> and switch on <b>Developer mode</b> (top right).</li>
-      <li>Click <b>Load unpacked</b> and choose the <b>extension</b> folder inside the unzipped files.</li>
-      <li>Open a YouTube video with Chinese subtitles. Then open this site to sync your notebook.</li>
+      <li>Click <b>Load unpacked</b> and choose the unzipped <b>extension</b> folder.</li>
+      <li>Play something with Chinese subtitles on one of the four sites. If no lines appear, choose Chinese subtitles in that site's player. Then open this site to sync your notebook.</li>
     </ol>
-    <p class="sm" style="margin:8px 0 0">Chrome extensions only work on computers, not phones.</p>
+    <div class="row"><a class="btn" id="extDl" href="hanzi-reader-extension.zip" download>Download the extension (.zip)</a></div>
+    <p class="sm" style="margin:8px 0 0">Chrome extensions only work on computers, not phones. Edge and Brave can load it the same way.</p>
   </div>
   <div id="myVids"></div>
   <h3 style="font-size:26px;margin:10px 0 4px">Classic Chinese films, 1922–1937</h3>
@@ -595,7 +596,7 @@ function renderLib(){const gs=GEN.concat(IMPORTS.some(m=>!m.cues)?['My imports']
  $('#libChips').innerHTML=gs.map(g=>`<button class="chip${g===libF?' on':''}" data-g="${g}">${g}</button>`).join('');
  const list=all().filter(m=>m.kind!=='film'&&(libF==='All'||(libF==='My imports'?m.kind==='show'&&!m.cues:m.genre===libF&&!m.cues))).sort((a,b)=>a.level-b.level);
  $('#libShelf').innerHTML=list.map(m=>card(m)).join('')||'<div class="empty">Nothing here yet.</div>'}
-function renderFilms(){$('#extOk').hidden=!document.documentElement.dataset.hzExt;const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
+function renderFilms(){$('#extOk').hidden=!document.documentElement.dataset.hzExt;if(ONCLAUDE){const a=$('#extDl');a.href='https://ciizuu.github.io/gaoxingchineseschool/hanzi-reader-extension.zip';a.removeAttribute('download');a.target='_blank';a.rel='noopener'}const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
  $('#filmShelf').innerHTML=all().filter(m=>m.kind==='film').sort((a,b)=>a.level-b.level).map(m=>card(m)).join('')}
 
 /* ---------- notebook (book) ---------- */
@@ -816,6 +817,7 @@ async function resolveIA(id){try{const r=await fetch('https://archive.org/metada
  const pk=fs.find(f=>/h\.264/i.test(f.format||''))||fs.find(f=>/512kb/i.test((f.format||'')+f.name))||fs.find(f=>/\.mp4$/i.test(f.name))||fs[0];
  if(pk)return`https://archive.org/download/${encodeURIComponent(id)}/${pk.name.split('/').map(encodeURIComponent).join('/')}`}catch(e){}return null}
 async function loadSrc(src){if(!W)return;const w=W;$('#pick').hidden=true;
+ if(src.type==='ext'){const nm=esc(w.m.genre||'the original site');$('#pick').hidden=false;$('#pick').innerHTML=`<div><p style="margin:0 0 12px">You watched this with the Hanzi Reader extension. ${nm} videos can only play on ${nm}.</p><a class="btn" href="${esc(src.url)}" target="_blank" rel="noopener">Watch on ${nm} ↗</a><p class="sm" style="color:#bbb;margin-top:10px">The transcript and quiz work here.</p></div>`;return}
  if(src.type==='yt'){const d=document.createElement('div');d.id='ytp';(w.v.tagName?w.v:$('#ytp')).replaceWith(d);const y=ytShim('ytp',src.id);w.v=y;bindV(y);return}
  let url=src.url;if(src.type==='ia'&&!url){$('#cz').textContent='Loading the film from the Internet Archive…';url=await resolveIA(src.id);if(W!==w)return;
   if(!url){$('#pick').hidden=false;toast('Couldn’t find a playable video on that Internet Archive page');return}src.url=url;if(!w.m.stub)saveItem(w.m);
@@ -969,18 +971,20 @@ $('#nbQ').oninput=()=>{bpage=0;renderBook()};$('#nbSort').onchange=()=>{bpage=0;
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(bookOpen)renderBook()},200)});
 
 /* ---------- Chrome extension connection ---------- */
-function cleanItem(it){if(!it||typeof it.id!=='string'||!/^yt[\w-]{11}$/.test(it.id)||!Array.isArray(it.cues))return null;
+const EXTID=/^(yt[\w-]{11}|(nf|vk|iq)[\w-]{1,40})$/,EXTSITES={yt:'YouTube',nf:'Netflix',vk:'Viki',iq:'iQIYI'};
+function cleanItem(it){if(!it||typeof it.id!=='string'||!EXTID.test(it.id)||!Array.isArray(it.cues))return null;const pf=it.id.slice(0,2),site=EXTSITES[pf];
+ let src=null;if(pf==='yt')src={type:'yt',id:it.id.slice(2)};else{const u=it.src&&String(it.src.url||'');if(/^https:\/\/www\.(netflix\.com|iq\.com|iqiyi\.com|viki\.com)\/[^\s"'<>]*$/.test(u))src={type:'ext',url:u}}
  const cues=it.cues.filter(c=>c&&typeof c.zh==='string'&&HAN.test(c.zh)&&isFinite(+c.s)).slice(0,4000).map(c=>({s:+c.s,e:isFinite(+c.e)?+c.e:+c.s+3,zh:String(c.zh).slice(0,300),en:String(c.en||'').slice(0,300)}));
- if(!cues.length)return null;return{id:it.id,kind:'show',genre:'YouTube',title:String(it.title||'YouTube video').slice(0,200),tn:'',by:String(it.by||'YouTube').slice(0,120),blurb:cues.length+' subtitle lines',level:1,cues,src:{type:'yt',id:it.id.slice(2)}}}
+ if(!cues.length)return null;return{id:it.id,kind:'show',genre:site,title:String(it.title||site+' video').slice(0,200),tn:'',by:String(it.by||site).slice(0,120),blurb:cues.length+' subtitle lines',level:1,cues,src}}
 function ackExt(id){document.dispatchEvent(new CustomEvent('hanzi-site-ack',{detail:JSON.stringify({id:id||'',seen:Object.keys(S.c),known:Object.keys(S.c).filter(c=>S.c[c].k)})}))}
 function mergeExt(b){if(!b||!b.id||typeof b.id!=='string')return ackExt('');S.extB=S.extB||[];if(S.extB.includes(b.id))return ackExt(b.id);
  let nw=0,vids=0;
  for(const[c,x]of Object.entries(b.c||{})){if([...c].length!==1||!HAN.test(c)||!x||!(+x.n>0))continue;let e=S.c[c];if(!e){e=S.c[c]={n:0,s:{},f:+x.f||Date.now(),k:0,q:0};nw++}
-  e.n+=+x.n;for(const[id,n]of Object.entries(x.s||{}))if(/^yt[\w-]{11}$/.test(id)&&+n>0)e.s[id]=(e.s[id]||0)+(+n);if(+x.f&&+x.f<e.f)e.f=+x.f}
+  e.n+=+x.n;for(const[id,n]of Object.entries(x.s||{}))if(EXTID.test(id)&&+n>0)e.s[id]=(e.s[id]||0)+(+n);if(+x.f&&+x.f<e.f)e.f=+x.f}
  S.lines=(S.lines||0)+(Math.max(0,+b.lines||0));for(const d of(Array.isArray(b.days)?b.days:[]))if(typeof d==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(d)){S.days=S.days||[];if(!S.days.includes(d))S.days.push(d)}
  for(const raw of Object.values(b.items||{})){const it=cleanItem(raw);if(!it)continue;const old=IMPORTS.find(x=>x.id===it.id);if(old&&old.cues&&old.cues.length>it.cues.length)continue;saveItem(it);vids++}
  S.extB.push(b.id);S.extB=S.extB.slice(-50);save();refresh();
- if(nw||vids)toast(`From YouTube: ${plural(nw,'new character')}${vids?' and '+plural(vids,'video'):''} added`);ackExt(b.id)}
+ if(nw||vids)toast(`From the extension: ${plural(nw,'new character')}${vids?' and '+plural(vids,'video'):''} added`);ackExt(b.id)}
 document.addEventListener('hanzi-ext-batch',e=>{let b=null;try{b=JSON.parse(e.detail)}catch(x){}mergeExt(b)});
 updCoins();route();
 document.documentElement.dataset.hzReady='1';document.dispatchEvent(new Event('hanzi-site-ready'));

@@ -26,3 +26,9 @@ html[dark] #hzr{--hz-bg:#1f2434;--hz-card:#141826;--hz-ink:#f1ecff;--hz-mute:#aa
 .hz-ln{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:6px 8px;border-radius:10px;cursor:pointer}
 .hz-ln.on{background:var(--hz-hl)}.hz-ln span{font-size:12px;color:var(--hz-mute);padding-top:3px}
 .hz-lz{font:17px/1.5 "Noto Serif SC",serif}.hz-le{font-size:13px;color:var(--hz-mute)}
+#hzr.hz-float{position:fixed;right:16px;bottom:96px;width:min(440px,calc(100vw - 32px));max-height:68vh;overflow:auto;z-index:2147483647;margin:0;box-shadow:0 10px 30px rgb(0 0 0/.35);--hz-bg:#1f2434;--hz-card:#141826;--hz-ink:#f1ecff;--hz-mute:#aaa4bd;--hz-line:#2f3550;--hz-hl:#5a4b12;--hz-blue:#7ab8ff}
+#hzr.hz-float .hz-zh{font-size:26px}
+#hzr.hz-float .hz-top button[data-a=ap],#hzr.hz-float .hz-top button[data-a=py],#hzr.hz-float .hz-top button[data-a=en]{padding:4px 8px;font-size:12px}
+#hzr.hz-min{width:auto;max-height:none;overflow:visible;padding:8px 10px}
+#hzr.hz-min .hz-body,#hzr.hz-min .hz-top button:not(.hz-minb),#hzr.hz-min .hz-nb,#hzr.hz-min .hz-status,#hzr.hz-min .hz-top b{display:none}
+.hz-minb{min-width:34px}
