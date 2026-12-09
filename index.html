@@ -180,6 +180,7 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
     <div class="row"><a class="btn" id="extDl" href="hanzi-reader-extension.zip" download>Download the extension (.zip)</a></div>
     <p class="sm" style="margin:8px 0 0">Chrome extensions only work on computers, not phones. Edge and Brave can load it the same way.</p>
   </div>
+  <div id="classVids"></div>
   <div id="myVids"></div>
   <h3 style="font-size:26px;margin:10px 0 4px">Classic Chinese films, 1922–1937</h3>
   <p class="lead">Generally treated as public domain in the US and hosted free on the Internet Archive. Each has a short study guide in simple Chinese with English. <span class="w-only">Open one and tap “Watch here” to stream it straight from the Internet Archive.</span><span class="c-only">Open one, tap “Watch here”, and choose the MP4 you downloaded from the Internet Archive.</span> The silent films use title cards, sometimes in traditional characters, and Crossroads has no subtitles.</p>
@@ -531,7 +532,8 @@ const STDR={};[...STD].forEach((c,i)=>STDR[c]=i+1);
 const tierOf=c=>{const r=STDR[c];return !r?0:r<=3500?1:r<=6500?2:3};
 const nCommon=()=>Object.keys(S.c).filter(c=>tierOf(c)===1).length;
 let IMPORTS=[];
-const all=()=>BUILT.concat(IMPORTS);
+let CLASSV=[];
+const all=()=>BUILT.concat(CLASSV,IMPORTS);
 const byId=id=>all().find(m=>m.id===id);
 
 /* ---------- state ---------- */
@@ -604,7 +606,7 @@ function renderLib(){const gs=GEN.concat(IMPORTS.some(m=>!m.cues)?['My imports']
  $('#libChips').innerHTML=gs.map(g=>`<button class="chip${g===libF?' on':''}" data-g="${g}">${g}</button>`).join('');
  const list=all().filter(m=>m.kind!=='film'&&(libF==='All'||(libF==='My imports'?m.kind==='show'&&!m.cues:m.genre===libF&&!m.cues))).sort((a,b)=>a.level-b.level);
  $('#libShelf').innerHTML=list.map(m=>card(m)).join('')||'<div class="empty">Nothing here yet.</div>'}
-function renderFilms(){$('#extOk').hidden=!document.documentElement.dataset.hzExt;if(ONCLAUDE){const a=$('#extDl');a.href='https://ciizuu.github.io/gaoxingchineseschool/hanzi-reader-extension.zip';a.removeAttribute('download');a.target='_blank';a.rel='noopener'}const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
+function renderFilms(){$('#extOk').hidden=!document.documentElement.dataset.hzExt;if(ONCLAUDE){const a=$('#extDl');a.href='https://ciizuu.github.io/gaoxingchineseschool/hanzi-reader-extension.zip';a.removeAttribute('download');a.target='_blank';a.rel='noopener'}$('#classVids').innerHTML=CLASSV.length?`<h3 style="font-size:26px;margin:0 0 4px">Class videos</h3><p class="lead">Picked for this site, with interactive subtitles and a quiz.</p><div class="shelf" style="margin-bottom:26px">${CLASSV.map(m=>card(m)).join('')}</div>`:'';const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
  $('#filmShelf').innerHTML=all().filter(m=>m.kind==='film').sort((a,b)=>a.level-b.level).map(m=>card(m)).join('')}
 
 /* ---------- notebook (book) ---------- */
@@ -996,7 +998,21 @@ function mergeExt(b){if(!b||!b.id||typeof b.id!=='string')return ackExt('');S.ex
  S.extB.push(b.id);S.extB=S.extB.slice(-50);save();refresh();
  if(nw||vids)toast(`From the extension: ${plural(nw,'new character')}${vids?' and '+plural(vids,'video'):''} added`);ackExt(b.id)}
 document.addEventListener('hanzi-ext-batch',e=>{let b=null;try{b=JSON.parse(e.detail)}catch(x){}mergeExt(b)});
-updCoins();route();
+
+/* ---------- class videos listed in videos/videos.json ---------- */
+async function loadClassVideos(){if(ONCLAUDE)return;try{
+ const r=await fetch('videos/videos.json',{cache:'no-cache'});if(!r.ok)return;const list=await r.json();if(!Array.isArray(list))return;
+ const out=[];
+ for(const v of list.slice(0,200)){try{
+  const yt=parseLink(String(v.youtube||''));if(!yt||yt.type!=='yt'||!v.chinese)continue;
+  const get=async f=>{if(!f||!/^[\w .()-]+\.(srt|vtt)$/i.test(f))return'';const x=await fetch('videos/'+encodeURIComponent(f),{cache:'no-cache'});return x.ok?x.text():''};
+  const C=parseCues(await get(v.chinese)).filter(c=>c.zh);if(!C.length)continue;
+  const E=await get(v.english);if(E)mergeEn(C,parseCues(E));
+  const lv=parseInt(v.level);
+  const m={id:'cv'+yt.id,kind:'show',genre:'Class video',title:String(v.title||'Class video').slice(0,200),tn:String(v.english_title||'').slice(0,200),by:String(v.by||'YouTube').slice(0,120),blurb:String(v.description||C.length+' subtitle lines').slice(0,300),level:1,cues:C,src:{type:'yt',id:yt.id}};
+  hydrate(m);if(lv>=1&&lv<=6)m.level=lv;else setLevel(m);out.push(m)}catch(e){}}
+ CLASSV=out;libSet=null;SYL=null;refresh()}catch(e){}}
+updCoins();route();loadClassVideos();
 document.documentElement.dataset.hzReady='1';document.dispatchEvent(new Event('hanzi-site-ready'));
 
 /* ---------- account sync & voice ---------- */

@@ -10,6 +10,10 @@ A cute, campus-themed website for learning to read and write simplified Mandarin
 
 Everything is in one file, `index.html`. Progress is saved in the browser. The honor board (leaderboard) and account sync only work on the Claude-hosted version.
 
+## Class videos
+
+Pick YouTube videos for the site yourself: add a Chinese subtitle file and an entry to `videos/videos.json`, and the video appears on the Films page with interactive subtitles and a quiz. See [`videos/README.md`](videos/README.md).
+
 ## Chrome extension (YouTube, Netflix, iQIYI, Viki)
 
 The `extension` folder is a Chrome extension that adds a Hanzi Reader panel to videos with Chinese subtitles on YouTube (under the player) and Netflix, iQIYI and Viki (floating in the corner): tap-to-hear characters with pinyin, English, auto-pause, line replay and a transcript. Characters and videos you watch are passed to the notebook the next time you open the site, and each video shows up in the Screening room with its own quiz.
