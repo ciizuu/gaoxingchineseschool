@@ -10,9 +10,9 @@ A cute, campus-themed website for learning to read and write simplified Mandarin
 
 Everything is in one file, `index.html`. Progress is saved in the browser. The honor board (leaderboard) and account sync only work on the Claude-hosted version.
 
-## Class videos
+## Suggested videos
 
-Pick YouTube videos for the site yourself: add a Chinese subtitle file and an entry to `videos/videos.json`, and the video appears on the Films page with interactive subtitles and a quiz. See [`videos/README.md`](videos/README.md).
+List YouTube videos in `videos/videos.json` and they appear on the Films page with a button to watch them on YouTube, where the Chrome extension adds interactive subtitles. The site never stores anyone's subtitles. See [`videos/README.md`](videos/README.md).
 
 ## Chrome extension (YouTube, Netflix, iQIYI, Viki)
 

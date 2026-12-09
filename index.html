@@ -168,7 +168,7 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
     <details style="margin-top:10px"><summary class="sm">Or paste subtitles or plain Chinese text</summary><textarea id="impX" placeholder="Paste .srt text, or any Chinese text to read…"></textarea></details>
     <div class="row"><button class="btn" id="impGo">Open in player</button></div>
   </div>
-  <div class="imp" style="margin:0 0 26px">
+  <div class="imp" id="extCard" style="margin:0 0 26px">
     <h3 style="margin:0;font-size:24px">Chrome extension: YouTube, Netflix, iQIYI and Viki <span id="extOk" class="dn" hidden>✓ Connected</span></h3>
     <p style="margin:6px 0 0">Watch with Chinese subtitles right on YouTube, Netflix, iQIYI or Viki, with a Hanzi Reader panel: tap-to-hear characters with pinyin, English, auto-pause, line replay and a transcript. <span class="w-only">Everything you watch comes into this notebook the next time you open this site, and each video appears below under “Your videos” with its own quiz.</span><span class="c-only">It connects to your public site at ciizuu.github.io/gaoxingchineseschool, not to this copy inside Claude.</span></p>
     <ol class="sm" style="margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.7">
@@ -532,8 +532,8 @@ const STDR={};[...STD].forEach((c,i)=>STDR[c]=i+1);
 const tierOf=c=>{const r=STDR[c];return !r?0:r<=3500?1:r<=6500?2:3};
 const nCommon=()=>Object.keys(S.c).filter(c=>tierOf(c)===1).length;
 let IMPORTS=[];
-let CLASSV=[];
-const all=()=>BUILT.concat(CLASSV,IMPORTS);
+let SUGG=[];
+const all=()=>BUILT.concat(IMPORTS);
 const byId=id=>all().find(m=>m.id===id);
 
 /* ---------- state ---------- */
@@ -606,7 +606,7 @@ function renderLib(){const gs=GEN.concat(IMPORTS.some(m=>!m.cues)?['My imports']
  $('#libChips').innerHTML=gs.map(g=>`<button class="chip${g===libF?' on':''}" data-g="${g}">${g}</button>`).join('');
  const list=all().filter(m=>m.kind!=='film'&&(libF==='All'||(libF==='My imports'?m.kind==='show'&&!m.cues:m.genre===libF&&!m.cues))).sort((a,b)=>a.level-b.level);
  $('#libShelf').innerHTML=list.map(m=>card(m)).join('')||'<div class="empty">Nothing here yet.</div>'}
-function renderFilms(){$('#extOk').hidden=!document.documentElement.dataset.hzExt;if(ONCLAUDE){const a=$('#extDl');a.href='https://ciizuu.github.io/gaoxingchineseschool/hanzi-reader-extension.zip';a.removeAttribute('download');a.target='_blank';a.rel='noopener'}$('#classVids').innerHTML=CLASSV.length?`<h3 style="font-size:26px;margin:0 0 4px">Class videos</h3><p class="lead">Picked for this site, with interactive subtitles and a quiz.</p><div class="shelf" style="margin-bottom:26px">${CLASSV.map(m=>card(m)).join('')}</div>`:'';const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
+function renderFilms(){$('#extOk').hidden=!document.documentElement.dataset.hzExt;if(ONCLAUDE){const a=$('#extDl');a.href='https://ciizuu.github.io/gaoxingchineseschool/hanzi-reader-extension.zip';a.removeAttribute('download');a.target='_blank';a.rel='noopener'}renderSugg();const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
  $('#filmShelf').innerHTML=all().filter(m=>m.kind==='film').sort((a,b)=>a.level-b.level).map(m=>card(m)).join('')}
 
 /* ---------- notebook (book) ---------- */
@@ -999,20 +999,20 @@ function mergeExt(b){if(!b||!b.id||typeof b.id!=='string')return ackExt('');S.ex
  if(nw||vids)toast(`From the extension: ${plural(nw,'new character')}${vids?' and '+plural(vids,'video'):''} added`);ackExt(b.id)}
 document.addEventListener('hanzi-ext-batch',e=>{let b=null;try{b=JSON.parse(e.detail)}catch(x){}mergeExt(b)});
 
-/* ---------- class videos listed in videos/videos.json ---------- */
-async function loadClassVideos(){if(ONCLAUDE)return;try{
+/* ---------- suggested YouTube videos listed in videos/videos.json ---------- */
+async function loadSuggested(){if(ONCLAUDE)return;try{
  const r=await fetch('videos/videos.json',{cache:'no-cache'});if(!r.ok)return;const list=await r.json();if(!Array.isArray(list))return;
- const out=[];
- for(const v of list.slice(0,200)){try{
-  const yt=parseLink(String(v.youtube||''));if(!yt||yt.type!=='yt'||!v.chinese)continue;
-  const get=async f=>{if(!f||!/^[\w .()-]+\.(srt|vtt)$/i.test(f))return'';const x=await fetch('videos/'+encodeURIComponent(f),{cache:'no-cache'});return x.ok?x.text():''};
-  const C=parseCues(await get(v.chinese)).filter(c=>c.zh);if(!C.length)continue;
-  const E=await get(v.english);if(E)mergeEn(C,parseCues(E));
-  const lv=parseInt(v.level);
-  const m={id:'cv'+yt.id,kind:'show',genre:'Class video',title:String(v.title||'Class video').slice(0,200),tn:String(v.english_title||'').slice(0,200),by:String(v.by||'YouTube').slice(0,120),blurb:String(v.description||C.length+' subtitle lines').slice(0,300),level:1,cues:C,src:{type:'yt',id:yt.id}};
-  hydrate(m);if(lv>=1&&lv<=6)m.level=lv;else setLevel(m);out.push(m)}catch(e){}}
- CLASSV=out;libSet=null;SYL=null;refresh()}catch(e){}}
-updCoins();route();loadClassVideos();
+ SUGG=list.slice(0,200).map(v=>{const yt=parseLink(String(v&&v.youtube||''));if(!yt||yt.type!=='yt')return null;const lv=parseInt(v.level);
+  return{id:yt.id,title:String(v.title||'YouTube video').slice(0,200),tn:String(v.english_title||'').slice(0,200),by:String(v.by||'').slice(0,120),desc:String(v.description||'').slice(0,300),level:lv>=1&&lv<=6?lv:0}}).filter(Boolean);
+ if(location.hash==='#films')renderFilms()}catch(e){}}
+function renderSugg(){const box=$('#classVids');if(!SUGG.length){box.innerHTML='';return}const ext=!!document.documentElement.dataset.hzExt;
+ box.innerHTML=`<h3 style="font-size:26px;margin:0 0 4px">Suggested videos</h3><p class="lead">Picked for learners. ${ext?'Open one on YouTube and the Hanzi Reader extension adds tap-to-hear Chinese subtitles with pinyin and English.':'Install the <button class="linkb" data-extscroll style="min-height:0;padding:0;font-size:inherit">Hanzi Reader extension</button> in Chrome on a computer first, then open one on YouTube to get tap-to-hear Chinese subtitles with pinyin and English.'} Come back here afterwards and the video appears under “Your videos” with its transcript and quiz.</p>
+ <div class="shelf" style="margin-bottom:26px">${SUGG.map(v=>{const done=byId('yt'+v.id);return `<div class="card${v.level?' l'+v.level:''}"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-top:6px;background:var(--line)">
+  <div class="ct" style="margin-top:6px">${v.level?`<span class="lv">Level ${v.level} · ${LV[v.level]}</span>`:''}<span class="g">YouTube</span>${done?'<span class="dn">✓ Watched</span>':''}</div>
+  <h3><span class="cn">${esc(v.title)}</span>${esc(v.tn)}</h3>${v.by?`<p class="sm">${esc(v.by)}</p>`:''}${v.desc?`<p>${esc(v.desc)}</p>`:''}
+  <div class="row"><a class="btn" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>${done?`<a class="btn ghost" href="#watch-yt${v.id}">Transcript and quiz</a>`:''}</div></div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-extscroll]'))$('#extCard').scrollIntoView({behavior:'smooth'})});
+updCoins();route();loadSuggested();
 document.documentElement.dataset.hzReady='1';document.dispatchEvent(new Event('hanzi-site-ready'));
 
 /* ---------- account sync & voice ---------- */
