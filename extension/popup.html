@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hanzi Reader</title>
+<style>
+body{margin:0;width:300px;padding:16px;background:#fff8ea;color:#2b2440;font:14px/1.5 system-ui,sans-serif}
+h1{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 10px}
+.logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#f2604a;color:#fff;font:700 16px serif;transform:rotate(-6deg)}
+.box{background:#fff;border:2px solid #f1e3c8;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+b.n{font-size:22px}
+a.btn,button{display:block;width:100%;text-align:center;box-sizing:border-box;padding:10px;border-radius:12px;border:0;background:#f2604a;color:#fff;font-weight:800;text-decoration:none;cursor:pointer;margin-top:8px;font-size:14px}
+button.ghost{background:#fff;color:#2b2440;border:2px solid #f1e3c8}
+.sm{font-size:12px;color:#6d6680}
+</style>
+</head>
+<body>
+<h1><span class="logo">字</span>Hanzi Reader</h1>
+<div class="box"><b class="n" id="wait">0</b> characters waiting to go into your notebook<div class="sm" id="vids"></div></div>
+<div class="box"><b class="n" id="seen">0</b> characters in your notebook<div class="sm" id="last"></div></div>
+<p class="sm">Open a YouTube video with Chinese subtitles. A Hanzi Reader panel appears under the player. Shift+← and Shift+→ jump between lines; Shift+R replays.</p>
+<a class="btn" href="https://ciizuu.github.io/gaoxingchineseschool/#notebook" target="_blank" rel="noopener">Open my notebook and sync</a>
+<button class="ghost" id="tog"></button>
+<script src="popup.js"></script>
+</body>
+</html>

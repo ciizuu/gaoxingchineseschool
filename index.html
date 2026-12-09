@@ -167,6 +167,17 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
     <details style="margin-top:10px"><summary class="sm">Or paste subtitles or plain Chinese text</summary><textarea id="impX" placeholder="Paste .srt text, or any Chinese text to read…"></textarea></details>
     <div class="row"><button class="btn" id="impGo">Open in player</button></div>
   </div>
+  <div class="imp" style="margin:0 0 26px">
+    <h3 style="margin:0;font-size:24px">Chrome extension for YouTube <span id="extOk" class="dn" hidden>✓ Connected</span></h3>
+    <p style="margin:6px 0 0">Watch any YouTube video that has Chinese subtitles, right on YouTube, with a Hanzi Reader panel under the player: tap-to-hear characters with pinyin, English, auto-pause and a transcript. <span class="w-only">Everything you watch comes into this notebook the next time you open this site, and each video appears below under “Your videos” with its own quiz.</span><span class="c-only">It connects to your public site at ciizuu.github.io/gaoxingchineseschool, not to this copy inside Claude.</span></p>
+    <ol class="sm" style="margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.7">
+      <li>On a computer, download <a href="https://github.com/ciizuu/gaoxingchineseschool/archive/refs/heads/main.zip" target="_blank" rel="noopener">the site's files as a ZIP</a> and unzip it.</li>
+      <li>In Chrome, open <b>chrome://extensions</b> and switch on <b>Developer mode</b> (top right).</li>
+      <li>Click <b>Load unpacked</b> and choose the <b>extension</b> folder inside the unzipped files.</li>
+      <li>Open a YouTube video with Chinese subtitles. Then open this site to sync your notebook.</li>
+    </ol>
+    <p class="sm" style="margin:8px 0 0">Chrome extensions only work on computers, not phones.</p>
+  </div>
   <div id="myVids"></div>
   <h3 style="font-size:26px;margin:10px 0 4px">Classic Chinese films, 1922–1937</h3>
   <p class="lead">Generally treated as public domain in the US and hosted free on the Internet Archive. Each has a short study guide in simple Chinese with English. <span class="w-only">Open one and tap “Watch here” to stream it straight from the Internet Archive.</span><span class="c-only">Open one, tap “Watch here”, and choose the MP4 you downloaded from the Internet Archive.</span> The silent films use title cards, sometimes in traditional characters, and Crossroads has no subtitles.</p>
@@ -584,7 +595,7 @@ function renderLib(){const gs=GEN.concat(IMPORTS.some(m=>!m.cues)?['My imports']
  $('#libChips').innerHTML=gs.map(g=>`<button class="chip${g===libF?' on':''}" data-g="${g}">${g}</button>`).join('');
  const list=all().filter(m=>m.kind!=='film'&&(libF==='All'||(libF==='My imports'?m.kind==='show'&&!m.cues:m.genre===libF&&!m.cues))).sort((a,b)=>a.level-b.level);
  $('#libShelf').innerHTML=list.map(m=>card(m)).join('')||'<div class="empty">Nothing here yet.</div>'}
-function renderFilms(){const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
+function renderFilms(){$('#extOk').hidden=!document.documentElement.dataset.hzExt;const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
  $('#filmShelf').innerHTML=all().filter(m=>m.kind==='film').sort((a,b)=>a.level-b.level).map(m=>card(m)).join('')}
 
 /* ---------- notebook (book) ---------- */
@@ -757,6 +768,7 @@ function watchItem(id){const m=byId(id);if(m)return m;if(id[0]==='w'){const f=by
 function openWatch(id){const m=watchItem(id);if(!m){location.hash='films';return}
  if(W){W.v.pause();cancelAnimationFrame(W.raf)}
  S.last={id,w:1};save();const C=m.cues||[],film=m.film&&byId(m.film);
+ if(film&&film.ia&&!ONCLAUDE&&!C.length&&m.stub){W=null;openFilm(film);return}
  $('#watch').innerHTML=`<div class="wv"><div>
  <div class="row" style="margin:0 0 10px"><a class="btn ghost" href="#films">← Films</a>${film?`<a class="btn ghost" href="#read-${film.id}">Study guide and quiz</a>`:''}</div>
  <h1 class="wtitle"><span class="cn">${esc(m.title)}</span>${esc(m.tn||'')}</h1>
@@ -818,6 +830,19 @@ function ytShim(elId,vid){const s={paused:true,src:'yt',_r:1,duration:0};let p=n
  Object.defineProperty(s,'currentTime',{get:()=>p&&p.getCurrentTime?p.getCurrentTime()||0:0,set:t=>{if(p&&p.seekTo){p.seekTo(t,true);setTimeout(()=>s.onseeked&&s.onseeked(),60)}}});
  Object.defineProperty(s,'playbackRate',{get:()=>s._r,set:r=>{s._r=r;p&&p.setPlaybackRate&&p.setPlaybackRate(r)}});
  s.play=()=>{p&&p.playVideo&&p.playVideo();return Promise.resolve()};s.pause=()=>{if(p&&p.pauseVideo){p.pauseVideo();s.paused=true}};return s}
+
+const guideLogged=new Set();
+function openFilm(f){
+ $('#watch').innerHTML=`<div class="wv"><div>
+ <div class="row" style="margin:0 0 10px"><a class="btn ghost" href="#films">← Films</a><a class="btn ghost" href="https://archive.org/details/${encodeURIComponent(f.ia)}" target="_blank" rel="noopener">Open on the Internet Archive</a></div>
+ <h1 class="wtitle"><span class="cn">${esc(f.title)}</span>${esc(f.tn||'')}</h1>
+ <div class="vbox"><iframe src="https://archive.org/embed/${encodeURIComponent(f.ia)}" title="${esc(f.tn||f.title)}" allow="fullscreen; autoplay" allowfullscreen></iframe></div>
+ <p class="sm" style="margin-top:10px">${esc(f.note||'')} The film plays in the Internet Archive's own player. These old films have no subtitle files, so read the story beside it, tap any character to hear it, then take the quiz.</p></div>
+ <div><div class="paper" style="padding:18px"><h2 style="margin:0 0 4px;font-size:26px">Study guide</h2>
+ ${f.ch.map((c,ci)=>`<h3 style="margin:16px 0 6px;font-size:20px"><span class="cn" style="margin-right:6px">${esc(c.t)}</span>${esc(c.te||'')}</h3>${c.p.map((p,pi)=>`<p class="para" style="font-size:20px;line-height:2.2">${rubyize(p)} <button class="spk" data-sayc="${esc(p)}" aria-label="Read this line aloud">${SPK}</button></p>${c.e&&c.e[pi]?`<p class="tr">${esc(c.e[pi])}</p>`:''}`).join('')}`).join('')}
+ <div class="endbox" style="margin-top:18px"><p style="margin:0 0 10px;font:20px 'ZCOOL KuaiLe',sans-serif">Watched it? Test yourself.</p><button class="btn" data-quiz="${f.id}">${S.done[f.id]?'Retake the film quiz':'Take the film quiz'}</button></div></div></div></div>`;
+ if(!guideLogged.has(f.id)){guideLogged.add(f.id);let nw=0;f.ch.forEach(c=>c.p.forEach(p=>{for(const ch of p)if(HAN.test(ch)&&log(ch,f.id))nw++}));save();if(nw)toast(`+${plural(nw,'new character')} saved to your notebook`)}
+ scrollTo(0,0)}
 function cueAt(t){const C=W.m.cues||[];let lo=0,hi=C.length-1,r=-1;while(lo<=hi){const k=(lo+hi)>>1;if(C[k].s<=t+.05){r=k;lo=k+1}else hi=k-1}return r}
 function jump(i){const C=W.m.cues||[];if(!C.length||!W.v.src)return;i=Math.max(0,Math.min(C.length-1,i));W.lp=-1;W.v.currentTime=C[i].s+.01;W.v.play().catch(()=>{})}
 function setCur(i,force){if(!W||(i===W.idx&&!force))return;const C=W.m.cues||[],c=C[i];
@@ -942,7 +967,23 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#scrim').hidden)retur
  if(e.key==='ArrowLeft'){e.preventDefault();jump(W.idx-1)}else if(e.key==='ArrowRight'){e.preventDefault();jump(W.idx+1)}else if(e.key==='r'||e.key==='R')jump(W.idx);else if(e.key===' '){e.preventDefault();$('#wPlay').click()}});
 $('#nbQ').oninput=()=>{bpage=0;renderBook()};$('#nbSort').onchange=()=>{bpage=0;renderBook()};
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(bookOpen)renderBook()},200)});
+
+/* ---------- Chrome extension connection ---------- */
+function cleanItem(it){if(!it||typeof it.id!=='string'||!/^yt[\w-]{11}$/.test(it.id)||!Array.isArray(it.cues))return null;
+ const cues=it.cues.filter(c=>c&&typeof c.zh==='string'&&HAN.test(c.zh)&&isFinite(+c.s)).slice(0,4000).map(c=>({s:+c.s,e:isFinite(+c.e)?+c.e:+c.s+3,zh:String(c.zh).slice(0,300),en:String(c.en||'').slice(0,300)}));
+ if(!cues.length)return null;return{id:it.id,kind:'show',genre:'YouTube',title:String(it.title||'YouTube video').slice(0,200),tn:'',by:String(it.by||'YouTube').slice(0,120),blurb:cues.length+' subtitle lines',level:1,cues,src:{type:'yt',id:it.id.slice(2)}}}
+function ackExt(id){document.dispatchEvent(new CustomEvent('hanzi-site-ack',{detail:JSON.stringify({id:id||'',seen:Object.keys(S.c),known:Object.keys(S.c).filter(c=>S.c[c].k)})}))}
+function mergeExt(b){if(!b||!b.id||typeof b.id!=='string')return ackExt('');S.extB=S.extB||[];if(S.extB.includes(b.id))return ackExt(b.id);
+ let nw=0,vids=0;
+ for(const[c,x]of Object.entries(b.c||{})){if([...c].length!==1||!HAN.test(c)||!x||!(+x.n>0))continue;let e=S.c[c];if(!e){e=S.c[c]={n:0,s:{},f:+x.f||Date.now(),k:0,q:0};nw++}
+  e.n+=+x.n;for(const[id,n]of Object.entries(x.s||{}))if(/^yt[\w-]{11}$/.test(id)&&+n>0)e.s[id]=(e.s[id]||0)+(+n);if(+x.f&&+x.f<e.f)e.f=+x.f}
+ S.lines=(S.lines||0)+(Math.max(0,+b.lines||0));for(const d of(Array.isArray(b.days)?b.days:[]))if(typeof d==='string'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(d)){S.days=S.days||[];if(!S.days.includes(d))S.days.push(d)}
+ for(const raw of Object.values(b.items||{})){const it=cleanItem(raw);if(!it)continue;const old=IMPORTS.find(x=>x.id===it.id);if(old&&old.cues&&old.cues.length>it.cues.length)continue;saveItem(it);vids++}
+ S.extB.push(b.id);S.extB=S.extB.slice(-50);save();refresh();
+ if(nw||vids)toast(`From YouTube: ${plural(nw,'new character')}${vids?' and '+plural(vids,'video'):''} added`);ackExt(b.id)}
+document.addEventListener('hanzi-ext-batch',e=>{let b=null;try{b=JSON.parse(e.detail)}catch(x){}mergeExt(b)});
 updCoins();route();
+document.documentElement.dataset.hzReady='1';document.dispatchEvent(new Event('hanzi-site-ready'));
 
 /* ---------- account sync & voice ---------- */
 if(window.claude&&claude.use){

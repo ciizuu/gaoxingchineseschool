@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Hanzi Reader for YouTube",
+  "version": "0.1.0",
+  "description": "Tap-to-learn Chinese subtitles on YouTube with pinyin, sound and English. Saves every character you watch to your Hanzi Reader notebook.",
+  "permissions": ["storage"],
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Hanzi Reader", "default_icon": { "16": "icon16.png", "48": "icon48.png" } },
+  "content_scripts": [
+    { "matches": ["https://www.youtube.com/*"], "js": ["yt-main.js"], "run_at": "document_start", "world": "MAIN" },
+    { "matches": ["https://www.youtube.com/*"], "js": ["pinyin-data.js", "yt.js"], "css": ["yt.css"], "run_at": "document_idle" },
+    { "matches": ["https://ciizuu.github.io/gaoxingchineseschool/*"], "js": ["site.js"], "run_at": "document_start" }
+  ]
+}

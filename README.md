@@ -10,6 +10,14 @@ A cute, campus-themed website for learning to read and write simplified Mandarin
 
 Everything is in one file, `index.html`. Progress is saved in the browser. The honor board (leaderboard) and account sync only work on the Claude-hosted version.
 
+## Chrome extension (YouTube)
+
+The `extension` folder is a Chrome extension that adds a Hanzi Reader panel under YouTube videos that have Chinese subtitles: tap-to-hear characters with pinyin, English, auto-pause, line replay and a transcript. Characters and videos you watch are passed to the notebook the next time you open the site, and each video shows up in the Screening room with its own quiz.
+
+To install: download this repo as a ZIP and unzip it, open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked**, and choose the `extension` folder. It works in desktop Chrome only.
+
+Pinyin data in `extension/pinyin-data.js` comes from [mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data) (MIT License).
+
 ## Publishing with GitHub Pages
 
 Settings → Pages → Build and deployment → Source: **Deploy from a branch**, Branch: **main**, folder **/ (root)**. The site will be at `https://ciizuu.github.io/gaoxingchineseschool/`.
