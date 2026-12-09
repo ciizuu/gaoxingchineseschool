@@ -25,7 +25,7 @@ for f in sorted(os.listdir(d)):
     if not f.endswith('.json'):continue
     ch=json.load(open(f'{d}/{f}',encoding='utf8'))
     g={}
-    for p in ch['p']:
+    for p in ch['p']+ch.get('r',[]):
         for w in segment(p):
             if w not in g:g[w]=short(D[w])
     ch['g']=g
