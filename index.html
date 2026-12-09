@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanzi Reader</title>
+<meta name="claude:search" content="A bright, cute Chinese-campus themed site for learning to read and write simplified Mandarin from public-domain stories, poems and classic films, with pinyin, English translations and sound for every character. Characters you read fill an exercise-book notebook you can open page by page and decorate with stickers from a campus shop. Quizzes at the end of each story or film decide which characters you've mastered, and a leaderboard ranks classmates.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Nunito:wght@400;600;800;900&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful, bright, a little silly, like the first sunny week of a Chinese school term
+   IDEA: a Chinese campus: red-brick teaching building, ginkgo trees, the running track, blackboard, exercise books, the honor board
+   PICTURE: an illustrated campus scene with falling ginkgo leaves; the notebook is a blue 作业本 that opens to grid-paper pages
+   COLOUR and TYPE: sky blue, ginkgo yellow, brick coral, chalkboard green on warm paper; ZCOOL KuaiLe display, Nunito UI, Noto Serif SC for reading
+   LAYOUT: pill tab bar, scene hero with blackboard, sticker-like cards with chunky shadows, centred book */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ea,#141826);--ink:light-dark(#2b2440,#f1ecff);--mute:light-dark(#6d6680,#aaa4bd);--card:light-dark(#ffffff,#1f2434);--line:light-dark(#f1e3c8,#2f3550);--brick:light-dark(#f2604a,#ff8a78);--sky:light-dark(#3f9be0,#7ab8ff);--mint:light-dark(#22a77e,#5fd3ae);--gink:#ffc61a;--hl:light-dark(#fff0a3,#5a4b12);--grid:light-dark(#ffb0a3,#7a4040);--sky1:light-dark(#8fd3ff,#1c2654);--sky2:light-dark(#e6f7ff,#3d4c80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.oncl .w-only,.onweb .c-only{display:none!important}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.linkin{min-height:46px;font-size:16px;padding:0 12px;border-radius:12px;border:2px solid #3a4056;background:#fff;color:#2b2440;flex:1 1 220px;max-width:340px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"ZCOOL KuaiLe",Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
+.para,.cn,.chz,.qchar,.qsent{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button,input,textarea,select{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:16px;border:0;background:var(--brick);color:#fff;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--brick) 70%,#000);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--brick) 70%,#000)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sm{font-size:13px;color:var(--mute)}
+.spk{display:inline-flex;vertical-align:middle;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);cursor:pointer;align-items:center;justify-content:center;padding:0;color:var(--sky)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:2px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:4px;padding:6px max(4vw,12px);overflow-x:auto;scrollbar-width:none}
+.brand{flex:none;display:flex;align-items:center;gap:8px;margin-right:8px;color:var(--ink);text-decoration:none;font:20px "ZCOOL KuaiLe",sans-serif;white-space:nowrap}
+.seal{display:inline-grid;place-items:center;width:34px;height:34px;background:var(--brick);color:#fff;border-radius:11px;font:20px "ZCOOL KuaiLe",sans-serif;transform:rotate(-6deg);box-shadow:0 3px 0 color-mix(in srgb,var(--brick) 70%,#000)}
+nav.top a.t{flex:none;display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:6px 12px;border-radius:14px;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
+nav.top a.t small{font:11px "ZCOOL KuaiLe",sans-serif;color:var(--mute)}
+nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4ff}
+.coin{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#ffe27a;color:#5a3d00;font-weight:900;text-decoration:none;white-space:nowrap;box-shadow:0 3px 0 #e8b72c}
+.coin i{width:16px;height:16px;border-radius:50%;background:#f5b400;box-shadow:inset 0 0 0 3px #ffe9a3}
+#sync{flex:none;white-space:nowrap;margin-left:6px}
+@media(max-width:700px){.brand .bt{display:none}#sync{display:none}}
+</style>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#home" aria-label="Hanzi Reader home"><span class="seal">字</span><span class="bt">Hanzi Reader</span></a>
+  <a class="t" href="#home" data-v="home"><small>校园</small>Home</a>
+  <a class="t" href="#library" data-v="library"><small>图书馆</small>Library</a>
+  <a class="t" href="#films" data-v="films"><small>放映厅</small>Films</a>
+  <a class="t" href="#notebook" data-v="notebook"><small>作业本</small>Notebook</a>
+  <a class="t" href="#practice" data-v="practice"><small>自习室</small>Practice</a>
+  <a class="t" href="#shop" data-v="shop"><small>小卖部</small>Shop</a>
+  <a class="t" href="#ranks" data-v="ranks"><small>光荣榜</small>Leaderboard</a>
+  <a class="coin" href="#shop" aria-label="Your coins"><i></i><span id="coinN">0</span></a>
+  <span class="sm" id="sync">Saved on this device</span>
+</div></nav>
+
+<style>
+.hero{position:relative;overflow:hidden;min-height:clamp(400px,44vw,520px);border-bottom:2px solid var(--line)}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lf{transform-box:fill-box;transform-origin:center;animation:fall 9s linear infinite;animation-delay:var(--d)}
+@keyframes fall{0%{transform:translate(var(--x),-30px) rotate(0)}100%{transform:translate(calc(var(--x) + 120px),440px) rotate(560deg)}}
+.herow{position:relative;padding:clamp(22px,4vw,52px) max(5vw,16px)}
+.board{max-width:520px;background:#2f6b57;color:#f3fbef;border:12px solid #c98d55;border-radius:20px;padding:20px 24px 24px;box-shadow:0 10px 0 rgb(0 0 0/.12),inset 0 0 40px rgb(0 0 0/.18);position:relative}
+.board .hi{font:20px "ZCOOL KuaiLe",sans-serif;color:#ffe27a;margin:0}
+.board h1{font-size:clamp(30px,4vw,44px);line-height:1.12;margin:6px 0 10px;text-wrap:balance}
+.board p{margin:0 0 14px;opacity:.92}
+.board .big{font:clamp(40px,6vw,60px)/1 "ZCOOL KuaiLe",sans-serif}.board .big small{font-size:.38em;opacity:.85}
+.chalkbar{height:12px;border-radius:99px;background:rgb(255 255 255/.16);overflow:hidden;margin:10px 0 16px}.chalkbar i{display:block;height:100%;background:#ffe27a;border-radius:99px}
+.board::after{content:"";position:absolute;left:12%;right:12%;bottom:-22px;height:10px;border-radius:0 0 8px 8px;background:#a8703e}
+@media(max-width:700px){.hero{min-height:0}.scene{position:relative;height:210px}.herow{margin-top:-34px;padding-top:0}}
+</style>
+<main id="v-home" class="view">
+  <section class="hero">
+    <svg class="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+        <pattern id="brk" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#ee7c62"/><path d="M0 11.5H24M0 5.5H24M12 0V6M6 6V12M18 6V12" stroke="#df674e" stroke-width="1.2"/></pattern>
+        <pattern id="win" width="46" height="44" patternUnits="userSpaceOnUse"><rect x="8" y="9" width="30" height="24" rx="5" fill="#d9f2ff" stroke="#fff" stroke-width="3"/><path d="M23 9v24" stroke="#fff" stroke-width="2.5"/><rect x="11" y="12" width="8" height="5" rx="2" fill="#fff" opacity=".8"/></pattern>
+        <g id="cloud"><ellipse cx="0" cy="0" rx="46" ry="20" fill="#fff"/><ellipse cx="-28" cy="7" rx="30" ry="15" fill="#fff"/><ellipse cx="30" cy="7" rx="32" ry="15" fill="#fff"/><ellipse cx="4" cy="-13" rx="26" ry="18" fill="#fff"/></g>
+        <g id="tree"><rect x="-8" y="-12" width="16" height="74" rx="6" fill="#9a6a45"/><circle cx="0" cy="-42" r="46" fill="#ffbf1a"/><circle cx="-32" cy="-20" r="31" fill="#ffd23f"/><circle cx="32" cy="-18" r="33" fill="#ffd23f"/><circle cx="10" cy="-66" r="29" fill="#ffdd66"/><circle cx="-16" cy="-54" r="10" fill="#fff6c2" opacity=".75"/></g>
+        <path id="leaf" d="M0 0C-9-4-12-14-8-21C-3-17 3-17 8-21C12-14 9-4 0 0Z" fill="#ffbf1a"/>
+      </defs>
+      <rect width="1200" height="420" fill="url(#skyg)"/>
+      <circle cx="1090" cy="66" r="36" fill="#ffe27a"/><circle cx="1090" cy="66" r="50" fill="#ffe27a" opacity=".25"/>
+      <use href="#cloud" transform="translate(560 70)"/><use href="#cloud" transform="translate(900 110) scale(.7)"/><use href="#cloud" transform="translate(260 60) scale(.8)"/>
+      <g transform="translate(680 0)">
+        <rect x="0" y="152" width="460" height="200" fill="url(#brk)"/><rect x="-8" y="140" width="476" height="16" rx="4" fill="#fff4e3"/>
+        <rect x="14" y="172" width="432" height="176" fill="url(#win)"/>
+        <rect x="175" y="66" width="110" height="90" fill="url(#brk)"/><polygon points="163,72 230,28 297,72" fill="#4d8be6"/>
+        <circle cx="230" cy="110" r="27" fill="#fff" stroke="#4d8be6" stroke-width="5"/><path d="M230 110V93M230 110l13 7" stroke="#2b2440" stroke-width="4" stroke-linecap="round"/>
+        <rect x="160" y="162" width="140" height="36" rx="10" fill="#fff"/><text x="230" y="187" text-anchor="middle" font-family="ZCOOL KuaiLe,sans-serif" font-size="23" fill="#e8553f">汉字中学</text>
+        <rect x="192" y="278" width="76" height="74" rx="8" fill="#4d8be6"/><path d="M230 278v74" stroke="#fff" stroke-width="3"/><rect x="180" y="348" width="100" height="8" rx="3" fill="#fff4e3"/>
+      </g>
+      <rect y="344" width="1200" height="76" fill="#8fdc7c"/>
+      <path d="M0 370H1200V420H0Z" fill="#ff8a73"/><path d="M0 384H1200M0 398H1200M0 412H1200" stroke="#fff" stroke-width="2" opacity=".85"/>
+      <use href="#tree" transform="translate(600 300)"/><use href="#tree" transform="translate(1165 312) scale(.85)"/><use href="#tree" transform="translate(70 312) scale(.9)"/><use href="#tree" transform="translate(340 306) scale(.75)"/>
+      <g><use href="#leaf" class="lf" style="--x:560px;--d:0s"/><use href="#leaf" class="lf" style="--x:640px;--d:-3s"/><use href="#leaf" class="lf" style="--x:1120px;--d:-5.5s"/><use href="#leaf" class="lf" style="--x:300px;--d:-2s"/><use href="#leaf" class="lf" style="--x:860px;--d:-7s"/></g>
+    </svg>
+    <div class="wrap herow"><div class="board">
+      <p class="hi">同学们好！ Hello, classmates!</p>
+      <h1>Learn to read and write Chinese, one character at a time</h1>
+      <p>Stories, poems and films with pinyin above every character, English below every line, and sound for every character. Each one you meet goes into your exercise book.</p>
+      <div class="big" id="hStat">0 <small>/ 0 characters seen</small></div>
+      <div class="chalkbar"><i id="hBar" style="width:0"></i></div>
+      <a class="btn" id="hGo" href="#read-basics" style="background:#ffc61a;color:#4a3400;box-shadow:0 4px 0 #d99d00">Start your first lesson</a>
+    </div></div>
+  </section>
+  <section class="band"><div class="wrap" id="homeMain"></div></section>
+</main>
+
+<style>
+h2.sec{font-size:clamp(28px,3.4vw,38px);margin:28px 0 6px;line-height:1.15}h2.sec:first-child{margin-top:0}
+h2.sec .zh{color:var(--brick);margin-right:10px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:62em}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;gap:4px;padding:18px 18px 16px;border-radius:22px;background:var(--card);color:var(--ink);text-decoration:none;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);overflow:hidden}
+a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(-.4deg)}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:var(--lc,var(--sky))}
+.card h3{margin:8px 0 0;font-size:23px;line-height:1.2}.card h3 .cn{font-weight:700;margin-right:8px;font-family:"Noto Serif SC",serif}.card p{margin:0}
+.ct{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lv{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;white-space:nowrap;color:#fff;background:var(--lc)}
+.l1{--lc:#22b07f}.l2{--lc:#3f9be0}.l3{--lc:#8f6bf0}.l4{--lc:#ff9f2e}.l5{--lc:#f2604a}.l6{--lc:#8a6a4f}
+.g{font-size:12px;color:var(--mute);font-weight:700}.dn{font-size:12px;color:var(--mint);font-weight:900}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto}.meter i{display:block;height:100%;background:var(--lc,var(--brick));border-radius:99px}
+.why{font-size:13px;font-weight:900;color:var(--brick)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{min-height:40px;padding:0 15px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:800}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.mini{flex:none;width:64px;height:64px;display:grid;place-items:center;font:500 34px "Noto Serif SC",serif;border-radius:12px;border:2px solid var(--grid);cursor:pointer;color:#2b2440;
+ background:#fffdf5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0V10M0 5H10M0 0L10 10M10 0L0 10' stroke='%23ffb0a3' stroke-width='.12' stroke-dasharray='.5 .4' fill='none'/%3E%3C/svg%3E") center/100% 100%}
+</style>
+<main id="v-library" class="view" hidden><section class="band"><div class="wrap">
+  <h2 class="sec"><span class="zh">图书馆</span>Library</h2>
+  <p class="lead">Public-domain Chinese texts in simplified characters, from a first-characters lesson up to Lu Xun and classical philosophy. Levels run from 1 (Beginner) to 6 (Classical Chinese). The bar shows how many of each text's characters you've already seen. Finish a text with its quiz.</p>
+  <div class="chips" id="libChips"></div>
+  <div class="shelf" id="libShelf"></div>
+</div></section></main>
+
+<style>
+.imp{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:22px;padding:18px}
+.imp label{display:block;font-weight:800;margin:10px 0 4px}
+.imp input[type=text],.imp textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.imp textarea{min-height:110px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+</style>
+<main id="v-films" class="view" hidden><section class="band"><div class="wrap">
+  <h2 class="sec"><span class="zh">放映厅</span>Screening room</h2>
+  <p class="lead">Watch with interactive subtitles: each line shows in Chinese with pinyin you can tap and hear, English underneath, a clickable transcript, and auto-pause after every line. Every line you watch adds its characters to your notebook, and each video ends with a quiz. <span class="w-only">Videos can stream from YouTube, the Internet Archive or any .mp4 link, or play from a file on your device.</span><span class="c-only">Videos play from a file on your device, because this page can't stream from other websites.</span></p>
+  <div class="imp" style="margin:0 0 26px">
+    <h3 style="margin:0;font-size:24px">Watch your own video</h3>
+    <p class="sm" style="margin:4px 0 0">Choose an episode or film (MP4 or WebM) and its Chinese subtitles (.srt or .vtt). Bilingual subtitle files work too, and you can add an English subtitle file. Files you choose never leave your device.</p>
+    <label for="impT">Title</label><input type="text" id="impT" placeholder="e.g. My show, episode 1">
+    <label for="impL" class="w-only">Video link (YouTube, Internet Archive or .mp4)</label><input type="text" id="impL" class="w-only" placeholder="https://www.youtube.com/watch?v=…">
+    <label for="impV"><span class="w-only">Or a </span>video file</label><input type="file" id="impV" accept="video/*">
+    <label for="impF">Chinese subtitles</label><input type="file" id="impF" accept=".srt,.vtt,.txt,text/plain">
+    <label for="impE">English subtitles (optional)</label><input type="file" id="impE" accept=".srt,.vtt,text/plain">
+    <details style="margin-top:10px"><summary class="sm">Or paste subtitles or plain Chinese text</summary><textarea id="impX" placeholder="Paste .srt text, or any Chinese text to read…"></textarea></details>
+    <div class="row"><button class="btn" id="impGo">Open in player</button></div>
+  </div>
+  <div id="myVids"></div>
+  <h3 style="font-size:26px;margin:10px 0 4px">Classic Chinese films, 1922–1937</h3>
+  <p class="lead">Generally treated as public domain in the US and hosted free on the Internet Archive. Each has a short study guide in simple Chinese with English. <span class="w-only">Open one and tap “Watch here” to stream it straight from the Internet Archive.</span><span class="c-only">Open one, tap “Watch here”, and choose the MP4 you downloaded from the Internet Archive.</span> The silent films use title cards, sometimes in traditional characters, and Crossroads has no subtitles.</p>
+  <div class="shelf" id="filmShelf"></div>
+</div></section></main>
+
+<style>
+.nbhead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:14px 16px}
+.stat b{display:block;font:clamp(30px,5vw,44px)/1.05 "ZCOOL KuaiLe",sans-serif}
+.stat .meter{margin-top:8px}
+.bookarea{display:grid;justify-items:center;gap:16px;margin:4px 0 10px}
+.book{position:relative;width:min(100%,360px);perspective:1600px}
+.book.open{width:min(100%,940px)}
+.cover{position:relative;aspect-ratio:3/4;border-radius:10px 20px 20px 10px;overflow:hidden;touch-action:none;cursor:pointer;transform-origin:left center;transition:transform .6s ease-in,opacity .6s ease-in;
+ background:linear-gradient(90deg,rgb(0 0 0/.16) 0 16px,rgb(255 255 255/.25) 16px 19px,transparent 19px),radial-gradient(circle at 80% 90%,rgb(255 255 255/.25) 0 14%,transparent 15%),#7cc3f2;box-shadow:0 8px 0 #4f9fd6,0 18px 30px rgb(0 0 0/.15)}
+.book.deco .cover{cursor:default;outline:3px dashed var(--gink);outline-offset:6px}
+.book.opening .cover{transform:rotateY(-160deg);opacity:0}
+.book.open .cover{display:none}
+.clabel{position:absolute;left:16%;right:9%;top:11%;background:#fff;color:#2b2440;border-radius:12px;padding:12px 14px 14px;box-shadow:0 0 0 3px #f2604a inset}
+.clabel b{display:block;text-align:center;font:34px "ZCOOL KuaiLe",sans-serif;color:#f2604a;line-height:1.1}
+.clabel .en{display:block;text-align:center;font-size:12px;color:#6d6680;margin-bottom:6px}
+.cl{font-size:13px;font-weight:700;display:flex;gap:6px;border-bottom:2px dotted #c9c2d6;padding:5px 0}.cl u{text-decoration:none;font-weight:900;color:#3f7be0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfoot{position:absolute;left:16%;right:9%;bottom:6%;text-align:center;font:15px "ZCOOL KuaiLe",sans-serif;color:#fff;opacity:.9}
+.pl{position:absolute;touch-action:none;filter:drop-shadow(0 3px 3px rgb(0 0 0/.25))}.book.deco .pl{cursor:grab}.pl svg{display:block;width:100%;height:auto}
+.pl.sel{outline:2px dashed #fff;outline-offset:3px;border-radius:50%}
+.pages{display:none}
+.book.open .pages{display:grid;grid-template-columns:repeat(var(--sp,1),minmax(0,1fr));filter:drop-shadow(0 10px 0 #e9dcc0)}
+.pages.turn{animation:turn .35s ease-out}
+@keyframes turn{from{opacity:.2;transform:translateX(18px) rotateY(-8deg)}to{opacity:1;transform:none}}
+.page{background:#fffdf5;color:#2b2440;border:2px solid #efe2c6;padding:12px 14px 16px;border-radius:16px}
+.pages>.page:first-child:not(:last-child){border-radius:16px 4px 4px 16px;border-right:1px solid #e4d4b2;box-shadow:inset -14px 0 18px -14px rgb(0 0 0/.18)}
+.pages>.page:last-child:not(:first-child){border-radius:4px 16px 16px 4px;border-left:0;box-shadow:inset 14px 0 18px -14px rgb(0 0 0/.18)}
+.phead{display:flex;justify-content:space-between;font:15px "ZCOOL KuaiLe",sans-serif;color:#f2604a;border-bottom:2px solid #ffd7cf;margin-bottom:10px;padding-bottom:4px}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}
+.cell{position:relative;display:flex;flex-direction:column;align-items:center;padding:2px 0 4px;border:0;background:transparent;cursor:pointer;color:#2b2440;border-radius:10px}
+.cell:hover .chz{border-color:#f2604a}
+.cell .cpy{font-size:12px;font-weight:900;color:#3f7be0;min-height:17px}
+.cell .chz{width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(28px,5.6vw,40px);border:2px solid #ffb0a3;border-radius:4px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0V10M0 5H10M0 0L10 10M10 0L0 10' stroke='%23ffb0a3' stroke-width='.1' stroke-dasharray='.5 .4' fill='none'/%3E%3C/svg%3E") center/100% 100%}
+.cell .cnt{font-size:10px;color:#8a839b;font-weight:800}
+.cell.empty{cursor:default}.cell.empty .chz{opacity:.55}
+.stamp{position:absolute;top:16px;right:-4px;transform:rotate(-14deg);width:30px;height:30px;border-radius:50%;border:2px solid #e8553f;color:#e8553f;font:15px "ZCOOL KuaiLe",sans-serif;display:grid;place-items:center;background:rgb(255 255 255/.8)}
+.emptyp{padding:30px 10px;text-align:center;color:#6d6680}
+.bknav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.deco{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:14px 16px;width:min(100%,560px)}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.inv button{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px;cursor:pointer}.inv button:disabled{opacity:.35;cursor:default}.inv svg{display:block;width:100%;height:auto}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:6px}
+.tools input{min-height:42px;font-size:16px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);flex:1 1 160px;max-width:240px}
+details.bk{margin-top:30px}details.bk textarea{width:100%;min-height:90px;font:13px monospace;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+@media(max-width:600px){.nbhead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nbhead .stat:first-child{grid-column:1/-1}.cells{gap:2px 5px}}
+</style>
+<main id="v-notebook" class="view" hidden><section class="band"><div class="wrap">
+  <h2 class="sec"><span class="zh">作业本</span>My notebook</h2>
+  <p class="lead">Every character you've read lives in this exercise book. Open it to flip through the pages; tap a character to hear it and see everywhere you met it. A red 优 stamp means you've mastered it in quizzes.</p>
+  <div class="nbhead">
+    <div class="stat"><span class="sm">Characters seen / total in library</span><b id="nbSeen">0 / 0</b><div class="meter"><i id="nbBar" style="width:0"></i></div><span class="sm" id="nbBench"></span></div>
+    <div class="stat"><span class="sm">Characters read in total</span><b id="nbReads">0</b></div>
+    <div class="stat"><span class="sm">Mastered in quizzes</span><b id="nbKnown">0</b></div>
+  </div>
+  <div class="bookarea">
+    <div class="tools" id="nbTools" hidden>
+      <div class="chips" id="nbChips" style="margin:0"></div>
+      <select id="nbSort" class="chip" aria-label="Sort"><option value="n">Most seen</option><option value="f">Newest</option><option value="py">By pinyin</option></select>
+      <input id="nbQ" placeholder="Search pinyin, e.g. shan" aria-label="Search">
+    </div>
+    <div class="book" id="book">
+      <div class="cover" id="cover" role="button" aria-label="Notebook cover. Open the notebook">
+        <div class="clabel"><b>作业本</b><span class="en">Exercise book</span>
+          <div class="cl">姓名 Name <u id="covNick">________</u></div>
+          <div class="cl">科目 Subject <u>汉字 Hanzi</u></div>
+          <div class="cl">字数 Characters <u id="covN">0</u></div></div>
+        <div class="cfoot">汉字中学 · Hanzi Reader</div>
+      </div>
+      <div class="pages" id="pages"></div>
+    </div>
+    <div class="bknav" id="bkClosed"><button class="btn" id="bkOpen">Open notebook</button><button class="btn ghost" id="bkDeco">Decorate cover</button></div>
+    <div class="bknav" id="bkOpenNav" hidden><button class="btn ghost" id="bkPrev" aria-label="Previous page">◀</button><span id="bkPg" style="font-weight:800"></span><button class="btn ghost" id="bkNext" aria-label="Next page">▶</button><button class="btn ghost" id="bkClose">Close notebook</button></div>
+    <div class="deco" id="decoPanel" hidden>
+      <h3 style="margin:0 0 4px;font-size:22px">Decorate your cover</h3>
+      <p class="sm" style="margin:0 0 10px">Tap a sticker to put it on, then drag it around. Tap a placed sticker to resize, turn or remove it. Get more in the <a href="#shop">campus shop</a>.</p>
+      <div class="row" id="covTools" hidden style="margin:0 0 12px"><button class="btn ghost" data-cv="big">Bigger</button><button class="btn ghost" data-cv="small">Smaller</button><button class="btn ghost" data-cv="rot">Turn</button><button class="btn ghost" data-cv="del">Remove</button></div>
+      <div class="inv" id="inv"></div>
+    </div>
+  </div>
+  <details class="bk"><summary>Backup and restore</summary>
+    <p class="sm">Your notebook syncs to your Claude account when you're signed in. This is a manual backup: copy the text, or paste a backup in and restore it.</p>
+    <textarea id="bkT"></textarea>
+    <div class="row"><button class="btn ghost" id="bkCopy">Copy backup</button><button class="btn ghost" id="bkLoad">Restore</button></div>
+  </details>
+</div></section></main>
+
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px}
+.prac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:start}
+.pyb{font:clamp(34px,6vw,54px)/1.1 "ZCOOL KuaiLe",sans-serif;color:var(--brick)}
+.ctx{font:500 22px/1.8 "Noto Serif SC",serif;margin:12px 0 4px}
+.ctx u,.qsent u{text-decoration:none;display:inline-block;min-width:1.1em;border-bottom:3px solid var(--brick)}
+.tz{position:relative;width:min(100%,340px);aspect-ratio:1;color:#2b2440;border:3px solid #f2604a;border-radius:10px;background:#fffdf5}
+.tz::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0V10M0 5H10M0 0L10 10M10 0L0 10' stroke='%23f59a8c' stroke-width='.05' stroke-dasharray='.3 .25' fill='none'/%3E%3C/svg%3E") center/100% 100%}
+.tz .gh{position:absolute;inset:0;display:grid;place-items:center;font:500 calc(min(86vw,340px)*.7)/1 "Noto Serif SC",serif;color:rgb(43 36 64/.13);pointer-events:none}
+.tz .gh.show{color:rgb(242 96 74/.5)}
+.tz canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+@media(max-width:700px){.prac{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="v-practice" class="view" hidden><section class="band"><div class="wrap">
+  <h2 class="sec"><span class="zh">自习室</span>Study hall</h2>
+  <p class="lead">Two ways to practise with the characters in your notebook.</p>
+  <div class="pgrid">
+    <div class="card l2"><h3>Review quiz</h3><p>Ten questions on characters you've seen: listen and pick, choose the pinyin, or fill the gap in a sentence. Correct answers count toward mastery.</p><div class="row"><button class="btn" data-review>Start review quiz</button></div></div>
+    <div class="card l4"><h3>Handwriting</h3><p>Get the pinyin and a sentence with a gap, then write the character in the grid and compare. It's for practice and doesn't change mastery.</p><div class="row"><button class="btn ghost" data-hw>Practise handwriting</button></div></div>
+  </div>
+  <div id="pracBox"></div>
+</div></section></main>
+
+<style>
+.wallet{display:flex;flex-wrap:wrap;align-items:center;gap:18px;background:#ffe27a;color:#4a3400;border-radius:22px;padding:18px 22px;margin-bottom:22px;box-shadow:0 6px 0 #e8b72c}
+.wallet b{font:clamp(44px,7vw,66px)/1 "ZCOOL KuaiLe",sans-serif}
+.wallet ul{margin:0;padding-left:18px;font-size:14px;font-weight:600}
+.stk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 12px;border-radius:20px;background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.stk svg{width:88px;height:88px}.stk h4{margin:0;font:18px "ZCOOL KuaiLe",sans-serif}.stk .btn{min-height:40px;padding:0 14px;font-size:14px}
+.stk.lock svg{filter:grayscale(1);opacity:.35}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.ph{font-size:11px;color:var(--mute)}
+.lb{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden}.lb th,.lb td{padding:12px 10px;border-bottom:2px solid var(--line);text-align:left}
+.lb th{font:15px "ZCOOL KuaiLe",sans-serif;background:#f2604a;color:#fff}
+.lb td.n,.lb th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.lb tr.me{background:var(--hl)}
+.lb .rk{font-weight:900;width:3em}
+.join{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:16px;margin-bottom:18px}
+.join input{min-height:46px;font-size:16px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);flex:1 1 200px;max-width:280px}
+.empty{padding:28px;border-radius:20px;background:var(--card);border:2px dashed var(--line);text-align:center;color:var(--mute)}
+.scroll{overflow-x:auto}
+</style>
+<main id="v-shop" class="view" hidden><section class="band"><div class="wrap">
+  <h2 class="sec"><span class="zh">小卖部</span>Campus shop</h2>
+  <div class="wallet"><div><span style="font-weight:800">Your coins</span><br><b id="shopCoins">0</b></div>
+   <ul><li>1 coin for every new character you see</li><li>1 coin for every subtitle line you watch</li><li>2 coins for every correct quiz answer</li><li>5 coins for every character you master</li><li>20 coins for every story or film you finish</li><li>25 coins for every milestone sticker</li></ul></div>
+  <p class="lead">Coins are earned only by studying; nothing here costs real money. Sticker art is placeholder for now.</p>
+  <div class="sgrid" id="shopGrid"></div>
+  <h2 class="sec">Milestone stickers</h2>
+  <p class="lead">These can't be bought. Earn them by finishing certain works and reaching goals.</p>
+  <div class="sgrid" id="achGrid"></div>
+</div></section></main>
+<main id="v-ranks" class="view" hidden><section class="band"><div class="wrap" style="max-width:860px">
+  <h2 class="sec"><span class="zh">光荣榜</span>Honor board</h2>
+  <p class="lead">Everyone who joins is ranked here. Only people you share this site with can see or join it, and you choose the name others see.</p>
+  <div class="join" id="joinBox"></div>
+  <div class="chips" id="lbChips"></div>
+  <div class="scroll" id="lbBox"><p class="sm">Loading…</p></div>
+</div></section></main>
+
+<style>
+.rbar{position:sticky;top:62px;z-index:10;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+.reader{max-width:760px;margin:0 auto}
+.paper{background:var(--card);border:2px solid var(--line);box-shadow:0 6px 0 var(--line);border-radius:24px;padding:clamp(16px,4vw,34px)}
+.rhead h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:10px 0 4px}.rhead h1 .cn{display:block;font-size:1.1em;font-family:"Noto Serif SC",serif;font-weight:700}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.chap h2{font-size:24px;margin:30px 0 10px;padding-top:12px;border-top:3px dotted var(--grid)}.chap h2 .cn{margin-right:8px;font-family:"Noto Serif SC",serif;font-weight:700}
+.para{font-weight:500;font-size:23px;line-height:2.35;margin:0;letter-spacing:.02em}
+.para ruby,.cur .zh ruby{cursor:pointer;border-radius:4px;ruby-position:over}.para rt,.cur .zh rt{font:700 12px Nunito,sans-serif;color:var(--sky);letter-spacing:0}
+.nopy .para rt{visibility:hidden}
+.para ruby.nw,.cur .zh ruby.nw{background:var(--hl)}.para ruby:hover{color:var(--brick)}
+.tr{margin:2px 0 18px;color:var(--mute);font-size:16px;line-height:1.55;border-left:4px solid var(--gink);padding-left:10px}
+.noen .tr{display:none}
+.endbox{margin:34px 0 6px;padding:22px;border-radius:20px;background:color-mix(in srgb,var(--gink) 22%,var(--card));text-align:center}
+.note{font-size:14px;color:var(--mute);margin:8px 0}
+.tip{background:color-mix(in srgb,var(--sky) 12%,var(--card));border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 0}
+.tip .nwk{background:var(--hl);padding:0 4px;border-radius:4px}
+</style>
+<main id="v-read" class="view" hidden><section class="band" style="padding-top:0"><div class="reader" id="reader"></div></section></main>
+
+<style>
+.wv{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;max-width:1240px;margin:0 auto}
+.wtitle{font-size:clamp(24px,3vw,32px);margin:0 0 8px;line-height:1.2}.wtitle .cn{margin-right:8px;font-family:"Noto Serif SC",serif}
+.vbox{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:16/9;border:4px solid #2b2440}
+.vbox video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.pick{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#eee;padding:16px;background:#1d2130}
+.pick[hidden]{display:none}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.cur{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;margin-top:10px;min-height:118px}
+.cur .zh{font:500 26px/2.2 "Noto Serif SC",serif;margin:0}.cur .zh ruby:hover{color:var(--brick)}
+.wnopy .cur rt{visibility:hidden}
+.cur .en{margin:2px 0 0;color:var(--mute)}.cur .en.blur{filter:blur(6px);cursor:pointer;user-select:none}.cur .en.hide{display:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ctl .btn{min-width:46px}
+.tl{position:relative;max-height:74vh;overflow:auto;border-radius:18px;background:var(--card);border:2px solid var(--line);padding:6px}
+.ln{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;padding:8px;border-radius:12px;cursor:pointer}
+.ln.on{background:var(--hl)}.ln .tm{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;padding-top:4px}
+.ln .z{font:18px/1.5 "Noto Serif SC",serif}.ln .e{font-size:13px;color:var(--mute)}
+.setup{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px}
+.setup label{display:block;font-weight:800;margin:8px 0 2px;font-size:14px}
+.keys{font-size:12px;color:var(--mute);margin-top:6px}
+@media(max-width:860px){.wv{grid-template-columns:minmax(0,1fr)}.vbox{position:sticky;top:62px;z-index:5}.tl{max-height:55vh}}
+</style>
+<main id="v-watch" class="view" hidden><section class="band" style="padding-top:12px"><div id="watch"></div></section></main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(30 24 50/.5);display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+#scrim{z-index:45}#quiz{z-index:40;align-items:center;padding:12px}
+.sheet{background:var(--bg);width:min(760px,100%);max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px max(4vw,16px) 30px;border-top:6px solid var(--gink)}
+.shead{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:center}
+.shead .bigc{width:128px;height:128px;display:grid;place-items:center;font:500 84px "Noto Serif SC",serif;color:#2b2440;border:3px solid #f2604a;border-radius:10px;
+ background:#fffdf5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0V10M0 5H10M0 0L10 10M10 0L0 10' stroke='%23ffb0a3' stroke-width='.1' stroke-dasharray='.5 .4' fill='none'/%3E%3C/svg%3E") center/100% 100%}
+.shead .pyb{font-size:38px}
+.mast{display:inline-block;margin:6px 0 10px;padding:6px 12px;border-radius:12px;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--mint) 16%,var(--card))}
+.mast.lrn{background:color-mix(in srgb,var(--sky) 14%,var(--card))}
+.srcs{list-style:none;padding:0;margin:10px 0}.srcs li{padding:12px 0;border-top:2px dotted var(--line)}
+.srcs a{color:var(--ink);font-weight:800;cursor:pointer;text-decoration:underline;text-decoration-color:var(--grid);text-decoration-thickness:2px}
+.ex{margin:6px 0 0;font:18px/1.7 "Noto Serif SC",serif;cursor:pointer}.ex mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.exe{margin:0;font-size:14px;color:var(--mute)}
+.qpanel{background:var(--bg);width:min(600px,100%);max-height:94vh;overflow:auto;border-radius:28px;padding:20px clamp(16px,4vw,30px) 26px;border:4px solid var(--gink);box-shadow:0 10px 0 rgb(0 0 0/.15)}
+.qtop{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.linkb{background:none;border:0;color:var(--sky);font-weight:800;cursor:pointer;text-decoration:underline;min-height:40px}
+.qbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 16px}.qbar i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .3s}
+.qk{font:22px "ZCOOL KuaiLe",sans-serif;margin:0 0 10px}
+.qchar{font-size:96px;line-height:1.1;text-align:center;margin:4px 0 10px}
+.qsent{font-size:24px;line-height:1.8;margin:0 0 4px}
+.qpy{font:800 22px Nunito,sans-serif;color:var(--brick)}
+.bigplay{display:flex;align-items:center;gap:10px;margin:6px auto 6px;min-height:64px;padding:0 26px;border-radius:999px;border:0;background:var(--sky);color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--sky) 65%,#000)}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.qo{min-height:84px;border-radius:20px;border:3px solid var(--line);background:var(--card);font:500 44px "Noto Serif SC",serif;cursor:pointer;box-shadow:0 5px 0 var(--line);color:var(--ink)}
+.qopts.py .qo{font:800 24px Nunito,sans-serif}
+.qo.right{background:#d5f6e6;border-color:#22a77e;color:#14583f}.qo.wrong{background:#ffe0da;border-color:#f2604a;color:#8a2416}
+.fb{margin:16px 0 12px;padding:12px 14px;border-radius:16px;font-size:16px}.fb.ok{background:#d5f6e6;color:#14583f}.fb.no{background:#ffe0da;color:#8a2416}
+.qend{text-align:center}
+.bigstamp{display:inline-grid;place-items:center;width:132px;height:132px;border-radius:50%;border:6px solid #e8553f;color:#e8553f;font:40px "ZCOOL KuaiLe",sans-serif;transform:rotate(-12deg);margin:10px auto;animation:stampin .4s ease-out}
+@keyframes stampin{from{transform:rotate(-12deg) scale(2);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
+.qscore{font:44px "ZCOOL KuaiLe",sans-serif;margin:0}
+.qres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.qr{width:56px;height:56px;border-radius:12px;font:500 30px "Noto Serif SC",serif;cursor:pointer;border:3px solid;background:var(--card);color:var(--ink)}
+.qr.ok{border-color:#22a77e}.qr.no{border-color:#f2604a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;z-index:60;transition:transform .3s;font-weight:800;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+<div class="ov" id="quiz" hidden><div class="qpanel" role="dialog" aria-modal="true" aria-label="Quiz" id="quizIn"></div></div>
+<div class="ov" id="scrim" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Character details" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const HAN=/[㐀-鿿]/;
+const LV=[null,'Beginner','Elementary','Intermediate','Upper-intermediate','Advanced','Classical Chinese'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const arch=q=>'https://archive.org/search?query='+encodeURIComponent(q);
+const strip=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ü/g,'v');
+const ONCLAUDE=/claude/i.test(location.hostname);document.body.classList.add(ONCLAUDE?'oncl':'onweb');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BUILT=[
+{id:'basics',kind:'book',genre:'Starter',title:'第一课',tn:'Your first characters',by:'Lesson written for this site',level:1,blurb:"Start here if you can't read any Chinese yet: numbers, nature, people and five simple sentences, each with its meaning.",
+ch:[{t:'数字',te:'Numbers',p:['一　二　三　四　五','六　七　八　九　十'],e:['one · two · three · four · five','six · seven · eight · nine · ten']},
+{t:'自然',te:'Nature',p:['日　月　山　水　火','天　地　木　花　雨'],e:['sun, day · moon, month · mountain · water · fire','sky · earth, ground · tree, wood · flower · rain']},
+{t:'人',te:'People',p:['人　大　小　口　手','我　你　他　她　们'],e:['person · big · small · mouth · hand','I, me · you · he · she · (makes a plural: 我们 = we)']},
+{t:'句子',te:'First sentences',p:['你好！','我是中国人。','你好吗？我很好。','今天天气很好。','我喜欢看书。'],e:['Hello!','I am Chinese.','How are you? I’m very well.','The weather is very nice today.','I like reading books.']}]},
+{id:'tutu',kind:'book',genre:'Easy reader',title:'守株待兔',tn:'Waiting by the Tree for Rabbits',by:'Retold for learners from the Han Feizi',level:1,blurb:'A farmer waits by a tree for another rabbit. A simple modern retelling, then the 40-character original.',
+ch:[{t:'故事',te:'The story',p:['从前，宋国有一个农民。他每天在田里种地。','有一天，一只兔子跑得很快，撞到了田边的一棵树上，死了。农民很高兴，把兔子带回了家。','他想：“我不用种地了，每天在树下等兔子就好了。”','从那天起，他天天坐在树下等。可是，再也没有兔子来了。他的田里长满了草，大家都笑他。'],
+e:['Long ago, in the state of Song, there was a farmer. Every day he worked in his field.','One day a rabbit, running very fast, crashed into a tree at the edge of the field and died. The farmer was delighted and took the rabbit home.','He thought: “I don’t need to farm anymore. I’ll just wait under the tree for rabbits every day.”','From that day on, he sat under the tree every day, waiting. But no rabbit ever came again. His field filled with weeds, and everyone laughed at him.']},
+{t:'挑战：原文',te:'Challenge: the original',p:['宋人有耕者。田中有株，兔走触株，折颈而死。因释其耒而守株，冀复得兔。兔不可复得，而身为宋国笑。'],e:['A man of Song was ploughing. In his field stood a tree stump. A running rabbit hit the stump, broke its neck and died. So he put down his plough and watched the stump, hoping to get another rabbit. No rabbit came again, and he became the laughingstock of Song.']}]},
+{id:'shezu',kind:'book',genre:'Easy reader',title:'画蛇添足',tn:'Drawing Feet on a Snake',by:'Retold for learners from the Strategies of the Warring States',level:1,blurb:'A snake-drawing contest for a jug of wine, lost by adding feet. Retelling plus original.',
+ch:[{t:'故事',te:'The story',p:['古时候，有几个人得到了一壶酒。酒不多，大家说：“我们比一比，谁先在地上画好一条蛇，谁就喝这壶酒。”','有一个人画得最快。他拿起酒壶，看见别人还没画完，就说：“我还能给蛇画上脚呢！”','他正在画脚，另一个人已经画好了蛇。那个人把酒拿了过去，说：“蛇本来没有脚，你怎么能给它画脚呢？”说完，就把酒喝了。'],
+e:['Long ago, a few people were given a jug of wine. There wasn’t much, so they said: “Let’s have a contest. Whoever finishes drawing a snake on the ground first drinks the wine.”','One man drew fastest. He picked up the jug, saw the others hadn’t finished, and said: “I can even give the snake feet!”','While he was drawing the feet, another man finished his snake. That man took the wine and said: “Snakes don’t have feet. How can you give it feet?” Then he drank the wine.']},
+{t:'挑战：原文',te:'Challenge: the original',p:['楚有祠者，赐其舍人卮酒。舍人相谓曰：“数人饮之不足，一人饮之有余。请画地为蛇，先成者饮酒。”','一人蛇先成，引酒且饮之，乃左手持卮，右手画蛇，曰：“吾能为之足。”未成，一人之蛇成，夺其卮曰：“蛇固无足，子安能为之足？”遂饮其酒。为蛇足者，终亡其酒。'],
+e:['In Chu, a man making an offering gave his attendants a cup of wine. They said to each other: “It’s not enough for several of us, but more than enough for one. Let’s draw snakes on the ground; whoever finishes first drinks.”','One man finished first. He reached for the wine, holding the cup in his left hand and drawing with his right, saying: “I can give it feet.” Before he finished, another man’s snake was done. He grabbed the cup and said: “Snakes have no feet. How can you give it feet?” and drank the wine. The man who drew feet lost his wine in the end.']}]},
+{id:'sanzi',kind:'book',genre:'Classical prose',title:'三字经',tn:'The Three-Character Classic (opening)',by:'Song-dynasty primer for children',level:2,blurb:'The rhyming primer children memorised for centuries. Short three-character lines with very common characters.',
+ch:[{t:'开篇',te:'Opening',p:['人之初，性本善。性相近，习相远。','苟不教，性乃迁。教之道，贵以专。','昔孟母，择邻处。子不学，断机杼。','窦燕山，有义方。教五子，名俱扬。','养不教，父之过。教不严，师之惰。','子不学，非所宜。幼不学，老何为。','玉不琢，不成器。人不学，不知义。'],
+e:['At birth, people are good by nature. Their natures are alike; habits make them differ.','If not taught, their nature changes. The key to teaching is focus.','Mencius’s mother chose her neighbours with care. When her son skipped his studies, she cut the cloth on her loom.','Dou Yanshan had the right method. He taught five sons, and all became famous.','To raise a child without teaching is the father’s fault. To teach without strictness is the teacher’s laziness.','A child who doesn’t study is not doing right. If you don’t learn when young, what will you do when old?','Uncut jade becomes nothing useful. People who don’t learn don’t know what is right.']}]},
+{id:'tangA',kind:'book',genre:'Classical poetry',title:'唐诗入门',tn:'Six Easy Tang Poems',by:'Li Bai, Meng Haoran, Wang Zhihuan and others',level:2,blurb:'Six of the most famous Tang poems: moonlight, spring dawn, a goose, a farmer, a snowy river.',
+ch:[{t:'静夜思 · 李白',te:'Quiet Night Thoughts · Li Bai',p:['床前明月光，疑是地上霜。','举头望明月，低头思故乡。'],e:['Bright moonlight before my bed; I wonder if it’s frost on the ground.','I raise my head to gaze at the bright moon, lower it and think of home.']},
+{t:'春晓 · 孟浩然',te:'Spring Dawn · Meng Haoran',p:['春眠不觉晓，处处闻啼鸟。','夜来风雨声，花落知多少。'],e:['Sleeping in spring, I didn’t notice the dawn; everywhere I hear birds singing.','Last night came the sound of wind and rain. How many flowers have fallen?']},
+{t:'登鹳雀楼 · 王之涣',te:'Climbing Stork Tower · Wang Zhihuan',p:['白日依山尽，黄河入海流。','欲穷千里目，更上一层楼。'],e:['The white sun sinks behind the mountains; the Yellow River flows into the sea.','To see a thousand li further, climb one more floor.']},
+{t:'咏鹅 · 骆宾王',te:'Ode to the Goose · Luo Binwang',p:['鹅，鹅，鹅，曲项向天歌。','白毛浮绿水，红掌拨清波。'],e:['Goose, goose, goose, bending its neck to sing to the sky.','White feathers float on green water; red feet paddle the clear waves.']},
+{t:'悯农 · 李绅',te:'Pity the Farmers · Li Shen',p:['锄禾日当午，汗滴禾下土。','谁知盘中餐，粒粒皆辛苦。'],e:['Hoeing grain under the noon sun, sweat drips onto the soil.','Who knows that every grain in the bowl comes from hard work?']},
+{t:'江雪 · 柳宗元',te:'River Snow · Liu Zongyuan',p:['千山鸟飞绝，万径人踪灭。','孤舟蓑笠翁，独钓寒江雪。'],e:['Over a thousand mountains, no birds fly; on ten thousand paths, no footprints.','In a lone boat, an old man in a straw cape and hat fishes alone in the cold river snow.']}]},
+{id:'tangB',kind:'book',genre:'Classical poetry',title:'唐诗进阶',tn:'Six More Tang Poems',by:'Wang Wei, Li Bai, Bai Juyi, Du Fu',level:4,blurb:'Longing, a waterfall, a fast boat down the Yangtze, homesickness, and Du Fu’s wartime “Spring View”.',
+ch:[{t:'相思 · 王维',te:'Longing · Wang Wei',p:['红豆生南国，春来发几枝。','愿君多采撷，此物最相思。'],e:['Red beans grow in the southern land; when spring comes, a few new branches.','I hope you’ll gather plenty: they hold longing best.']},
+{t:'望庐山瀑布 · 李白',te:'Viewing the Waterfall at Mount Lu · Li Bai',p:['日照香炉生紫烟，遥看瀑布挂前川。','飞流直下三千尺，疑是银河落九天。'],e:['Sun on Incense Burner Peak raises a purple mist; far off, the waterfall hangs over the river.','It plunges straight down three thousand feet, as if the Milky Way were falling from the highest heaven.']},
+{t:'早发白帝城 · 李白',te:'Leaving Baidi at Dawn · Li Bai',p:['朝辞白帝彩云间，千里江陵一日还。','两岸猿声啼不住，轻舟已过万重山。'],e:['At dawn I leave Baidi among bright clouds; Jiangling, a thousand li away, is reached in one day.','On both banks the apes cry without end; my light boat has already passed ten thousand mountains.']},
+{t:'九月九日忆山东兄弟 · 王维',te:'Missing My Brothers on the Double Ninth · Wang Wei',p:['独在异乡为异客，每逢佳节倍思亲。','遥知兄弟登高处，遍插茱萸少一人。'],e:['Alone in a strange land, a stranger; at every festival I miss my family twice as much.','Far away, I know my brothers are climbing the heights, all wearing dogwood, with one person missing.']},
+{t:'赋得古原草送别 · 白居易',te:'Grass on the Ancient Plain · Bai Juyi',p:['离离原上草，一岁一枯荣。野火烧不尽，春风吹又生。','远芳侵古道，晴翠接荒城。又送王孙去，萋萋满别情。'],e:['Lush grass on the plain withers and thrives once a year. Wildfire can’t burn it all; the spring wind brings it back.','Its far fragrance spreads over the old road; sunlit green reaches the ruined town. Again I see a friend off; the thick grass is full of parting.']},
+{t:'春望 · 杜甫',te:'Spring View · Du Fu',p:['国破山河在，城春草木深。感时花溅泪，恨别鸟惊心。','烽火连三月，家书抵万金。白头搔更短，浑欲不胜簪。'],e:['The nation is broken, but mountains and rivers remain; spring comes to the city, grass and trees grow deep. Grieving the times, flowers bring tears; hating separation, birds startle my heart.','Beacon fires have burned for three months; a letter from home is worth ten thousand in gold. I scratch my white hair, thinner each time; it can barely hold a hairpin.']}]},
+{id:'lunyu',kind:'book',genre:'Classical prose',title:'论语',tn:'Selections from the Analects',by:'Confucius and his students',level:4,blurb:'Famous lines on learning and character that still turn up in everyday Chinese as sayings.',
+ch:[{t:'论学习',te:'On learning',p:['子曰：“学而时习之，不亦说乎？有朋自远方来，不亦乐乎？人不知而不愠，不亦君子乎？”','子曰：“温故而知新，可以为师矣。”','子曰：“学而不思则罔，思而不学则殆。”','子曰：“知之为知之，不知为不知，是知也。”'],
+e:['The Master said: “To learn something and practise it often: isn’t that a pleasure? To have friends come from far away: isn’t that a joy? To go unrecognised and not resent it: isn’t that the mark of a gentleman?”','The Master said: “Review the old to understand the new, and you can be a teacher.”','The Master said: “Learning without thinking leaves you lost; thinking without learning is dangerous.”','The Master said: “To say you know when you know, and say you don’t when you don’t: that is knowledge.”']},
+{t:'论做人',te:'On character',p:['子曰：“三人行，必有我师焉。择其善者而从之，其不善者而改之。”','子曰：“己所不欲，勿施于人。”','子曰：“君子坦荡荡，小人长戚戚。”','子曰：“岁寒，然后知松柏之后凋也。”'],
+e:['The Master said: “Among any three people walking together, there is one I can learn from. I follow their good points and correct in myself their bad ones.”','The Master said: “Don’t do to others what you wouldn’t want done to yourself.”','The Master said: “A gentleman is calm and open; a petty person is always anxious.”','The Master said: “Only when the year turns cold do we see that pines and cypresses are the last to wither.”']}]},
+{id:'kongyiji',kind:'book',genre:'Modern fiction',title:'孔乙己',tn:'Kong Yiji (excerpt)',by:'Lu Xun, 1919',level:5,blurb:'A failed scholar in a long gown drinks standing up at a village wine shop. Lu Xun’s most-taught story.',
+ch:[{t:'咸亨酒店',te:'The Xianheng wine shop',p:['鲁镇的酒店的格局，是和别处不同的：都是当街一个曲尺形的大柜台，柜里面预备着热水，可以随时温酒。','做工的人，傍午傍晚散了工，每每花四文铜钱，买一碗酒，——这是二十多年前的事，现在每碗要涨到十文，——靠柜外站着，热热的喝了休息；倘肯多花一文，便可以买一碟盐煮笋，或者茴香豆，做下酒物了。','我从十二岁起，便在镇口的咸亨酒店里当伙计，掌柜说，样子太傻，怕侍候不了长衫主顾，就在外面做点事罢。'],
+e:['The wine shops in Luzhen are laid out differently from elsewhere: each has a big L-shaped counter facing the street, with hot water ready behind it to warm wine at any time.','Workers finishing at noon or evening would often spend four coppers on a bowl of wine (that was over twenty years ago; a bowl now costs ten) and drink it hot, standing outside the counter. For one copper more they could buy a plate of salted bamboo shoots or aniseed beans to go with it.','From the age of twelve I worked as a boy in the Xianheng wine shop at the edge of town. The boss said I looked too foolish to serve the long-gown customers, so I should work out front.']},
+{t:'孔乙己',te:'Kong Yiji',p:['孔乙己是站着喝酒而穿长衫的唯一的人。他身材很高大；青白脸色，皱纹间时常夹些伤痕；一部乱蓬蓬的花白的胡子。','穿的虽然是长衫，可是又脏又破，似乎十多年没有补，也没有洗。他对人说话，总是满口之乎者也，教人半懂不懂的。','孔乙己一到店，所有喝酒的人便都看着他笑，有的叫道：“孔乙己，你脸上又添上新伤疤了！”他不回答，对柜里说：“温两碗酒，要一碟茴香豆。”便排出九文大钱。'],
+e:['Kong Yiji was the only customer who drank standing up yet wore a long gown. He was tall, with a pale face, scars often among his wrinkles, and a messy grey beard.','His gown was dirty and ragged, as if it hadn’t been mended or washed in over ten years. When he talked, it was full of old classical phrases that people only half understood.','Whenever Kong Yiji came in, all the drinkers looked at him and laughed. Someone would shout: “Kong Yiji, you’ve got new scars on your face!” He didn’t answer, but said to the counter: “Warm two bowls of wine, and a plate of aniseed beans.” Then he laid out nine coppers.']}]},
+{id:'guxiang',kind:'book',genre:'Modern fiction',title:'故乡',tn:'My Old Home (excerpt)',by:'Lu Xun, 1921',level:5,blurb:'Returning home after twenty years. Ends with the famous line about hope being like a road.',
+ch:[{t:'回乡',te:'Going home',p:['我冒了严寒，回到相隔二千余里，别了二十余年的故乡去。','时候既然是深冬；渐近故乡时，天气又阴晦了，冷风吹进船舱中，呜呜的响，从篷隙向外一望，苍黄的天底下，远近横着几个萧索的荒村，没有一些活气。我的心禁不住悲凉起来了。'],
+e:['Braving the bitter cold, I went back to my old home, more than two thousand li away, which I had left over twenty years before.','It was the depth of winter. As I drew near home the sky turned overcast, and a cold wind whistled into the cabin of the boat. Looking out through a gap in the awning, I saw a few bleak, desolate villages under the dull yellow sky, without any sign of life. I couldn’t help feeling sad.']},
+{t:'少年闰土',te:'Young Runtu',p:['深蓝的天空中挂着一轮金黄的圆月，下面是海边的沙地，都种着一望无际的碧绿的西瓜，其间有一个十一二岁的少年，项带银圈，手捏一柄钢叉，向一匹猹尽力的刺去，那猹却将身一扭，反从他的胯下逃走了。'],
+e:['A round golden moon hung in the deep blue sky. Below it was sandy land by the sea, planted with endless emerald-green watermelons. Among them stood a boy of eleven or twelve with a silver ring around his neck and a steel pitchfork in his hand, stabbing with all his might at a badger-like animal, which twisted and escaped between his legs.']},
+{t:'路',te:'The road',p:['我想：希望是本无所谓有，无所谓无的。这正如地上的路；其实地上本没有路，走的人多了，也便成了路。'],
+e:['I thought: hope can’t be said to exist, nor can it be said not to exist. It’s like roads across the land. At first there were no roads, but when many people walk the same way, a road is made.']}]},
+{id:'kuangren',kind:'book',genre:'Modern fiction',title:'狂人日记',tn:'Diary of a Madman (excerpt)',by:'Lu Xun, 1918',level:5,blurb:'The first major story in modern written Chinese: a diary of growing paranoia.',
+ch:[{t:'一',te:'Part 1',p:['今天晚上，很好的月光。','我不见他，已是三十多年；今天见了，精神分外爽快。才知道以前的三十多年，全是发昏；然而须十分小心。不然，那赵家的狗，何以看我两眼呢？','我怕得有理。'],
+e:['Tonight the moonlight is very fine.','I haven’t seen it for over thirty years; seeing it today, I feel unusually refreshed. Only now do I realise I spent the last thirty-odd years in a daze. But I must be very careful. Otherwise, why would the Zhao family’s dog have looked at me twice?','I have reason to be afraid.']},
+{t:'二',te:'Part 2',p:['今天全没月光，我知道不妙。早上小心出门，赵贵翁的眼色便怪：似乎怕我，似乎想害我。还有七八个人，交头接耳的议论我，又怕我看见。一路上的人，都是如此。'],
+e:['No moonlight at all tonight; I know it’s a bad sign. This morning when I went out carefully, old Mr Zhao had a strange look in his eyes, as if he were afraid of me, as if he wanted to harm me. Seven or eight others whispered about me, afraid I would see. Everyone I passed was like that.']}]},
+{id:'daode',kind:'book',genre:'Classical prose',title:'道德经',tn:'Selections from the Tao Te Ching',by:'Laozi',level:6,blurb:'Chapters 1, 8 and 33: the Way that can’t be named, water as the highest good, knowing yourself.',
+ch:[{t:'第一章',te:'Chapter 1',p:['道可道，非常道。名可名，非常名。','无名天地之始；有名万物之母。','故常无欲，以观其妙；常有欲，以观其徼。','此两者，同出而异名，同谓之玄。玄之又玄，众妙之门。'],
+e:['The Way that can be spoken of is not the eternal Way. The name that can be named is not the eternal name.','The nameless is the beginning of heaven and earth; the named is the mother of all things.','So, always free of desire, you see its mystery; always with desire, you see only its edges.','These two come from the same source but have different names; both are called profound. Profound and more profound: the gate to all mysteries.']},
+{t:'第八章',te:'Chapter 8',p:['上善若水。水善利万物而不争，处众人之所恶，故几于道。','居善地，心善渊，与善仁，言善信，正善治，事善能，动善时。夫唯不争，故无尤。'],
+e:['The highest good is like water. Water benefits all things without competing, and settles in low places people dislike, so it is close to the Way.','Live on good ground, keep your mind deep, give with kindness, speak with trust, govern with order, work with skill, act at the right time. Because it does not compete, it is free of blame.']},
+{t:'第三十三章',te:'Chapter 33',p:['知人者智，自知者明。胜人者有力，自胜者强。','知足者富。强行者有志。不失其所者久。死而不亡者寿。'],
+e:['Knowing others is wisdom; knowing yourself is clarity. Beating others takes force; mastering yourself is true strength.','Being content is wealth. Pressing on shows will. Not losing your place makes you last. To die but not be forgotten is true long life.']}]},
+
+{id:'laogong',kind:'film',ia:'silent-zhi-guo-yuan-aka-romance-of-a-fruit-peddler',genre:'Silent film',title:'劳工之爱情',tn:'Laborer’s Love',by:'Dir. Zhang Shichuan · 1922',level:2,watch:arch("Laborer's Love 1922"),note:'The oldest complete Chinese film that survives. A short slapstick comedy, about 20 minutes.',blurb:'A carpenter turned fruit seller rigs a staircase to win a doctor’s daughter.',
+ch:[{t:'剧情简介',te:'Story',p:['郑木匠不做木工了，在街上卖水果。他喜欢上了对面祝医生的女儿。','祝医生的生意不好，没有人来看病。他说：“谁能让我的生意好起来，我就把女儿嫁给他。”','郑木匠想了一个办法。他把楼上俱乐部的楼梯改了，人一走上去就滑下来，摔得很疼。大家都去找祝医生看病，祝医生的生意好了，他也同意了这门婚事。'],
+e:['Carpenter Zheng has given up carpentry and sells fruit on the street. He falls for the daughter of Doctor Zhu across the way.','Doctor Zhu’s business is bad; nobody comes to see him. He says: “Whoever can make my business good can marry my daughter.”','Carpenter Zheng comes up with a plan. He changes the stairs of the club upstairs so that anyone who walks up slides down and gets hurt. Everyone goes to Doctor Zhu, his business picks up, and he agrees to the marriage.']},
+{t:'关键词',te:'Key words',p:['木匠 · 水果 · 医生 · 女儿 · 生意 · 楼梯 · 看病 · 办法 · 同意'],e:['carpenter · fruit · doctor · daughter · business · stairs · see a doctor · plan · agree']}]},
+{id:'shennv',kind:'film',ia:'thegoddess',genre:'Silent film',title:'神女',tn:'The Goddess',by:'Dir. Wu Yonggang · starring Ruan Lingyu · 1934',level:3,watch:arch('The Goddess 1934 Ruan Lingyu'),note:'Silent, about 75 minutes. The Internet Archive copy has English title cards. Often called the high point of Chinese silent film.',blurb:'A mother in Shanghai sacrifices everything so her son can go to school.',
+ch:[{t:'剧情简介',te:'Story',p:['在上海，一个年轻的母亲为了养活儿子，晚上只好在街头卖身。','一个流氓控制了她，常常拿走她辛苦挣来的钱。她把钱偷偷藏在墙里，希望儿子能上学，以后过上好日子。','儿子上了学，成绩很好。可是别的家长知道了母亲的身份，学校就把孩子赶走了。','她想带着儿子离开，却发现钱被流氓偷走了。她在愤怒中打死了流氓，被关进了监狱。校长来看她，答应照顾她的儿子。'],
+e:['In Shanghai, a young mother has to sell herself on the street at night to support her son.','A thug takes control of her and often takes the money she worked hard for. She secretly hides money in the wall, hoping her son can go to school and have a better life.','Her son goes to school and does well. But other parents find out who his mother is, and the school expels him.','She plans to leave with her son, but finds the thug has stolen her money. In her anger she kills him and is sent to prison. The headmaster visits her and promises to look after her son.']},
+{t:'关键词',te:'Key words',p:['母亲 · 儿子 · 养活 · 流氓 · 上学 · 学校 · 校长 · 监狱 · 社会 · 希望'],e:['mother · son · support · thug · go to school · school · headmaster · prison · society · hope']}]},
+{id:'yuguang',kind:'film',ia:'song_of_the_fishermen',genre:'Sound film',title:'渔光曲',tn:'Song of the Fishermen',by:'Dir. Cai Chusheng · 1934',level:3,watch:arch('Song of the Fishermen 1934'),note:'Ran for 84 days in Shanghai and won a prize at the 1935 Moscow film festival. Silent with a music track and Chinese title cards, which make good reading practice.',blurb:'Twin children of a fisherman grow up poor by the sea and in Shanghai.',
+ch:[{t:'剧情简介',te:'Story',p:['小猫和小猴是一对双胞胎，家里世代打鱼，生活很苦。父亲出海打鱼死了，母亲只好去船主家当奶妈。','船主的儿子和他们一起长大，后来去国外读书。','兄妹俩长大后，也去上海找活儿干，可是生活还是很难。最后，他们又回到海上打鱼。','一次打鱼时，哥哥小猴受了重伤。妹妹小猫在他身边唱起了那首《渔光曲》。'],
+e:['Xiao Mao and Xiao Hou are twins from a family that has fished for generations; life is very hard. Their father dies fishing at sea, and their mother has to become a wet nurse in the boat owner’s house.','The boat owner’s son grows up with them and later goes abroad to study.','When the brother and sister grow up, they go to Shanghai to look for work, but life is still hard. In the end they go back to fishing at sea.','Out fishing one day, the brother, Xiao Hou, is badly hurt. His sister, Xiao Mao, sings “Song of the Fishermen” by his side.']},
+{t:'关键词',te:'Key words',p:['渔民 · 打鱼 · 船主 · 双胞胎 · 兄妹 · 母亲 · 生活 · 上海 · 海上'],e:['fisherman · go fishing · boat owner · twins · brother and sister · mother · life · Shanghai · at sea']}]},
+{id:'dalu',kind:'film',ia:'the_big_road',genre:'Sound film',title:'大路',tn:'The Big Road',by:'Dir. Sun Yu · 1934',level:3,watch:arch('The Big Road 1934 Sun Yu'),note:'Silent dialogue with a recorded music track and songs, one of the first Chinese films with synchronised music.',blurb:'Young road workers build a highway for the war effort and refuse to be bought off.',
+ch:[{t:'剧情简介',te:'Story',p:['一群年轻的工人一起修一条大路，这条路对抗日战争非常重要。','他们干活很累，但是大家很团结，常常一起唱歌。路边饭店的两个姑娘成了他们的好朋友。','一个有钱的坏人想收买工人，不让他们修路。工人们不同意，被关了起来。姑娘们想办法救出了他们。','大路快修好的时候，敌人的飞机来轰炸。'],
+e:['A group of young workers are building a big road together; the road is very important for the war against Japan.','The work is exhausting, but they stick together and often sing. Two young women from a roadside restaurant become their good friends.','A rich villain tries to bribe the workers to stop building the road. They refuse and are locked up. The young women find a way to rescue them.','Just as the road is nearly finished, enemy planes come to bomb it.']},
+{t:'关键词',te:'Key words',p:['工人 · 修路 · 团结 · 唱歌 · 姑娘 · 朋友 · 敌人 · 飞机 · 战争'],e:['worker · build a road · unity · sing · young woman · friend · enemy · aeroplane · war']}]},
+{id:'xinnvxing',kind:'film',ia:'NewWomen',genre:'Silent film',title:'新女性',tn:'New Women',by:'Dir. Cai Chusheng · starring Ruan Lingyu · 1935',level:4,watch:arch('New Women 1935 Ruan Lingyu'),note:'Silent with sound effects and music. A landmark film about women’s independence in 1930s Shanghai.',blurb:'A writer and music teacher fights for independence in a city that won’t let her have it.',
+ch:[{t:'剧情简介',te:'Story',p:['韦明是一个在上海的音乐老师，也写小说。她离开了不幸福的婚姻，想靠自己的能力生活。','一个有钱的男人一直纠缠她，她拒绝了。报纸上却出现了很多关于她的谣言。','她的女儿生了重病，她没有钱给女儿治病。在社会的压力下，她的故事走向了悲剧。','电影提出了一个问题：新女性怎样才能真正独立？'],
+e:['Wei Ming is a music teacher in Shanghai who also writes novels. She has left an unhappy marriage and wants to live by her own abilities.','A rich man keeps pursuing her, and she turns him down. Then the newspapers fill with rumours about her.','Her daughter falls seriously ill, and she has no money for treatment. Under the pressure of society, her story ends in tragedy.','The film asks: how can a new woman be truly independent?']},
+{t:'关键词',te:'Key words',p:['女性 · 独立 · 老师 · 小说 · 婚姻 · 报纸 · 谣言 · 压力 · 社会 · 悲剧'],e:['women · independent · teacher · novel · marriage · newspaper · rumour · pressure · society · tragedy']}]},
+{id:'malu',kind:'film',ia:'street_angel',genre:'Sound film',title:'马路天使',tn:'Street Angel',by:'Dir. Yuan Muzhi · starring Zhou Xuan, Zhao Dan · 1937',level:4,watch:arch('Street Angel 1937'),note:'A full sound film, famous for Zhou Xuan’s songs. The spoken dialogue makes it the best one here for listening practice.',blurb:'A teahouse singer, her sister and a trumpet player in the alleys of Shanghai.',
+ch:[{t:'剧情简介',te:'Story',p:['小红和姐姐小云从东北逃难到上海，住在一个小阁楼里。小红在茶馆里唱歌，小云被迫在街头卖身。','对面住着吹鼓手小陈，他和小红互相喜欢，常常隔着窗户说笑。','养父想把小红卖给一个有钱人。小陈和朋友们帮小红逃走，搬到了别的地方。','可是坏人还是找到了她们。为了保护妹妹，姐姐小云受了重伤，最后离开了人世。'],
+e:['Xiao Hong and her older sister Xiao Yun have fled from the northeast to Shanghai and live in a small attic. Xiao Hong sings in a teahouse; Xiao Yun is forced to sell herself on the street.','Across the way lives Xiao Chen, a trumpet player. He and Xiao Hong like each other and often joke across their windows.','Their adoptive father wants to sell Xiao Hong to a rich man. Xiao Chen and his friends help her escape and move somewhere else.','But the bad men still find them. Protecting her younger sister, Xiao Yun is badly hurt and dies.']},
+{t:'关键词',te:'Key words',p:['姐姐 · 妹妹 · 茶馆 · 唱歌 · 窗户 · 喜欢 · 朋友 · 保护 · 逃走 · 阁楼'],e:['older sister · younger sister · teahouse · sing · window · like · friend · protect · escape · attic']}]},
+{id:'shizi',kind:'film',ia:'shizijietou',genre:'Sound film',title:'十字街头',tn:'Crossroads',by:'Dir. Shen Xiling · starring Zhao Dan, Bai Yang · 1937',level:4,watch:arch('Crossroads 1937 Zhao Dan'),note:'A full sound comedy-drama with lots of everyday spoken Mandarin from young people.',blurb:'Two young neighbours argue by day and swap notes through the wall by night.',
+ch:[{t:'剧情简介',te:'Story',p:['四个大学毕业生在上海找不到工作，生活很困难。','老赵终于在报馆找到了校对的工作。他住的房间和一个女孩的房间只隔着一面薄薄的墙。','白天，他们在电车上和路上常常吵架，谁也不认识谁。晚上，他们却通过墙上的纸条互相开玩笑，成了好朋友。','后来他们才发现，对方就是那个总和自己吵架的人。最后，年轻人们一起走向了十字街头。'],
+e:['Four university graduates can’t find work in Shanghai, and life is hard.','Lao Zhao finally gets a job as a proofreader at a newspaper. His room is separated from a young woman’s room by one thin wall.','By day they often argue on the tram and in the street, not knowing who the other is. At night they tease each other through notes on the wall and become good friends.','Later they discover that the other is the person they’ve been arguing with. In the end, the young people head out to the crossroads together.']},
+{t:'关键词',te:'Key words',p:['毕业 · 工作 · 报馆 · 房间 · 吵架 · 电车 · 纸条 · 开玩笑 · 对方 · 年轻人'],e:['graduate · job · newspaper office · room · argue · tram · note · joke · the other person · young people']}]}
+];
+
+let IMPORTS=[];
+const all=()=>BUILT.concat(IMPORTS);
+const byId=id=>all().find(m=>m.id===id);
+
+/* ---------- state ---------- */
+const FRESH=()=>({v:2,u:0,c:{},done:{},last:null,pos:{}});
+let S=FRESH();
+function migrate(){if((S.v||1)<2){for(const e of Object.values(S.c))if(e.k&&!e.q)e.k=0;S.v=2}}
+try{const t=localStorage.getItem('zlhj1');if(t)S=Object.assign(S,JSON.parse(t));migrate();const i=localStorage.getItem('zlhj1-imp');if(i)IMPORTS=JSON.parse(i)}catch(e){}
+let db=null,uid=null,dbReady=false,writing=false,again=false,qt=0;
+function save(){checkAch();S.u=Date.now();updCoins();try{localStorage.setItem('zlhj1',JSON.stringify(S))}catch(e){}if(dbReady){clearTimeout(qt);qt=setTimeout(push,1500)}}
+async function push(){if(!dbReady)return;if(writing){again=true;return}writing=true;
+ try{await db.collection('data/users/'+uid).doc('notebook').set({u:S.u,data:JSON.stringify(S)});$('#sync').textContent='Synced to your account';pushBoard()}catch(e){$('#sync').textContent='Sync failed; saved on this device'}
+ writing=false;if(again){again=false;push()}}
+
+/* ---------- text stats ---------- */
+const memo={};let libSet=null;
+function stats(m){if(memo[m.id])return memo[m.id];const tok=[];for(const c of m.ch)for(const p of c.p)for(const ch of p)if(HAN.test(ch))tok.push(ch);return memo[m.id]={tok,uq:[...new Set(tok)]}}
+function libTotal(){if(libSet)return libSet;const s=new Set();for(const m of all())for(const c of stats(m).uq)s.add(c);return libSet=s}
+function cov(m){const {tok,uq}=stats(m);let k=0;for(const c of tok)if(S.c[c])k++;return{p:tok.length?Math.round(100*k/tok.length):0,nw:uq.filter(c=>!S.c[c]).length,u:uq.length}}
+const seenCount=()=>Object.keys(S.c).length;
+const nKnown=()=>Object.values(S.c).filter(e=>e.k).length;
+
+/* ---------- pinyin & sound ---------- */
+const pyMemo={};
+function pys(t){const P=window.pinyinPro,a=[...t];if(!P)return a.map(()=>'');if(a.length===1&&pyMemo[t]!=null)return[pyMemo[t]];
+ let r=null;try{const x=P.pinyin(t,{type:'all'});if(x.length===a.length)r=x.map(o=>o.isZh?o.pinyin:'')}catch(e){}
+ if(!r)r=a.map(c=>{try{return HAN.test(c)?P.pinyin(c):''}catch(e){return''}});if(a.length===1)pyMemo[t]=r[0];return r}
+let tts=null,zhVoice=null;const hasSS='speechSynthesis' in window;
+function pickVoice(){try{const v=speechSynthesis.getVoices();zhVoice=v.find(x=>/^zh[-_]CN/i.test(x.lang))||v.find(x=>/^(zh|cmn)/i.test(x.lang))||null}catch(e){}}
+if(hasSS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+let warned=false;
+function ssSay(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=.8;speechSynthesis.speak(u);
+ if(!zhVoice&&!warned&&speechSynthesis.getVoices().length){warned=true;toast('Your device may not have a Chinese voice installed')}}catch(e){toast('Sound isn’t available on this device')}}
+function say(t){if(!t)return;if(tts){tts.speak(t,{language:'zh',rate:.85}).catch(()=>{if(hasSS)ssSay(t)});return}if(hasSS)ssSay(t);else toast('Sound isn’t available on this device')}
+
+/* ---------- logging ---------- */
+function log(c,id){const d=new Date(),dy=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();S.days=S.days||[];if(!S.days.includes(dy))S.days.push(dy);
+ let e=S.c[c],n=false;if(!e){e=S.c[c]={n:0,s:{},f:Date.now(),k:0,q:0};n=true}e.n++;e.s[id]=(e.s[id]||0)+1;return n}
+let tt=0;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2400)}
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+/* ---------- cards ---------- */
+function card(m,why){const c=cov(m);return `<a class="card l${m.level}" href="#${m.cues?'watch':'read'}-${m.id}">
+<div class="ct" style="margin-top:4px"><span class="lv">Level ${m.level} · ${LV[m.level]}</span><span class="g">${esc(m.genre)}</span>${S.done[m.id]?'<span class="dn">✓ Quiz done</span>':''}</div>
+<h3><span class="cn">${esc(m.title)}</span>${esc(m.tn||'')}</h3><p class="sm">${esc(m.by)}</p><p>${esc(m.blurb||'')}</p>${why?`<p class="why">${why}</p>`:''}
+<div class="meter" style="margin-top:12px"><i style="width:${c.p}%"></i></div>
+<p class="sm">You know ${c.p}% of its characters · ${plural(c.nw,'new character')} · ${c.u} different in all</p></a>`}
+function recommend(n){const cand=all().filter(m=>!S.done[m.id]);const k=seenCount();
+ if(k<25)return cand.sort((a,b)=>a.level-b.level||stats(a).tok.length-stats(b).tok.length).slice(0,n).map(m=>[m,'A gentle start']);
+ return cand.map(m=>{const c=cov(m);let s=Math.abs(c.p-88);if(c.p>98)s+=20;return[m,s,c]}).sort((a,b)=>a[1]-b[1]).slice(0,n)
+  .map(([m,,c])=>[m,c.p>=82?`Just right: only ${plural(c.nw,'new character')}`:c.p>=65?`A bit of a challenge: ${plural(c.nw,'new character')}`:'A stretch for now'])}
+
+/* ---------- home, library, films ---------- */
+function renderHome(){const k=seenCount(),T=libTotal().size;
+ $('#hStat').innerHTML=`${k} <small>/ ${T} characters seen</small>`;$('#hBar').style.width=Math.min(100,100*k/T)+'%';
+ const last=S.last&&(byId(S.last.id)||(S.last.w&&watchItem(S.last.id)));
+ $('#hGo').textContent=last?'Continue: '+(last.tn||last.title):'Start your first lesson';$('#hGo').href=last?(S.last.w?'#watch-':'#read-')+last.id:'#read-basics';
+ const recent=Object.entries(S.c).sort((a,b)=>b[1].f-a[1].f).slice(0,16).map(e=>e[0]);
+ const est=k<150?'Beginner':k<400?'Elementary':k<800?'Intermediate':k<1500?'Upper-intermediate':'Advanced';
+ $('#homeMain').innerHTML=`${recent.length?`<h2 class="sec"><span class="zh">新字</span>Your newest characters</h2><p class="lead">Tap one to hear it and see where you met it.</p><div class="strip">${recent.map(c=>`<button class="mini" data-c="${c}" aria-label="${c}">${c}</button>`).join('')}</div>`:''}
+ <h2 class="sec"><span class="zh">推荐</span>Recommended for you</h2><p class="lead">Ranked by how many of each item's characters you've already seen. Around 85–95% is the sweet spot. Your estimated level: <b>${est}</b>.</p>
+ <div class="shelf">${recommend(3).map(([m,w])=>card(m,w)).join('')}</div>
+ <h2 class="sec"><span class="zh">指南</span>How it works</h2><div class="shelf">
+ <div class="card l1"><h3>1. Read and listen</h3><p>Pinyin sits above every character and English below every line. Tap any character to hear it. Yellow ones are new to you, and every character you read goes into your notebook.</p></div>
+ <div class="card l2"><h3>2. Take the quiz</h3><p>Each story and film ends with a short quiz. Answer a character correctly in two quizzes in a row and it gets a red 优 stamp: mastered.</p></div>
+ <div class="card l4"><h3>3. Collect and decorate</h3><p>Earn coins and milestone stickers as you learn, spend them in the campus shop, and decorate your exercise book's cover.</p></div></div>`}
+const GEN=['All','Starter','Easy reader','Classical poetry','Classical prose','Modern fiction'];
+let libF='All';
+function renderLib(){const gs=GEN.concat(IMPORTS.some(m=>!m.cues)?['My imports']:[]);
+ $('#libChips').innerHTML=gs.map(g=>`<button class="chip${g===libF?' on':''}" data-g="${g}">${g}</button>`).join('');
+ const list=all().filter(m=>m.kind!=='film'&&(libF==='All'||(libF==='My imports'?m.kind==='show'&&!m.cues:m.genre===libF&&!m.cues))).sort((a,b)=>a.level-b.level);
+ $('#libShelf').innerHTML=list.map(m=>card(m)).join('')||'<div class="empty">Nothing here yet.</div>'}
+function renderFilms(){const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
+ $('#filmShelf').innerHTML=all().filter(m=>m.kind==='film').sort((a,b)=>a.level-b.level).map(m=>card(m)).join('')}
+
+/* ---------- notebook (book) ---------- */
+let nbF='All',bookOpen=false,bpage=0,deco=false,selCov=-1;const PER=20;
+function nbList(){const q=strip($('#nbQ').value.trim().toLowerCase()),so=$('#nbSort').value;
+ let L=Object.entries(S.c).filter(([,e])=>nbF==='All'||(nbF==='Mastered'?e.k:!e.k));const P=c=>pys(c)[0]||'';
+ if(q)L=L.filter(([c])=>c===q||strip(P(c)).startsWith(q));
+ return L.sort(so==='n'?(a,b)=>b[1].n-a[1].n:so==='f'?(a,b)=>b[1].f-a[1].f:(a,b)=>strip(P(a[0])).localeCompare(strip(P(b[0]))))}
+function renderNB(){const k=seenCount(),T=libTotal().size,E=Object.values(S.c);
+ $('#nbSeen').textContent=`${k} / ${T}`;$('#nbBar').style.width=Math.min(100,100*k/T)+'%';
+ $('#nbBench').textContent=`That's ${Math.min(100,Math.round(k/35))}% of the ~3,500 characters used in everyday Chinese.`;
+ $('#nbReads').textContent=E.reduce((s,e)=>s+e.n,0);$('#nbKnown').textContent=nKnown();
+ $('#nbChips').innerHTML=['All','Learning','Mastered'].map(g=>`<button class="chip${g===nbF?' on':''}" data-nb="${g}">${g}</button>`).join('');
+ renderBook()}
+function cell(c,e){const p=pys(c)[0]||'';return `<button class="cell" data-c="${c}" aria-label="${c} ${esc(p)}, seen ${plural(e.n,'time')}${e.k?', mastered':''}"><span class="cpy">${esc(p)}</span><span class="chz">${c}</span><span class="cnt">×${e.n}</span>${e.k?'<i class="stamp">优</i>':''}</button>`}
+function renderBook(turn){const bk=$('#book');bk.classList.toggle('open',bookOpen);bk.classList.toggle('deco',deco&&!bookOpen);
+ $('#bkClosed').hidden=bookOpen;$('#bkOpenNav').hidden=!bookOpen;$('#nbTools').hidden=!bookOpen;$('#decoPanel').hidden=!(deco&&!bookOpen);
+ $('#bkDeco').textContent=deco?'Done decorating':'Decorate cover';
+ renderCover();if(!bookOpen)return;
+ const L=nbList(),sp=innerWidth>=760?2:1,pages=Math.max(1,Math.ceil(L.length/PER));bpage=Math.min(bpage,pages-1);bpage-=bpage%sp;
+ const pg=$('#pages');pg.style.setProperty('--sp',sp);let h='';
+ for(let k=0;k<sp;k++){const pi=bpage+k;
+  if(pi>=pages){h+=`<div class="page"><div class="phead"><span>第${pi+1}页</span><span>Page ${pi+1}</span></div><p class="emptyp">Blank page, waiting for new characters.</p></div>`;continue}
+  const ch=L.slice(pi*PER,pi*PER+PER);
+  h+=`<div class="page"><div class="phead"><span>第${pi+1}页</span><span>Page ${pi+1}</span></div>${ch.length?`<div class="cells">${ch.map(([c,e])=>cell(c,e)).join('')}${'<span class="cell empty" aria-hidden="true"><span class="cpy"></span><span class="chz"></span></span>'.repeat(PER-ch.length)}</div>`:`<p class="emptyp">${seenCount()?'No characters match.':'No characters yet. Read your first lesson and they’ll appear here.'}</p>`}</div>`}
+ pg.innerHTML=h;if(turn){pg.classList.remove('turn');void pg.offsetWidth;pg.classList.add('turn')}
+ $('#bkPg').textContent=sp>1&&bpage+1<pages?`Pages ${bpage+1}–${bpage+2} of ${pages}`:`Page ${bpage+1} of ${pages}`;
+ $('#bkPrev').disabled=bpage===0;$('#bkNext').disabled=bpage+sp>=pages}
+function openBook(){if(bookOpen)return;deco=false;selCov=-1;const bk=$('#book');bk.classList.add('opening');
+ const go=()=>{bk.classList.remove('opening');bookOpen=true;bpage=0;renderBook(true)};
+ matchMedia('(prefers-reduced-motion:reduce)').matches?go():setTimeout(go,560)}
+
+/* ---------- reader ---------- */
+let pyOn=true,enOn=true,io=null,seenP=new Set(),cur=null,goCh=null;
+function rubyize(p){const a=[...p],y=pys(p);return a.map((c,i)=>HAN.test(c)?`<ruby class="h${S.c[c]?'':' nw'}" data-c="${c}" data-p="${esc(y[i])}">${c}<rt>${esc(y[i])||'&nbsp;'}</rt></ruby>`:esc(c)).join('')}
+function endBox(m){return `<p style="margin:0 0 4px;font:22px 'ZCOOL KuaiLe',sans-serif">${S.done[m.id]?'You finished this one!':m.kind==='film'?'Read the guide? Watch the film, then take the quiz.':'Reached the end? Time for a quick quiz!'}</p><p class="sm" style="margin:0 0 12px">The quiz checks which characters you really know. That's the only way to master them.</p><button class="btn" data-quiz="${m.id}">${S.done[m.id]?'Retake the quiz':'Take the end-of-story quiz'}</button>`}
+function openReader(id){const m=byId(id);if(!m){location.hash='library';return}cur=m;seenP=new Set();
+ S.last={id};save();const c0=cov(m);
+ $('#reader').innerHTML=`<div class="rbar"><a class="btn ghost" href="#${m.kind==='film'?'films':'library'}">← Back</a><button class="btn ghost" id="pyT">Pinyin: ${pyOn?'on':'off'}</button>${m.ch.some(c=>c.e)?`<button class="btn ghost" id="enT">English: ${enOn?'on':'off'}</button>`:''}${m.kind==='film'?`<a class="btn" href="#watch-w${m.id}">Watch here</a>`:''}${m.cues?`<a class="btn" href="#watch-${m.id}">Watch video</a>`:''}</div>
+ <div class="paper"><header class="rhead"><div class="ct l${m.level}"><span class="lv">Level ${m.level} · ${LV[m.level]}</span><span class="g">${esc(m.genre)}</span></div>
+ <h1><span class="cn">${esc(m.title)}</span>${esc(m.tn||'')}</h1><p class="sm">${esc(m.by)}</p>${m.note?`<p class="note">${esc(m.note)}</p>`:''}
+ ${m.watch?`<p class="note"><a href="${m.watch}" target="_blank" rel="noopener">Find the free MP4 on the Internet Archive</a></p>`:''}
+ <div class="tip">${c0.nw?`<span class="nwk">Yellow</span> characters are new to you (${c0.nw} here). `:''}Tap any character to hear it and see where else you've met it. Tap ${SPK.replace('width="20" height="20"','width="14" height="14"')} to hear a whole line.</div>
+ ${m.ch.length>1?`<div class="toc">${m.ch.map((c,i)=>`<button class="chip" data-toc="${i}">${esc(c.te||c.t)}</button>`).join('')}</div>`:''}</header>
+ ${m.ch.map((c,ci)=>`<section class="chap" id="ch${ci}"><h2><span class="cn">${esc(c.t)}</span>${c.te?esc(c.te):''}</h2>${c.p.map((p,pi)=>`<p class="para" data-k="${ci}.${pi}">${rubyize(p)} <button class="spk" data-say="${ci}.${pi}" aria-label="Read this line aloud">${SPK}</button></p>${c.e&&c.e[pi]?`<p class="tr">${esc(c.e[pi])}</p>`:'<div style="height:14px"></div>'}`).join('')}</section>`).join('')}
+ <div class="endbox" id="endbox">${endBox(m)}</div></div>`;
+ document.body.classList.toggle('nopy',!pyOn);document.body.classList.toggle('noen',!enOn);
+ if(io)io.disconnect();
+ io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);logPara(m,e.target.dataset.k)}},{rootMargin:'-15% 0px -25% 0px'});
+ $$('#reader .para').forEach(p=>io.observe(p));
+ if(goCh!=null){const t=$('#ch'+goCh);goCh=null;if(t)setTimeout(()=>t.scrollIntoView(),30)}else scrollTo(0,0)}
+function logPara(m,k,quiet){if(seenP.has(k))return 0;seenP.add(k);const[ci,pi]=k.split('.').map(Number);let nw=0;
+ for(const c of m.ch[ci].p[pi])if(HAN.test(c)&&log(c,m.id))nw++;if(!quiet){save();if(nw)toast(`+${plural(nw,'new character')} saved to your notebook`)}return nw}
+
+/* ---------- character sheet ---------- */
+function examples(m,c){const out=[];m.ch.forEach((ch,ci)=>ch.p.forEach((p,pi)=>p.split(/(?<=[。！？；])/).forEach(s=>{if(s.includes(c)&&out.length<2)out.push({ci,s,h:esc(s).split(c).join(`<mark>${c}</mark>`),e:ch.e&&ch.e[pi]})})));return out}
+function mastLine(e){if(!e)return'';if(e.k)return'<span class="mast">优 Mastered: correct in 2 quizzes in a row</span>';
+ return `<span class="mast lrn">Learning: ${e.q?'1 more correct quiz answer to master it':'answer it right in 2 quizzes in a row to master it'}</span>`}
+function openSheet(c,p){const e=S.c[c];p=p||pys(c)[0]||'';say(c);
+ const src=e?Object.entries(e.s).sort((a,b)=>b[1]-a[1]):[];
+ $('#sheet').innerHTML=`<div class="shead"><div class="bigc">${c}</div><div><div class="pyb">${esc(p)}</div>
+ <p class="sm" style="margin:2px 0 0">${e?`Seen ${plural(e.n,'time')} in ${src.length} ${src.length===1?'work':'works'} · first seen ${new Date(e.f).toLocaleDateString()}`:'Not in your notebook yet'}</p>${mastLine(e)}
+ <div class="row" style="margin:0"><button class="btn" data-sayc="${c}">${SPK} Play sound</button>
+ <a class="btn ghost" href="https://www.mdbg.net/chinese/dictionary?page=worddict&wdqb=${encodeURIComponent(c)}" target="_blank" rel="noopener">Look up meaning</a>
+ <button class="btn ghost" id="shX">Close</button></div></div></div>
+ <h3 style="margin:22px 0 4px;font-size:22px">Where you've seen it</h3>
+ <ul class="srcs">${src.map(([id,n])=>{const m=byId(id);if(!m)return'';return `<li><a data-go="${id}" data-ch="0"><span class="cn">${esc(m.title)}</span> ${esc(m.tn||'')}</a> <span class="sm">${m.kind==='film'?'Film':m.kind==='show'?'Your video':'Book'} · Level ${m.level} · ${plural(n,'time')}</span>${examples(m,c).map(x=>`<p class="ex" data-go="${id}" data-ch="${x.ci}">${x.h} <button class="spk" data-sayc="${esc(x.s)}" aria-label="Hear this sentence">${SPK}</button></p>${x.e?`<p class="exe">${esc(x.e)}</p>`:''}`).join('')}</li>`}).join('')||'<li class="sm">Read a text that contains it and it will show up here.</li>'}</ul>
+ <h3 style="margin:22px 0 4px;font-size:22px">Trace it</h3><p class="sm" style="margin:0 0 8px">Write over the grey character with your finger or mouse, then turn the guide off and try from memory.</p>
+ <div class="tz" id="sPad"><span class="gh">${c}</span><canvas></canvas></div>
+ <div class="row"><button class="btn ghost" id="sClr">Clear</button><button class="btn ghost" id="sGh">Guide: on</button></div>`;
+ $('#scrim').hidden=false;mountPad($('#sPad'));
+ $('#shX').onclick=closeSheet;$('#sClr').onclick=()=>$('#sPad').clear();
+ $('#sGh').onclick=ev=>{const g=$('#sPad .gh');const off=g.style.visibility==='hidden';g.style.visibility=off?'':'hidden';ev.target.textContent='Guide: '+(off?'on':'off')}}
+function closeSheet(){$('#scrim').hidden=true}
+function mountPad(box){const cv=box.querySelector('canvas'),r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;
+ const x=cv.getContext('2d');x.scale(d,d);x.lineCap=x.lineJoin='round';x.lineWidth=Math.max(6,r.width/24);x.strokeStyle=x.fillStyle='#2b2440';
+ let dr=false,lx=0,ly=0;const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ cv.onpointerdown=e=>{dr=true;cv.setPointerCapture(e.pointerId);[lx,ly]=pt(e);x.beginPath();x.arc(lx,ly,x.lineWidth/2,0,7);x.fill()};
+ cv.onpointermove=e=>{if(!dr)return;const[a,b]=pt(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b};
+ cv.onpointerup=cv.onpointercancel=()=>{dr=false};box.clear=()=>x.clearRect(0,0,r.width,r.height)}
+
+/* ---------- quizzes ---------- */
+let Q=null,SYL=null;
+function sylIndex(){if(SYL)return SYL;SYL={};for(const c of libTotal()){const p=pys(c)[0];if(p)(SYL[strip(p)]=SYL[strip(p)]||new Set()).add(p)}return SYL}
+function sentFor(m,c){for(const ch of m.ch)for(let pi=0;pi<ch.p.length;pi++){for(const s of ch.p[pi].split(/(?<=[。！？；])/)){const a=[...s];if(s.includes(c)&&a.filter(x=>HAN.test(x)).length>=3)return{s,py:pys(s)[a.indexOf(c)],e:ch.e&&ch.e[pi]}}}return null}
+function distract(c,py,m,n){const tp=strip(py);const ok=x=>x!==c&&(!tp||strip(pys(x)[0]||'')!==tp);
+ let pool=[...new Set([...(m?stats(m).uq:[]),...Object.keys(S.c)])].filter(ok);if(pool.length<n)pool=[...new Set([...pool,...[...libTotal()].filter(ok)])];return shuffle(pool).slice(0,n)}
+function mkQ(c,t,py,sent,m){
+ if(t==='pinyin'){let opts=shuffle([...(sylIndex()[strip(py)]||[])].filter(p=>p!==py)).slice(0,2);
+  const others=shuffle(distract(c,py,m,10).map(x=>pys(x)[0]).filter(p=>p&&p!==py));for(const o of others){if(opts.length>=3)break;if(!opts.includes(o))opts.push(o)}
+  return{c,t,py,ans:py,opts:shuffle([py,...opts]),sent}}
+ return{c,t,py,ans:c,opts:shuffle([c,...distract(c,py,m,3)]),sent}}
+function startQuiz(m,n){let pool=m?stats(m).uq.filter(c=>S.c[c]):Object.keys(S.c);
+ if(!pool.length){toast(m?'Read some of it first, then take the quiz':'Read something first so there’s something to quiz');return}
+ const fq={};if(m)for(const c of stats(m).tok)fq[c]=(fq[c]||0)+1;
+ const sc=c=>{const e=S.c[c];return(e.k?0:3)+(e.q?1.5:0)+Math.min(2,(fq[c]||e.n)/3)+Math.random()*2.5};
+ const pick=pool.map(c=>[c,sc(c)]).sort((a,b)=>b[1]-a[1]).slice(0,n||8).map(x=>x[0]);
+ const T=['listen','pinyin','blank'];
+ const qs=shuffle(pick).map((c,i)=>{const src=m||byId(Object.keys(S.c[c].s)[0]);const sent=src&&sentFor(src,c);const py=(sent&&sent.py)||pys(c)[0]||'';
+  let t=T[i%3];if(t==='blank'&&!sent)t=py?'pinyin':'listen';if(t==='pinyin'&&!py)t='blank';if(t==='blank'&&!sent)t='listen';return mkQ(c,t,py,sent,m)});
+ Q={m,qs,i:0,res:[],ans:false,newM:[],lost:[]};$('#quiz').hidden=false;renderQ()}
+function renderQ(){const q=Q.qs[Q.i],n=Q.qs.length;if(!q)return endQuiz();let pr='';
+ if(q.t==='listen')pr=`<p class="qk">Listen. Which character is it?</p><button class="bigplay" data-sayc="${q.c}">${SPK} Play sound</button><p style="text-align:center;margin:0"><button class="linkb" data-hint>Can't hear it? Show pinyin</button> <span class="qpy" id="qh" hidden>${esc(q.py)}</span></p>`;
+ if(q.t==='pinyin')pr=`<p class="qk">How do you say this character?</p><div class="qchar">${q.c}</div>`;
+ if(q.t==='blank')pr=`<p class="qk">Which character fills the gap?</p><p class="qsent">${esc(q.sent.s).split(q.c).join('<u>　</u>')}</p>${q.sent.e?`<p class="sm">${esc(q.sent.e)}</p>`:''}`;
+ $('#quizIn').innerHTML=`<div class="qtop"><span>${Q.m?esc(Q.m.tn||Q.m.title)+' quiz':'Review quiz'} · ${Q.i+1} of ${n}</span><button class="linkb" data-qclose>Quit</button></div><div class="qbar"><i style="width:${100*Q.i/n}%"></i></div>${pr}
+ <div class="qopts${q.t==='pinyin'?' py':''}">${q.opts.map((o,k)=>`<button class="qo" data-qo="${k}">${esc(o)}</button>`).join('')}</div><div id="qfb"></div>`;
+ Q.ans=false;if(q.t==='listen')say(q.c)}
+function answer(k){if(Q.ans)return;Q.ans=true;const q=Q.qs[Q.i],ok=q.opts[k]===q.ans,e=S.c[q.c];let note='';
+ $$('.qo').forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.ans)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
+ if(ok){e.q=(e.q||0)+1;S.qc=(S.qc||0)+1;if(e.q>=2&&!e.k){e.k=1;Q.newM.push(q.c);note=' Mastered! 优'}else if(!e.k)note=' One more correct quiz answer to master it.'}
+ else{if(e.k){e.k=0;Q.lost.push(q.c);note=' It goes back to “learning”.'}e.q=0}
+ Q.res.push({c:q.c,ok});save();say(q.c);
+ $('#qfb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correct!':'Not quite.'}</b> ${q.c} is read <b>${esc(q.py)}</b>.${note}</div><button class="btn" data-qnext>${Q.i+1<Q.qs.length?'Next question':'See results'}</button>`}
+function endQuiz(){const n=Q.res.length,k=Q.res.filter(r=>r.ok).length,pct=n?k/n:0;if(Q.m&&n)S.done[Q.m.id]=1;save();Q.ended=true;
+ const[st,en]=pct>=.9?['优秀','Excellent!']:pct>=.7?['良好','Good job!']:pct>=.5?['及格','You passed!']:['加油','Keep going!'];
+ $('#quizIn').innerHTML=`<div class="qend"><div class="bigstamp">${st}</div><p class="qscore">${k} / ${n}</p><p style="font-weight:800;margin:0">${en} +${k*2} coins${Q.m&&n?' · +20 for finishing':''}</p>
+ ${Q.newM.length?`<p>Newly mastered: <span class="cn" style="font-size:22px">${Q.newM.join(' ')}</span></p>`:''}${Q.lost.length?`<p class="sm">Back to learning: <span class="cn">${Q.lost.join(' ')}</span></p>`:''}
+ <p class="sm" style="margin:12px 0 0">Tap a character to review it.</p><div class="qres">${Q.res.map(r=>`<button class="qr ${r.ok?'ok':'no'}" data-c="${r.c}" aria-label="${r.c}, ${r.ok?'correct':'wrong'}">${r.c}</button>`).join('')}</div>
+ <p class="sm">A character is mastered after you answer it correctly in two quizzes in a row. A wrong answer sends it back to learning.</p><div class="row" style="justify-content:center"><button class="btn" data-qclose>Done</button></div></div>`}
+function closeQuiz(){$('#quiz').hidden=true;if(Q&&Q.ended&&Q.m){const eb=$('#endbox');if(eb&&cur&&cur.id===Q.m.id)eb.innerHTML=endBox(cur)}refresh()}
+
+/* ---------- handwriting ---------- */
+let pq=null,hwDone=0;
+function nextPrac(){const L=Object.entries(S.c).sort((a,b)=>(a[1].k-b[1].k)||b[1].n-a[1].n).slice(0,30);const box=$('#pracBox');
+ if(!L.length){box.innerHTML=`<div class="empty">Your notebook is empty, so there's nothing to practise yet.<div class="row" style="justify-content:center"><a class="btn" href="#read-basics">Start the first lesson</a></div></div>`;return}
+ let pick=L[Math.random()*L.length|0];if(pq&&L.length>1&&pick[0]===pq.c)pick=L.find(l=>l[0]!==pq.c);
+ const[c,e]=pick,ids=Object.keys(e.s),m=byId(ids[Math.random()*ids.length|0])||byId(ids[0]);
+ const ex=m&&examples(m,c)[0],ctx=ex?ex.h.replace(/<mark>.*?<\/mark>/g,'<u>&nbsp;</u>'):'';pq={c,p:pys(c)[0]||''};
+ box.innerHTML=`<div class="paper"><div class="prac"><div><p class="sm">Handwriting · practised ${hwDone} this session</p><p class="sm" style="margin:0">Write the character that sounds like</p><div class="pyb">${esc(pq.p)}</div>
+ <button class="btn ghost" data-sayc="${c}">${SPK} Hear it</button>
+ ${ctx?`<p class="ctx">${ctx}</p>${ex.e?`<p class="sm">Meaning: ${esc(ex.e)}</p>`:''}<p class="sm">From <span class="cn">${esc(m.title)}</span> ${esc(m.tn||'')}</p>`:''}
+ <div class="row"><button class="btn" id="pShow">Show the answer</button><button class="btn ghost" id="pClr">Clear</button><button class="btn ghost" id="pNext">Next</button></div></div>
+ <div class="tz" id="pPad"><span class="gh" style="visibility:hidden">${c}</span><canvas></canvas></div></div></div>`;
+ mountPad($('#pPad'));$('#pClr').onclick=()=>$('#pPad').clear();$('#pNext').onclick=()=>{hwDone++;nextPrac()};
+ $('#pShow').onclick=()=>{const g=$('#pPad .gh');g.style.visibility='';g.classList.add('show');say(c)};box.scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- subtitles & imports ---------- */
+const clean=l=>l.replace(/<[^>]*>/g,'').replace(/\{[^}]*\}/g,'').trim();
+const toSec=t=>t.trim().replace(',','.').split(':').map(Number).reduce((a,b)=>a*60+b,0);
+function parseCues(txt){const out=[];for(const b of txt.replace(/\r/g,'').split(/\n\s*\n/)){const L=b.split('\n'),i=L.findIndex(l=>l.includes('-->'));if(i<0)continue;
+ const[a,z]=L[i].split('-->'),tx=L.slice(i+1).map(clean).filter(Boolean);
+ const zh=tx.filter(l=>HAN.test(l)).join(' '),en=tx.filter(l=>!HAN.test(l)).join(' ');if(zh||en)out.push({s:toSec(a),e:toSec(z.trim().split(/\s+/)[0]),zh,en})}
+ return out.sort((x,y)=>x.s-y.s)}
+function mergeEn(C,E){for(const c of C){const o=E.filter(x=>x.s<c.e-.05&&x.e>c.s+.05).map(x=>x.en||x.zh);if(o.length)c.en=o.join(' ')}}
+function hydrate(m){if(m.cues){const z=m.cues.filter(c=>c.zh);m.ch=[];for(let i=0;i<z.length;i+=30)m.ch.push({t:'第'+(m.ch.length+1)+'段',te:'Part '+(m.ch.length+1),p:z.slice(i,i+30).map(c=>c.zh),e:z.slice(i,i+30).map(c=>c.en||'')})}delete memo[m.id];libSet=null;SYL=null;return m}
+function setLevel(m){const u=stats(m).uq.length;m.level=u<120?1:u<300?2:u<550?3:u<900?4:5}
+const pack=m=>Object.assign({},m,m.cues?{ch:undefined}:{});
+function saveImports(){try{localStorage.setItem('zlhj1-imp',JSON.stringify(IMPORTS.map(pack)))}catch(e){}}
+function saveItem(m){delete m.stub;hydrate(m);setLevel(m);const i=IMPORTS.findIndex(x=>x.id===m.id);if(i<0)IMPORTS.push(m);else IMPORTS[i]=m;saveImports();
+ if(dbReady)db.collection('data/users/'+uid).doc(m.id).set({imp:JSON.stringify(pack(m))}).catch(()=>{})}
+IMPORTS.forEach(hydrate);
+const vids={};
+$('#impGo').onclick=async()=>{const lk=ONCLAUDE?'':$('#impL').value.trim(),src=lk&&parseLink(lk);if(lk&&!src){toast('That link isn’t a YouTube, Internet Archive or .mp4 link');return}const vf=$('#impV').files[0],zf=$('#impF').files[0],ef=$('#impE').files[0];
+ const title=$('#impT').value.trim()||(vf?vf.name.replace(/\.\w+$/,''):zf?zf.name.replace(/\.\w+$/,''):'My video');
+ const zt=zf?await zf.text():$('#impX').value;const C=parseCues(zt);if(ef)mergeEn(C,parseCues(await ef.text()));
+ const m={id:'u'+Date.now(),kind:'show',genre:'My video',title,tn:'',by:'Your video',blurb:'',level:1};
+ if(C.some(c=>c.zh)){m.cues=C.filter(c=>c.zh);m.blurb=m.cues.length+' subtitle lines'}
+ else if(!vf&&!src){const lines=zt.split('\n').map(clean).filter(l=>HAN.test(l)&&!l.includes('-->'));if(!lines.length){toast('Choose a video or subtitles with Chinese in them');return}
+  m.genre='My import';m.by='Your text';m.blurb=lines.length+' lines';m.ch=[];for(let i=0;i<lines.length;i+=30)m.ch.push({t:'第'+(m.ch.length+1)+'段',te:'Part '+(m.ch.length+1),p:lines.slice(i,i+30)});
+  saveItem(m);location.hash='read-'+m.id;return}
+ else m.cues=[];
+ if(src)m.src=src;saveItem(m);if(vf)vids[m.id]=URL.createObjectURL(vf);
+ ['#impT','#impX','#impV','#impF','#impE','#impL'].forEach(s=>$(s).value='');location.hash='watch-'+m.id};
+
+/* ---------- player ---------- */
+let W=null;
+const fmt=t=>{t=Math.max(0,t|0);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function watchItem(id){const m=byId(id);if(m)return m;if(id[0]==='w'){const f=byId(id.slice(1));if(f&&f.kind==='film')return{id,kind:'show',genre:'My video',title:f.title,tn:f.tn,by:f.by,level:f.level,blurb:'',cues:[],ch:[],stub:true,film:f.id,src:!ONCLAUDE&&f.ia?{type:'ia',id:f.ia}:null}}return null}
+function openWatch(id){const m=watchItem(id);if(!m){location.hash='films';return}
+ if(W){W.v.pause();cancelAnimationFrame(W.raf)}
+ S.last={id,w:1};save();const C=m.cues||[],film=m.film&&byId(m.film);
+ $('#watch').innerHTML=`<div class="wv"><div>
+ <div class="row" style="margin:0 0 10px"><a class="btn ghost" href="#films">← Films</a>${film?`<a class="btn ghost" href="#read-${film.id}">Study guide</a><a class="btn ghost" href="${film.watch}" target="_blank" rel="noopener">Get the MP4</a>`:''}</div>
+ <h1 class="wtitle"><span class="cn">${esc(m.title)}</span>${esc(m.tn||'')}</h1>
+ <div class="vbox"><video id="vid" playsinline controls preload="metadata"></video>
+  <div class="pick" id="pick"><div><p style="margin:0 0 12px">${ONCLAUDE?'Choose the video file on your device to start watching.':'Load a video to start watching.'}</p>${ONCLAUDE?'':`<div class="row" style="justify-content:center;margin:0 0 12px"><input class="linkin" id="wL" placeholder="Paste a YouTube, Internet Archive or .mp4 link" aria-label="Video link"><button class="btn" id="wLGo">Load</button></div><p style="margin:0 0 10px">or</p>`}<label class="btn${ONCLAUDE?'':' ghost'}">Choose video file<input type="file" accept="video/*" id="wV" class="vh"></label><p class="sm" style="color:#aaa;margin-top:10px">MP4 or WebM plays in every browser. Files stay on your device.</p></div></div></div>
+ <div class="cur"><p class="zh" id="cz">${C.length?'Press play. Each subtitle line appears here with pinyin; tap a character to hear it.':'Add Chinese subtitles below to get interactive lines, a transcript and a quiz.'}</p><p class="en" id="ce"></p></div>
+ <div class="ctl"><button class="btn ghost" id="wPrev" aria-label="Previous line">⏮</button><button class="btn ghost" id="wRep" aria-label="Replay line">↻</button><button class="btn" id="wPlay">Play</button><button class="btn ghost" id="wNext" aria-label="Next line">⏭</button>
+ <button class="chip" id="wAp">Auto-pause: ${S.ap===false?'off':'on'}</button><button class="chip" id="wSp">Speed: 1×</button><button class="chip" id="wPy">Pinyin: on</button><button class="chip" id="wEn">English: ${S.en||'shown'}</button>${C.length?`<button class="chip" data-quiz="${m.id}">Quiz me</button>`:''}</div>
+ <p class="keys">Keys: ← previous line · → next line · R replay · Space play/pause</p>
+ <div class="setup"><b>${C.length?'Subtitles: '+C.length+' lines':'Subtitles'}</b>
+  <label for="wZ">${C.length?'Replace Chinese subtitles':'Chinese subtitles (.srt or .vtt)'}</label><input type="file" id="wZ" accept=".srt,.vtt,text/plain">
+  ${C.length?`<label for="wE">Add English subtitles</label><input type="file" id="wE" accept=".srt,.vtt,text/plain">`:''}
+  ${film&&!C.length?`<p class="sm">Old films rarely come with Chinese subtitle files. You can still watch here with the study guide open, and take the study guide's quiz.</p>`:''}</div>
+ </div><div><p class="sm" style="margin:0 0 6px">Transcript · tap a line to jump there</p><div class="tl" id="tl">${C.length?C.map((c,i)=>`<div class="ln" data-ln="${i}"><span class="tm">${fmt(c.s)}</span><div><div class="z">${esc(c.zh)}</div>${c.en?`<div class="e">${esc(c.en)}</div>`:''}</div></div>`).join(''):'<p class="sm" style="padding:10px">No subtitles yet.</p>'}</div></div></div>`;
+ const v=$('#vid');W={m,v,idx:-2,logged:new Set(),lp:-1,raf:0,saved:0,rate:1};
+ if(vids[id]){v.src=vids[id];$('#pick').hidden=true}
+ $('#wV').onchange=ev=>{const f=ev.target.files[0];if(!f)return;if(vids[id])URL.revokeObjectURL(vids[id]);vids[id]=URL.createObjectURL(f);if(W.v!==v){toast('Reload the page to switch from a YouTube video to a file');return}v.src=vids[id];$('#pick').hidden=true};
+ bindV(v);
+ if(!vids[id]&&m.src)loadSrc(m.src);
+ const wl=$('#wLGo');if(wl)wl.onclick=()=>{const src=parseLink($('#wL').value);if(!src){toast('That isn’t a YouTube, Internet Archive or .mp4 link');return}m.src=src;saveItem(m);loadSrc(src)};
+ $('#wZ').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const c=parseCues(await f.text()).filter(c=>c.zh);if(!c.length){toast('No Chinese lines with timestamps in that file');return}
+  m.cues=c;saveItem(m);openWatch(id);toast(`Loaded ${c.length} subtitle lines`)};
+ const we=$('#wE');if(we)we.onchange=async ev=>{const f=ev.target.files[0];if(!f)return;mergeEn(m.cues,parseCues(await f.text()));saveItem(m);openWatch(id);toast('English subtitles added')};
+ $('#wPlay').onclick=()=>{const v=W.v;if(!v.src){toast('Choose the video file first');return}v.paused?v.play().catch(()=>{}):v.pause()};
+ $('#wPrev').onclick=()=>jump(W.idx-1);$('#wNext').onclick=()=>jump(W.idx+1);$('#wRep').onclick=()=>jump(W.idx);
+ $('#wAp').onclick=ev=>{S.ap=S.ap===false;save();ev.target.textContent='Auto-pause: '+(S.ap===false?'off':'on')};
+ $('#wSp').onclick=ev=>{const r=[1,.85,.7,.5];W.rate=r[(r.indexOf(W.rate)+1)%r.length];W.v.playbackRate=W.rate;ev.target.textContent='Speed: '+W.rate+'×'};
+ $('#wPy').onclick=ev=>{const on=$('#watch').classList.toggle('wnopy');ev.target.textContent='Pinyin: '+(on?'off':'on')};
+ $('#wEn').onclick=ev=>{const o=['shown','blurred','hidden'];S.en=o[(o.indexOf(S.en||'shown')+1)%3];save();ev.target.textContent='English: '+S.en;setCur(W.idx,true)};
+ $('#ce').onclick=ev=>ev.target.classList.remove('blur');
+ $('#tl').onclick=ev=>{const l=ev.target.closest('[data-ln]');if(l)jump(+l.dataset.ln)};
+ scrollTo(0,0)}
+
+function bindV(v){const id=W.m.id,C=W.m.cues||[];
+ v.onloadedmetadata=()=>{const p=(S.pos||{})[id];if(p&&p<v.duration-5)v.currentTime=p};
+ v.onplay=()=>{$('#wPlay').textContent='Pause';loop()};v.onpause=()=>{$('#wPlay').textContent='Play';tick()};v.onseeked=tick;
+ v.onended=()=>{if(C.length&&!W.m.stub){$('#cz').innerHTML=`<span style="font:22px 'ZCOOL KuaiLe',sans-serif">That's the end! 看完了！</span> <button class="btn" data-quiz="${W.m.id}">Take the quiz</button>`;$('#ce').textContent=''}};
+ v.onerror=()=>toast('This video couldn’t be played. Try another link or an MP4/WebM file.')}
+function parseLink(u){u=(u||'').trim();let m;
+ if(m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/))return{type:'yt',id:m[1]};
+ if(m=u.match(/archive\.org\/(?:details|download|embed)\/([^/?#]+)(?:\/([^?#]+))?/)){if(m[2]&&/\.(mp4|webm|m4v|ogv)$/i.test(m[2]))return{type:'url',url:`https://archive.org/download/${m[1]}/${m[2]}`};return{type:'ia',id:m[1]}}
+ if(/^https:\/\/\S+\.(mp4|webm|m4v|ogv)(\?\S*)?$/i.test(u))return{type:'url',url:u};return null}
+async function resolveIA(id){try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));const j=await r.json();
+ const fs=(j.files||[]).filter(f=>/\.(mp4|webm|ogv)$/i.test(f.name));
+ const pk=fs.find(f=>/h\.264/i.test(f.format||''))||fs.find(f=>/512kb/i.test((f.format||'')+f.name))||fs.find(f=>/\.mp4$/i.test(f.name))||fs[0];
+ if(pk)return`https://archive.org/download/${encodeURIComponent(id)}/${pk.name.split('/').map(encodeURIComponent).join('/')}`}catch(e){}return null}
+async function loadSrc(src){if(!W)return;const w=W;$('#pick').hidden=true;
+ if(src.type==='yt'){const d=document.createElement('div');d.id='ytp';(w.v.tagName?w.v:$('#ytp')).replaceWith(d);const y=ytShim('ytp',src.id);w.v=y;bindV(y);return}
+ let url=src.url;if(src.type==='ia'&&!url){$('#cz').textContent='Loading the film from the Internet Archive…';url=await resolveIA(src.id);if(W!==w)return;
+  if(!url){$('#pick').hidden=false;toast('Couldn’t find a playable video on that Internet Archive page');return}src.url=url;if(!w.m.stub)saveItem(w.m);
+  $('#cz').textContent=(w.m.cues||[]).length?'Press play. Each subtitle line appears here with pinyin; tap a character to hear it.':'Press play. Add Chinese subtitles below to get interactive lines.'}
+ w.v.src=url}
+function ytShim(elId,vid){const s={paused:true,src:'yt',_r:1,duration:0};let p=null;
+ const mk=()=>{p=new YT.Player(elId,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{
+  onReady:()=>{s.duration=p.getDuration();s.onloadedmetadata&&s.onloadedmetadata()},
+  onStateChange:e=>{if(e.data===1){s.paused=false;s.onplay&&s.onplay()}else if(e.data===2){s.paused=true;s.onpause&&s.onpause()}else if(e.data===0){s.paused=true;s.onended&&s.onended()}},
+  onError:()=>s.onerror&&s.onerror()}})};
+ if(window.YT&&YT.Player)mk();else{(window._ytq=window._ytq||[]).push(mk);if(!window._ytl){window._ytl=1;window.onYouTubeIframeAPIReady=()=>window._ytq.forEach(f=>f());const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>toast('YouTube couldn’t load');document.head.appendChild(sc)}}
+ Object.defineProperty(s,'currentTime',{get:()=>p&&p.getCurrentTime?p.getCurrentTime()||0:0,set:t=>{if(p&&p.seekTo){p.seekTo(t,true);setTimeout(()=>s.onseeked&&s.onseeked(),60)}}});
+ Object.defineProperty(s,'playbackRate',{get:()=>s._r,set:r=>{s._r=r;p&&p.setPlaybackRate&&p.setPlaybackRate(r)}});
+ s.play=()=>{p&&p.playVideo&&p.playVideo();return Promise.resolve()};s.pause=()=>{if(p&&p.pauseVideo){p.pauseVideo();s.paused=true}};return s}
+function cueAt(t){const C=W.m.cues||[];let lo=0,hi=C.length-1,r=-1;while(lo<=hi){const k=(lo+hi)>>1;if(C[k].s<=t+.05){r=k;lo=k+1}else hi=k-1}return r}
+function jump(i){const C=W.m.cues||[];if(!C.length||!W.v.src)return;i=Math.max(0,Math.min(C.length-1,i));W.lp=-1;W.v.currentTime=C[i].s+.01;W.v.play().catch(()=>{})}
+function setCur(i,force){if(!W||(i===W.idx&&!force))return;const C=W.m.cues||[],c=C[i];
+ if(W.idx>=0){const o=$(`#tl [data-ln="${W.idx}"]`);if(o)o.classList.remove('on')}W.idx=i;if(!c)return;
+ $('#cz').innerHTML=rubyize(c.zh);const ce=$('#ce'),mode=S.en||'shown';ce.textContent=c.en||'';ce.className='en'+(mode==='blurred'?' blur':mode==='hidden'?' hide':'');
+ const row=$(`#tl [data-ln="${i}"]`);if(row){row.classList.add('on');const tl=$('#tl');tl.scrollTop=row.offsetTop-tl.clientHeight/3}
+ if(!W.logged.has(i)&&!W.m.stub){W.logged.add(i);S.lines=(S.lines||0)+1;let nw=0;for(const ch of c.zh)if(HAN.test(ch)&&log(ch,W.m.id))nw++;save();if(nw)toast(`+${plural(nw,'new character')} saved to your notebook`)}}
+function tick(){if(!W)return;const v=W.v,t=v.currentTime,C=W.m.cues||[];
+ if(C.length){const i=cueAt(t);setCur(i);if(S.ap!==false&&!v.paused&&i>=0&&W.lp!==i&&t>=C[i].e-.08&&t<C[i].e+.6){v.pause();W.lp=i}}
+ if(Math.abs(t-W.saved)>5){S.pos=S.pos||{};S.pos[W.m.id]=t;W.saved=t;save()}}
+function loop(){if(!W)return;tick();if(!W.v.paused)W.raf=requestAnimationFrame(loop)}
+
+/* ---------- coins, stickers, cover ---------- */
+const STK=[['panda','Panda','熊','#2b2b2b',30],['lantern','Lantern','灯','#f2604a',40],['bamboo','Bamboo','竹','#22a77e',40],['cloud','Cloud','云','#3f9be0',50],['tea','Bubble tea','茶','#b0784a',50],['dumpling','Dumpling','饺','#e8a317',60],['koi','Koi','鱼','#ff7f50',60],['moon','Mooncake','月','#c08a2b',80],['plum','Plum blossom','梅','#e0679a',80],['fu','Good fortune','福','#d9302c',100],['kite','Kite','筝','#8f6bf0',120],['dragon','Dragon','龙','#a3242a',300]].map(([id,name,ch,col,price])=>({id,name,ch,col,price}));
+const fin=(...ids)=>ids.some(i=>S.done[i]);
+const ACH=[
+ ['a-start','First steps','始','#22a77e','Finish “Your first characters” and its quiz',()=>S.done.basics?1:0,1],
+ ['a-50','50 characters','学','#3f9be0','See 50 different characters',seenCount,50],
+ ['a-200','200 characters','读','#8f6bf0','See 200 different characters',seenCount,200],
+ ['a-500','500 characters','博','#f2604a','See 500 different characters',seenCount,500],
+ ['a-fable','Fable fan','兔','#ff9f2e','Finish both easy readers',()=>(S.done.tutu?1:0)+(S.done.shezu?1:0),2],
+ ['a-poet','Poet','诗','#22a77e','Finish both sets of Tang poems',()=>(S.done.tangA?1:0)+(S.done.tangB?1:0),2],
+ ['a-sage','Sage','道','#8a6a4f','Finish the Analects or the Tao Te Ching',()=>fin('lunyu','daode')?1:0,1],
+ ['a-luxun','Lu Xun reader','鲁','#6d6680','Finish any Lu Xun story',()=>fin('kongyiji','guxiang','kuangren')?1:0,1],
+ ['a-film','Film buff','影','#a3242a','Finish any film’s quiz',()=>all().some(m=>m.kind==='film'&&S.done[m.id])?1:0,1],
+ ['a-watch','Binge watcher','看','#ff7f50','Watch 100 subtitle lines',()=>S.lines||0,100],
+ ['a-quiz','Quiz whiz','答','#3f9be0','Answer 50 quiz questions correctly',()=>S.qc||0,50],
+ ['a-write','Top student','优','#e0679a','Master 10 characters in quizzes',nKnown,10],
+ ['a-master','Calligrapher','精','#d9302c','Master 50 characters in quizzes',nKnown,50],
+ ['a-days','Steady','恒','#22a77e','Read on 7 different days',()=>(S.days||[]).length,7]
+].map(([id,name,ch,col,desc,fn,goal])=>({id,name,ch,col,desc,fn,goal}));
+const art=id=>STK.find(x=>x.id===id)||ACH.find(x=>x.id===id);
+function stickerSVG(id){const a=art(id);if(!a)return'';
+ const shape=id.startsWith('a-')?`<polygon points="${Array.from({length:16},(_,i)=>{const r=i%2?38:48,t=Math.PI*i/8-Math.PI/2;return(50+r*Math.cos(t)).toFixed(1)+','+(50+r*Math.sin(t)).toFixed(1)}).join(' ')}" fill="${a.col}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`
+  :`<circle cx="50" cy="50" r="45" fill="${a.col}" stroke="#fff" stroke-width="6"/><circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="34" cy="28" rx="12" ry="6" fill="#fff" opacity=".3" transform="rotate(-30 34 28)"/>`;
+ return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(a.name)} sticker">${shape}<text x="50" y="64" text-anchor="middle" font-size="40" fill="#fff" font-family="ZCOOL KuaiLe,sans-serif">${a.ch}</text></svg>`}
+function earned(){const E=Object.values(S.c);return E.length+E.filter(e=>e.k).length*5+Object.keys(S.done).length*20+(S.lines||0)+(S.qc||0)*2+(S.inv||[]).filter(i=>i.startsWith('a-')).length*25}
+const coins=()=>earned()-(S.spent||0);
+function updCoins(){const n=$('#coinN');if(n)n.textContent=coins()}
+function checkAch(){S.inv=S.inv||[];for(const a of ACH)if(!S.inv.includes(a.id)&&a.fn()>=a.goal){S.inv.push(a.id);setTimeout(()=>toast(`New sticker earned: ${a.name}! +25 coins`),1200)}}
+function renderShop(){const c=coins(),inv=S.inv||[];$('#shopCoins').textContent=c;
+ $('#shopGrid').innerHTML=STK.map(t=>{const own=inv.includes(t.id);return `<div class="stk">${stickerSVG(t.id)}<h4>${t.name}</h4><span class="ph">Placeholder art</span>${own?'<span class="dn">✓ Owned</span>':c>=t.price?`<button class="btn" data-buy="${t.id}">Buy · ${t.price} coins</button>`:`<button class="btn ghost" disabled>${t.price} coins · need ${t.price-c} more</button>`}</div>`}).join('');
+ $('#achGrid').innerHTML=ACH.map(a=>{const own=inv.includes(a.id),v=Math.min(a.fn(),a.goal);return `<div class="stk${own?'':' lock'}">${stickerSVG(a.id)}<h4>${a.name}</h4><span class="sm">${a.desc}</span>${own?'<span class="dn">✓ Earned</span>':`<div class="meter" style="width:100%"><i style="width:${100*v/a.goal}%"></i></div><span class="sm">${v} / ${a.goal}</span>`}</div>`}).join('')}
+function renderCover(){const cv=$('#cover');$('#covNick').textContent=S.nick||'________';$('#covN').textContent=seenCount();
+ cv.querySelectorAll('.pl').forEach(e=>e.remove());
+ (S.cover||[]).forEach((p,i)=>{const d=document.createElement('div');d.className='pl'+(deco&&i===selCov?' sel':'');d.dataset.pl=i;d.style.cssText=`left:${p.x}%;top:${p.y}%;width:${p.s}%;transform:translate(-50%,-50%) rotate(${p.r}deg)`;d.innerHTML=stickerSVG(p.id);cv.appendChild(d)});
+ $('#covTools').hidden=!(deco&&selCov>=0);
+ const placed=new Set((S.cover||[]).map(p=>p.id)),inv=S.inv||[];
+ $('#inv').innerHTML=inv.length?inv.map(id=>`<button data-place="${id}" ${placed.has(id)?'disabled':''} aria-label="Place ${esc((art(id)||{}).name||'')} sticker">${stickerSVG(id)}</button>`).join(''):'<p class="sm" style="grid-column:1/-1;margin:0">No stickers yet. Earn milestone stickers by studying, or buy some in the shop.</p>'}
+{const cv=$('#cover');let drag=null;
+ cv.addEventListener('pointerdown',e=>{if(!deco)return;const el=e.target.closest('.pl');if(!el){if(selCov>=0){selCov=-1;renderCover()}return}
+  selCov=+el.dataset.pl;drag={el,r:cv.getBoundingClientRect(),moved:false};el.setPointerCapture(e.pointerId);
+  cv.querySelectorAll('.pl').forEach(x=>x.classList.toggle('sel',x===el));$('#covTools').hidden=false;e.preventDefault()});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const p=S.cover[selCov];if(!p)return;
+  p.x=Math.max(0,Math.min(100,(e.clientX-drag.r.left)/drag.r.width*100));p.y=Math.max(0,Math.min(100,(e.clientY-drag.r.top)/drag.r.height*100));
+  drag.el.style.left=p.x+'%';drag.el.style.top=p.y+'%';drag.moved=true});
+ const end=()=>{if(drag&&drag.moved)save();drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ cv.addEventListener('click',()=>{if(!deco)openBook()});cv.addEventListener('keydown',e=>{if(!deco&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openBook()}});cv.tabIndex=0}
+
+/* ---------- leaderboard ---------- */
+let BOARD=null,lbSort='chars',bSent='';
+function watchBoard(){try{const t=setTimeout(()=>{if(!BOARD){BOARD=[];renderRanks()}},10000);
+ db.collection('board').onSnapshot(sn=>{clearTimeout(t);BOARD=sn.docs.map(d=>d.data());if(location.hash==='#ranks')renderRanks()},()=>{clearTimeout(t);BOARD=BOARD||[];renderRanks()})}catch(e){BOARD=[]}}
+function pushBoard(){if(!dbReady||!S.nick)return;const row={id:uid,nick:S.nick,chars:seenCount(),known:nKnown(),fin:Object.keys(S.done).length};const j=JSON.stringify(row);if(j===bSent)return;bSent=j;
+ db.collection('board').doc(uid).set(Object.assign(row,{u:Date.now()})).catch(()=>{bSent='';toast('Couldn’t update the honor board')})}
+function renderRanks(){const jb=$('#joinBox');
+ if(!dbReady){jb.innerHTML=`<p class="sm" style="margin:0">${ONCLAUDE?'The honor board works when you’re signed in to Claude.':'The honor board runs on the Claude-hosted version of this site.'} Your own progress still saves on this device.</p>`;$('#lbChips').innerHTML='';$('#lbBox').innerHTML='';return}
+ jb.innerHTML=S.nick?`<div class="row" style="margin:0"><span>You’re on the board as <b id="jbN"></b>.</span><button class="btn ghost" id="lbLeave">Leave the board</button></div>`
+  :`<p style="margin:0 0 4px;font-weight:800">Join the honor board</p><p class="sm" style="margin:0">Pick a nickname. Others see it with your character counts and number of finished works, nothing else. It also goes on your notebook cover.</p><div class="row"><input id="lbNick" maxlength="24" placeholder="Nickname" aria-label="Nickname"><button class="btn" id="lbJoin">Join</button></div>`;
+ if(S.nick)$('#jbN').textContent=S.nick;
+ $('#lbChips').innerHTML=[['chars','Characters seen'],['known','Mastered'],['fin','Works finished']].map(([k,l])=>`<button class="chip${k===lbSort?' on':''}" data-lb="${k}">${l}</button>`).join('');
+ if(!BOARD){$('#lbBox').innerHTML='<p class="sm">Loading…</p>';return}
+ const N=x=>Number(x)||0,rows=BOARD.filter(r=>r&&r.nick).sort((a,b)=>N(b[lbSort])-N(a[lbSort]));
+ $('#lbBox').innerHTML=rows.length?`<table class="lb"><thead><tr><th class="rk">#</th><th>Name</th><th class="n">Seen</th><th class="n">Mastered</th><th class="n">Finished</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.id===uid?'me':''}"><td class="rk">${i+1}</td><td>${esc(String(r.nick).slice(0,24))}${r.id===uid?' (you)':''}</td><td class="n">${N(r.chars)}</td><td class="n">${N(r.known)}</td><td class="n">${N(r.fin)}</td></tr>`).join('')}</tbody></table>`
+  :'<div class="empty">Nobody has joined yet. Be the first!</div>'}
+
+/* ---------- backup ---------- */
+$('#bkCopy').onclick=()=>{const t=$('#bkT');t.value=JSON.stringify(S);t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value).then(()=>toast('Backup copied'),()=>toast('Selected: copy it manually'))};
+$('#bkLoad').onclick=()=>{try{const d=JSON.parse($('#bkT').value);if(!d.c)throw 0;S=Object.assign(FRESH(),d);migrate();save();refresh();toast('Notebook restored')}catch(e){toast('That doesn’t look like a backup')}};
+
+/* ---------- routing & events ---------- */
+const VIEWS=['home','library','films','notebook','practice','shop','ranks'];
+function refresh(){const h=location.hash.slice(1)||'home';if(h==='home')renderHome();if(h==='library')renderLib();if(h==='films')renderFilms();if(h==='notebook')renderNB();if(h==='shop')renderShop();if(h==='ranks')renderRanks()}
+function route(){const h=location.hash.slice(1)||'home';closeSheet();$('#quiz').hidden=true;
+ if(W&&!h.startsWith('watch-')){W.v.pause();cancelAnimationFrame(W.raf);W=null}
+ const v=h.startsWith('read-')?'read':h.startsWith('watch-')?'watch':(VIEWS.includes(h)?h:'home');
+ $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('nav.top a.t').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='watch'?'films':v==='read'?(byId(h.slice(5))||{}).kind==='film'?'films':'library':v)));
+ if(v!=='read'&&io)io.disconnect();
+ if(v==='read')openReader(h.slice(5));else if(v==='watch')openWatch(h.slice(6));else{if(v==='notebook'){bookOpen=false;deco=false;selCov=-1}if(v==='practice')$('#pracBox').innerHTML='';refresh();scrollTo(0,0)}}
+addEventListener('hashchange',route);
+document.addEventListener('click',ev=>{const t=ev.target;
+ const qo=t.closest('[data-qo]');if(qo){answer(+qo.dataset.qo);return}
+ if(t.closest('[data-qnext]')){Q.i++;renderQ();return}
+ if(t.closest('[data-qclose]')){closeQuiz();return}
+ if(t.closest('[data-hint]')){const h=$('#qh');if(h)h.hidden=false;return}
+ const sc=t.closest('[data-sayc]');if(sc){ev.stopPropagation();say(sc.dataset.sayc);return}
+ const sp=t.closest('[data-say]');if(sp&&cur){const[ci,pi]=sp.dataset.say.split('.').map(Number);say(cur.ch[ci].p[pi]);return}
+ const qz=t.closest('[data-quiz]');if(qz){const m=byId(qz.dataset.quiz);if(m){if(cur&&cur.id===m.id)m.ch.forEach((c,ci)=>c.p.forEach((p,pi)=>logPara(m,ci+'.'+pi,true)));save();if(W)W.v.pause();startQuiz(m,8)}return}
+ if(t.closest('[data-review]')){startQuiz(null,10);return}
+ if(t.closest('[data-hw]')){nextPrac();return}
+ const h=t.closest('ruby.h');if(h){if(W&&h.closest('#cz'))W.v.pause();openSheet(h.dataset.c,h.dataset.p);return}
+ const dc=t.closest('button[data-c]');if(dc){openSheet(dc.dataset.c);return}
+ const go=t.closest('[data-go]');if(go){goCh=+go.dataset.ch;closeSheet();const id=go.dataset.go;if(location.hash==='#read-'+id)openReader(id);else location.hash='read-'+id;return}
+ const toc=t.closest('[data-toc]');if(toc){$('#ch'+toc.dataset.toc).scrollIntoView({behavior:'smooth'});return}
+ if(t.id==='pyT'){pyOn=!pyOn;document.body.classList.toggle('nopy',!pyOn);t.textContent='Pinyin: '+(pyOn?'on':'off');return}
+ if(t.id==='enT'){enOn=!enOn;document.body.classList.toggle('noen',!enOn);t.textContent='English: '+(enOn?'on':'off');return}
+ const g=t.closest('[data-g]');if(g){libF=g.dataset.g;renderLib();return}
+ const nb=t.closest('[data-nb]');if(nb){nbF=nb.dataset.nb;bpage=0;renderNB();return}
+ if(t.id==='bkOpen'){openBook();return}
+ if(t.id==='bkClose'){bookOpen=false;renderBook();return}
+ if(t.id==='bkDeco'){deco=!deco;selCov=-1;renderBook();return}
+ if(t.id==='bkPrev'||t.id==='bkNext'){const sp=innerWidth>=760?2:1;bpage=Math.max(0,bpage+(t.id==='bkNext'?sp:-sp));renderBook(true);return}
+ const b=t.closest('[data-buy]');if(b){const it=STK.find(x=>x.id===b.dataset.buy);S.inv=S.inv||[];if(it&&coins()>=it.price&&!S.inv.includes(it.id)){S.spent=(S.spent||0)+it.price;S.inv.push(it.id);save();renderShop();toast(`Bought ${it.name}! Put it on your notebook cover.`)}return}
+ const pl=t.closest('[data-place]');if(pl){S.cover=S.cover||[];S.cover.push({id:pl.dataset.place,x:50,y:72,s:24,r:0});selCov=S.cover.length-1;save();renderCover();return}
+ const cvb=t.closest('[data-cv]');if(cvb&&selCov>=0){const p=S.cover[selCov],a=cvb.dataset.cv;if(a==='big')p.s=Math.min(60,p.s+4);if(a==='small')p.s=Math.max(10,p.s-4);if(a==='rot')p.r=(p.r+15)%360;if(a==='del'){S.cover.splice(selCov,1);selCov=-1}save();renderCover();return}
+ const lc=t.closest('[data-lb]');if(lc){lbSort=lc.dataset.lb;renderRanks();return}
+ if(t.id==='lbJoin'){const n=$('#lbNick').value.trim().slice(0,24);if(!n){toast('Pick a nickname first');return}S.nick=n;save();bSent='';pushBoard();renderRanks();toast('You joined the honor board');return}
+ if(t.id==='lbLeave'){S.nick='';save();bSent='';if(dbReady)db.collection('board').doc(uid).delete().catch(()=>{});renderRanks();toast('You left the honor board');return}
+ if(t.id==='scrim')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#scrim').hidden)return closeSheet();if(!$('#quiz').hidden)return closeQuiz()}
+ if(!W||!$('#scrim').hidden||!$('#quiz').hidden||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;
+ if(e.key==='ArrowLeft'){e.preventDefault();jump(W.idx-1)}else if(e.key==='ArrowRight'){e.preventDefault();jump(W.idx+1)}else if(e.key==='r'||e.key==='R')jump(W.idx);else if(e.key===' '){e.preventDefault();$('#wPlay').click()}});
+$('#nbQ').oninput=()=>{bpage=0;renderBook()};$('#nbSort').onchange=()=>{bpage=0;renderBook()};
+let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(bookOpen)renderBook()},200)});
+updCoins();route();
+
+/* ---------- account sync & voice ---------- */
+if(window.claude&&claude.use){
+ claude.use('tts').then(t=>{if(t)tts=t}).catch(()=>{});
+ (async()=>{try{const d=await claude.use('db');if(!d)return;const u=await claude.use('user');const id=u&&await u.id();if(!id)return;db=d;uid=id;
+  const col=db.collection('data/users/'+uid);const snap=await col.doc('notebook').get();
+  if(snap.exists){const r=snap.data();if((r.u||0)>(S.u||0)){S=Object.assign(FRESH(),JSON.parse(r.data));migrate();try{localStorage.setItem('zlhj1',JSON.stringify(S))}catch(e){}}}
+  dbReady=true;$('#sync').textContent='Synced to your account';watchBoard();
+  if((!snap.exists&&S.u)||(snap.exists&&(S.u||0)>(snap.data().u||0)))push();else pushBoard();
+  try{const docs=await col.get();for(const s of docs.docs){const v=s.data();if(v&&v.imp){const m=hydrate(JSON.parse(v.imp));if(!IMPORTS.some(x=>x.id===m.id))IMPORTS.push(m)}}saveImports()}catch(e){}
+  updCoins();if(!/^#(read|watch)-/.test(location.hash))refresh()}catch(e){}})();
+}
+}
+</script>
+</body>
+</html>
