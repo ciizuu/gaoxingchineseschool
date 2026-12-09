@@ -142,12 +142,33 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 </style>
 <main id="v-library" class="view" hidden><section class="band"><div class="wrap">
   <h2 class="sec"><span class="zh">图书馆</span>Library</h2>
-  <p class="lead">Public-domain Chinese texts in simplified characters, from a first-characters lesson up to Lu Xun and classical philosophy. Levels run from 1 (Beginner) to 6 (Classical Chinese). The bar shows how many of each text's characters you've already seen. Finish a text with its quiz.</p>
-  <div class="chips" id="libChips"></div>
-  <div class="shelf" id="libShelf"></div>
+  <p class="lead">Public-domain Chinese texts in simplified characters, from a first-characters lesson up to Lu Xun and classical philosophy. Tap a book to take it off the shelf. Each spine shows its level (1 Beginner to 6 Classical), fills up as you learn its characters, and gets a gold bookmark when you finish its quiz.</p>
+  <div class="case" id="libShelf"></div>
 </div></section></main>
 
 <style>
+.case{--wood:light-dark(#c98d55,#6e452c);--wood2:light-dark(#a8703e,#56351f);--back:light-dark(#8c5c3e,#3a2618);max-width:1100px;margin:0 auto;padding:16px 16px 6px;border-radius:22px;background:var(--wood2);box-shadow:0 8px 0 rgb(0 0 0/.12);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+@media(max-width:760px){.case{grid-template-columns:minmax(0,1fr)}}
+.srow{position:relative;background:linear-gradient(var(--back),color-mix(in srgb,var(--back) 80%,#000));border-radius:10px 10px 0 0;padding:34px 14px 0;margin-bottom:22px}
+.srow::after{content:"";position:absolute;left:-8px;right:-8px;bottom:-16px;height:16px;border-radius:4px;background:linear-gradient(var(--wood),var(--wood2));box-shadow:0 6px 8px rgb(0 0 0/.25)}
+.plaque{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fff8ea;color:#2b2440;padding:3px 14px;border-radius:8px;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 2px 0 rgb(0 0 0/.2)}
+.plaque b{font:15px "ZCOOL KuaiLe",sans-serif;color:#f2604a;margin-right:6px;font-weight:400}
+.deco2{flex:none;margin-left:auto;align-self:flex-end;width:74px;pointer-events:none}.deco2 svg{display:block;width:100%;height:auto}
+.books{display:flex;align-items:flex-end;gap:5px;min-height:200px;overflow-x:auto;overflow-y:visible;padding:16px 4px 0;scrollbar-width:thin}
+.spine{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border:0;border-radius:5px 5px 2px 2px;cursor:pointer;color:#fff;
+ background:linear-gradient(90deg,var(--b) 0 10%,var(--a) 10% 86%,var(--b) 86%);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08),2px 0 0 rgb(0 0 0/.18);transition:transform .2s}
+.spine:hover,.spine:focus-visible{transform:translateY(-12px)}
+.spine.tilt{transform:rotate(7deg);transform-origin:bottom left;margin-left:8px}.spine.tilt:hover{transform:rotate(7deg) translateY(-10px)}
+.spine .sl{font:900 11px Nunito,sans-serif;background:rgb(255 255 255/.9);color:var(--b);border-radius:99px;padding:1px 6px}
+.spine .st{flex:1;writing-mode:vertical-rl;text-orientation:upright;font:700 17px/1 "Noto Serif SC",serif;letter-spacing:.06em;overflow:hidden;max-height:100%}
+.spine .st.lat{text-orientation:mixed;font:800 13px Nunito,sans-serif}
+.spine .sp{width:60%;height:28px;border-radius:4px;background:rgb(0 0 0/.22);display:flex;align-items:flex-end;overflow:hidden}.spine .sp i{display:block;width:100%;background:#ffe27a}
+.spine .rib{position:absolute;top:-6px;right:5%;width:8px;height:34px;background:#ffc61a;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.spine .rec{position:absolute;top:-18px;left:50%;transform:translateX(-50%) rotate(-8deg);background:#f2604a;color:#fff;font:12px "ZCOOL KuaiLe",sans-serif;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.bkcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:start}
+.bcover{height:170px;border-radius:6px 12px 12px 6px;display:grid;place-items:center;background:linear-gradient(90deg,var(--b) 0 12%,var(--a) 12%);color:#fff;box-shadow:0 6px 0 var(--b)}
+.bcover span{writing-mode:vertical-rl;text-orientation:upright;font:700 24px "Noto Serif SC",serif;letter-spacing:.08em;background:rgb(255 255 255/.18);padding:10px 6px;border-radius:6px}
+@media(max-width:600px){.bkcard{grid-template-columns:84px minmax(0,1fr)}.bcover{height:124px}.bcover span{font-size:18px}.books{min-height:186px}}
 .imp{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:22px;padding:18px}
 .imp label{display:block;font-weight:800;margin:10px 0 4px}
 .imp input[type=text],.imp textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
@@ -665,11 +686,24 @@ function renderHome(){const k=seenCount(),cm=nCommon();
  <div class="card l2"><h3>2. Take the quiz</h3><p>Each story and film ends with a short quiz. Answer a character correctly in two quizzes in a row and it gets a red 优 stamp: mastered.</p></div>
  <div class="card l4"><h3>3. Collect and decorate</h3><p>Earn coins and milestone stickers as you learn, spend them in the campus shop, and decorate your exercise book's cover.</p></div></div>`}
 const GEN=['All','Starter','Easy reader','Classical poetry','Classical prose','Modern fiction'];
-let libF='All';
-function renderLib(){const gs=GEN.concat(IMPORTS.some(m=>!m.cues)?['My imports']:[]);
- $('#libChips').innerHTML=gs.map(g=>`<button class="chip${g===libF?' on':''}" data-g="${g}">${g}</button>`).join('');
- const list=all().filter(m=>m.kind!=='film'&&(libF==='All'||(libF==='My imports'?m.kind==='show'&&!m.cues:m.genre===libF&&!m.cues))).sort((a,b)=>a.level-b.level);
- $('#libShelf').innerHTML=list.map(m=>card(m)).join('')||'<div class="empty">Nothing here yet.</div>'}
+const SHELVES=[['Starter','入门'],['Easy reader','故事'],['Classical poetry','古诗'],['Classical prose','古文'],['Modern fiction','白话小说'],['My import','我的书']];
+const SPC={'Starter':['#22b07f','#178a62'],'Easy reader':['#ff9f2e','#d97f14'],'Classical poetry':['#3f9be0','#2a7cbf'],'Classical prose':['#8a6a4f','#6a4f39'],'Modern fiction':['#f2604a','#c9432f'],'My import':['#8f6bf0','#6e4fd1']};
+const hashN=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+function spine(m,rec,tilt){const c=cov(m),[a,b]=SPC[m.genre]||SPC['My import'],h=158+hashN(m.id)%36,w=Math.max(46,Math.min(80,36+Math.round(stats(m).uq.length/10))),han=HAN.test(m.title);
+ return `<button class="spine${tilt?' tilt':''}" data-book="${m.id}" style="--a:${a};--b:${b};height:${h}px;width:${w}px" aria-label="${esc(m.title)} ${esc(m.tn||'')}, level ${m.level}, you know ${c.p}% of its characters${S.done[m.id]?', finished':''}">${rec?'<span class="rec">推荐</span>':''}<span class="sl">L${m.level}</span><span class="st${han?'':' lat'}">${esc(m.title)}</span><span class="sp"><i style="height:${c.p}%"></i></span>${S.done[m.id]?'<span class="rib"></span>':''}</button>`}
+function renderLib(){const recs=new Set(recommend(3).map(r=>r[0].id));
+ const books=all().filter(m=>m.kind!=='film'&&!m.cues);
+ const rows=SHELVES.map(([g,zh])=>{const list=books.filter(m=>(m.genre===g)||(g==='My import'&&m.kind==='show')).sort((a,b)=>a.level-b.level);if(!list.length)return'';
+  return `<div class="srow"><div class="plaque"><b>${zh}</b>${g==='My import'?'My imports':g==='Easy reader'?'Easy readers':g}</div><div class="books">${list.map((m,i)=>spine(m,recs.has(m.id),i===list.length-1&&list.length>2)).join('')}<span class="deco2" aria-hidden="true">${itemSVG(['d-plant','d-globe','d-cat','d-books','d-trophy','d-pens'][SHELVES.findIndex(x=>x[0]===g)%6])}</span></div></div>`}).filter(Boolean);
+ if(rows.length%2)rows.push(`<div class="srow"><div class="plaque"><b>我的书</b>Your own books</div><div class="books" style="align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff8ea;text-align:center"><p style="margin:0;max-width:24em;font-size:14px">Have some Chinese text of your own, like lyrics you wrote or a story from class? Paste it in and it gets its own book here, with pinyin, sound and tracking.</p><a class="btn" href="#films" data-imp>Add your own text</a></div></div>`);
+ $('#libShelf').innerHTML=rows.join('')}
+function openBookCard(m){const c=cov(m),[a,b]=SPC[m.genre]||SPC['My import'];
+ $('#sheet').innerHTML=`<div class="bkcard"><div class="bcover" style="--a:${a};--b:${b}"><span>${esc(m.title)}</span></div><div>
+ <div class="ct l${m.level}"><span class="lv">Level ${m.level} · ${LV[m.level]}</span><span class="g">${esc(m.genre)}</span>${S.done[m.id]?'<span class="dn">✓ Quiz done</span>':''}</div>
+ <h3 style="margin:8px 0 2px;font-size:26px"><span class="cn" style="margin-right:8px">${esc(m.title)}</span>${esc(m.tn||'')}</h3><p class="sm" style="margin:0 0 8px">${esc(m.by)}</p><p style="margin:0 0 12px">${esc(m.blurb||'')}</p>
+ <div class="meter l${m.level}"><i style="width:${c.p}%"></i></div><p class="sm">You know ${c.p}% of its characters · ${plural(c.nw,'new character')} · ${c.u} different in all · ${m.ch.length} ${m.ch.length===1?'part':'parts'}</p>
+ <div class="row"><a class="btn" href="#read-${m.id}">${S.done[m.id]?'Read again':c.p>0&&!S.done[m.id]&&S.last&&S.last.id===m.id?'Keep reading':'Start reading'}</a><button class="btn ghost" id="shX">Back to the shelf</button></div></div></div>`;
+ $('#scrim').hidden=false;$('#shX').onclick=closeSheet}
 function renderFilms(){$('#extOk').hidden=!document.documentElement.dataset.hzExt;if(ONCLAUDE){const a=$('#extDl');a.href='https://ciizuu.github.io/gaoxingchineseschool/hanzi-reader-extension.zip';a.removeAttribute('download');a.target='_blank';a.rel='noopener'}renderSugg();const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
  $('#filmShelf').innerHTML=all().filter(m=>m.kind==='film').sort((a,b)=>a.level-b.level).map(m=>card(m)).join('')}
 
@@ -1107,7 +1141,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const toc=t.closest('[data-toc]');if(toc){$('#ch'+toc.dataset.toc).scrollIntoView({behavior:'smooth'});return}
  if(t.id==='pyT'){pyOn=!pyOn;document.body.classList.toggle('nopy',!pyOn);t.textContent='Pinyin: '+(pyOn?'on':'off');return}
  if(t.id==='enT'){enOn=!enOn;document.body.classList.toggle('noen',!enOn);t.textContent='English: '+(enOn?'on':'off');return}
- const g=t.closest('[data-g]');if(g){libF=g.dataset.g;renderLib();return}
+ const bk=t.closest('[data-book]');if(bk){const m=byId(bk.dataset.book);if(m)openBookCard(m);return}
  const nb=t.closest('[data-nb]');if(nb){nbF=nb.dataset.nb;bpage=0;renderNB();return}
  if(t.id==='bkOpen'){openBook();return}
  if(t.id==='dkOpenNb'){showBook(true);openBook();return}
@@ -1169,7 +1203,7 @@ function renderSugg(){const box=$('#classVids');if(!SUGG.length){box.innerHTML='
   <div class="ct" style="margin-top:6px">${v.level?`<span class="lv">Level ${v.level} · ${LV[v.level]}</span>`:''}<span class="g">YouTube</span>${done?'<span class="dn">✓ Watched</span>':''}</div>
   <h3><span class="cn">${esc(v.title)}</span>${esc(v.tn)}</h3>${v.by?`<p class="sm">${esc(v.by)}</p>`:''}${v.desc?`<p>${esc(v.desc)}</p>`:''}
   <div class="row"><a class="btn" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>${done?`<a class="btn ghost" href="#watch-yt${v.id}">Transcript and quiz</a>`:''}</div></div>`}).join('')}</div>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-extscroll]'))$('#extCard').scrollIntoView({behavior:'smooth'})});
+document.addEventListener('click',e=>{if(e.target.closest('[data-extscroll]'))$('#extCard').scrollIntoView({behavior:'smooth'});if(e.target.closest('[data-imp]'))setTimeout(()=>{const x=$('#impX');if(x){x.closest('details').open=true;x.scrollIntoView({behavior:'smooth',block:'center'})}},150)});
 updCoins();route();loadSuggested();
 document.documentElement.dataset.hzReady='1';document.dispatchEvent(new Event('hanzi-site-ready'));
 
