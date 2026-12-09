@@ -192,6 +192,17 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 .stat{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:14px 16px}
 .stat b{display:block;font:clamp(30px,5vw,44px)/1.05 "ZCOOL KuaiLe",sans-serif}
 .stat .meter{margin-top:8px}
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.goal{position:relative;background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px}
+.goal.on{border-color:var(--sky);box-shadow:0 5px 0 color-mix(in srgb,var(--sky) 45%,var(--line))}
+.goal.done{border-color:var(--mint);box-shadow:0 5px 0 color-mix(in srgb,var(--mint) 45%,var(--line))}
+.goal h3{margin:0;font-size:24px}.goal h3 .zh{color:var(--brick);margin-right:8px}
+.goal .num{font:clamp(26px,4vw,36px)/1.05 "ZCOOL KuaiLe",sans-serif}.goal .num small{font-size:.5em;color:var(--mute)}
+.goal p{margin:0;font-size:13px;color:var(--mute)}
+.goal .meter{margin-top:2px}.goal .meter.k{height:6px}.goal .meter.k i{background:var(--mint)}
+.goal .tag{align-self:flex-start;font-size:12px;font-weight:900;padding:3px 10px;border-radius:99px;background:var(--line)}
+.goal.on .tag{background:var(--sky);color:#fff}.goal.done .tag{background:var(--mint);color:#fff}
+@media(max-width:760px){.goals{grid-template-columns:minmax(0,1fr)}}
 .bookarea{display:grid;justify-items:center;gap:16px;margin:4px 0 10px}
 .book{position:relative;width:min(100%,360px);perspective:1600px}
 .book.open{width:min(100%,940px)}
@@ -236,11 +247,12 @@ details.bk{margin-top:30px}details.bk textarea{width:100%;min-height:90px;font:1
 </style>
 <main id="v-notebook" class="view" hidden><section class="band"><div class="wrap">
   <h2 class="sec"><span class="zh">作业本</span>My notebook</h2>
-  <p class="lead">Every character you've read or watched, in books, films or shows, lives in this exercise book. Progress is measured against China's official list of 3,500 common characters, so everything you watch counts. Open it to flip through the pages; tap a character to hear it and see everywhere you met it. A red 优 stamp means you've mastered it in quizzes.</p>
+  <p class="lead">Every character you've read or watched lives in this exercise book. Your three goals count China's official common characters, so books, films and shows all count. The thick bar is characters seen; the thin green bar is characters mastered in quizzes, which get a red 优 stamp in the book.</p>
+  <div class="goals" id="goals"></div>
   <div class="nbhead">
-    <div class="stat"><span class="sm">Common characters seen (the 3,500 used most)</span><b id="nbSeen">0 / 3,500</b><div class="meter"><i id="nbBar" style="width:0"></i></div><span class="sm" id="nbBench"></span></div>
     <div class="stat"><span class="sm">Characters seen anywhere</span><b id="nbAll">0</b><span class="sm" id="nbReads"></span></div>
-    <div class="stat"><span class="sm">Mastered in quizzes</span><b id="nbKnown">0</b></div>
+    <div class="stat"><span class="sm">Mastered in quizzes</span><b id="nbKnown">0</b><span class="sm" id="nbKnownC"></span></div>
+    <div class="stat"><span class="sm">Standard characters (all 8,105)</span><b id="nbStd">0</b><span class="sm" id="nbBench"></span></div>
   </div>
   <div class="bookarea">
     <div class="tools" id="nbTools" hidden>
@@ -531,6 +543,12 @@ const STD='一乙二十丁厂七卜八人入儿匕几九刁了刀力乃又三干
 const STDR={};[...STD].forEach((c,i)=>STDR[c]=i+1);
 const tierOf=c=>{const r=STDR[c];return !r?0:r<=3500?1:r<=6500?2:3};
 const nCommon=()=>Object.keys(S.c).filter(c=>tierOf(c)===1).length;
+const nCommonK=()=>Object.entries(S.c).filter(([c,e])=>e.k&&tierOf(c)===1).length;
+const GOALS=[
+ {n:900,zh:'会话',name:'Conversational',d:'Everyday conversation, menus, signs and texts. The new HSK 3.0 expects 900 characters by the end of its elementary stage (levels 1–3).'},
+ {n:2500,zh:'读书',name:'Literate',d:'Read most novels, news and web pages. The 2,500 most-used characters cover about 98% of ordinary written Chinese.'},
+ {n:3500,zh:'职业',name:'Professional',d:'Work in jobs that require Mandarin. All 3,500 common characters cover about 99.5% of text, beyond the 3,000 required for HSK levels 7–9.'}];
+const nextGoal=cm=>GOALS.find(g=>cm<g.n)||null;
 let IMPORTS=[];
 let SUGG=[];
 const all=()=>BUILT.concat(IMPORTS);
@@ -587,14 +605,14 @@ function recommend(n){const cand=all().filter(m=>!S.done[m.id]);const k=seenCoun
 
 /* ---------- home, library, films ---------- */
 function renderHome(){const k=seenCount(),cm=nCommon();
- $('#hStat').innerHTML=`${k.toLocaleString()} <small>characters seen</small>`;$('#hBar').style.width=Math.min(100,100*cm/3500)+'%';
- $('#hSub').textContent=`${cm.toLocaleString()} of the 3,500 most common characters, from books, films and shows`;
+ $('#hStat').innerHTML=`${k.toLocaleString()} <small>characters seen</small>`;const ng=nextGoal(cm);$('#hBar').style.width=Math.min(100,100*cm/(ng?ng.n:3500))+'%';
+ $('#hSub').textContent=ng?`Next goal: ${ng.name} (${ng.zh}) · ${cm.toLocaleString()} of ${ng.n.toLocaleString()} common characters seen`:`All three goals reached: ${cm.toLocaleString()} common characters seen. Professional level!`;
  const last=S.last&&(byId(S.last.id)||(S.last.w&&watchItem(S.last.id)));
  $('#hGo').textContent=last?'Continue: '+(last.tn||last.title):'Start your first lesson';$('#hGo').href=last?(S.last.w?'#watch-':'#read-')+last.id:'#read-basics';
  const recent=Object.entries(S.c).sort((a,b)=>b[1].f-a[1].f).slice(0,16).map(e=>e[0]);
- const est=cm<150?'Beginner':cm<400?'Elementary':cm<800?'Intermediate':cm<1500?'Upper-intermediate':'Advanced';
+ const est=cm<900?'working toward Conversational':cm<2500?'Conversational, working toward Literate':cm<3500?'Literate, working toward Professional':'Professional';
  $('#homeMain').innerHTML=`${recent.length?`<h2 class="sec"><span class="zh">新字</span>Your newest characters</h2><p class="lead">Tap one to hear it and see where you met it.</p><div class="strip">${recent.map(c=>`<button class="mini" data-c="${c}" aria-label="${c}">${c}</button>`).join('')}</div>`:''}
- <h2 class="sec"><span class="zh">推荐</span>Recommended for you</h2><p class="lead">Ranked by how many of each item's characters you've already seen. Around 85–95% is the sweet spot. Your estimated level: <b>${est}</b>.</p>
+ <h2 class="sec"><span class="zh">推荐</span>Recommended for you</h2><p class="lead">Ranked by how many of each item's characters you've already seen. Around 85–95% is the sweet spot. Your level: <b>${est}</b>.</p>
  <div class="shelf">${recommend(3).map(([m,w])=>card(m,w)).join('')}</div>
  <h2 class="sec"><span class="zh">指南</span>How it works</h2><div class="shelf">
  <div class="card l1"><h3>1. Read and listen</h3><p>Pinyin sits above every character and English below every line. Tap any character to hear it. Yellow ones are new to you, and every character you read goes into your notebook.</p></div>
@@ -615,9 +633,12 @@ function nbList(){const q=strip($('#nbQ').value.trim().toLowerCase()),so=$('#nbS
  let L=Object.entries(S.c).filter(([,e])=>nbF==='All'||(nbF==='Mastered'?e.k:!e.k));const P=c=>pys(c)[0]||'';
  if(q)L=L.filter(([c])=>c===q||strip(P(c)).startsWith(q));
  return L.sort(so==='n'?(a,b)=>b[1].n-a[1].n:so==='f'?(a,b)=>b[1].f-a[1].f:(a,b)=>strip(P(a[0])).localeCompare(strip(P(b[0]))))}
-function renderNB(){const K=Object.keys(S.c),k=K.length,E=Object.values(S.c),cm=nCommon(),std=K.filter(c=>STDR[c]).length,lib=libTotal(),inLib=K.filter(c=>lib.has(c)).length;
- $('#nbSeen').textContent=`${cm.toLocaleString()} / 3,500`;$('#nbBar').style.width=Math.min(100,100*cm/3500)+'%';
- $('#nbBench').textContent=`All 8,105 standard characters: ${std.toLocaleString()} seen${k>std?` · ${k-std} more outside the list (rare or traditional)`:''}`;
+function renderNB(){const K=Object.keys(S.c),k=K.length,E=Object.values(S.c),cm=nCommon(),ck=nCommonK(),std=K.filter(c=>STDR[c]).length,lib=libTotal(),inLib=K.filter(c=>lib.has(c)).length,ng=nextGoal(cm);
+ $('#goals').innerHTML=GOALS.map(g=>{const done=cm>=g.n,on=ng===g;return `<div class="goal${done?' done':on?' on':''}"><span class="tag">${done?'✓ Reached':on?'Current goal':'Later'}</span><h3><span class="zh">${g.zh}</span>${g.name}</h3>
+  <div class="num">${Math.min(cm,g.n).toLocaleString()} <small>/ ${g.n.toLocaleString()} seen</small></div><div class="meter"><i style="width:${Math.min(100,100*cm/g.n)}%"></i></div>
+  <div class="meter k" title="Mastered"><i style="width:${Math.min(100,100*ck/g.n)}%"></i></div><p><b style="color:var(--mint)">${Math.min(ck,g.n).toLocaleString()} mastered</b> in quizzes</p><p>${g.d}</p></div>`}).join('');
+ $('#nbStd').textContent=std.toLocaleString();$('#nbKnownC').textContent=`${ck.toLocaleString()} of them common characters`;
+ $('#nbBench').textContent=k>std?`${k-std} more outside the list (rare or traditional)`:'Including less common and rare characters';
  $('#nbAll').textContent=k.toLocaleString();$('#nbReads').textContent=`Read ${E.reduce((s,e)=>s+e.n,0).toLocaleString()} times across books, films and shows · ${inLib} of the ${lib.size} in this site's library`;$('#nbKnown').textContent=nKnown();
  $('#nbChips').innerHTML=['All','Learning','Mastered'].map(g=>`<button class="chip${g===nbF?' on':''}" data-nb="${g}">${g}</button>`).join('');
  renderBook()}
@@ -875,8 +896,9 @@ const ACH=[
  ['a-50','50 characters','学','#3f9be0','See 50 different characters',seenCount,50],
  ['a-200','200 characters','读','#8f6bf0','See 200 different characters',seenCount,200],
  ['a-500','500 characters','博','#f2604a','See 500 different characters',seenCount,500],
- ['a-c1000','Halfway hero','半','#3f9be0','See 1,000 of the 3,500 common characters',nCommon,1000],
- ['a-c3500','Fluent reader','通','#d9302c','See all 3,500 common characters',nCommon,3500],
+ ['a-conv','Conversational','说','#3f9be0','Reach the Conversational goal: 900 common characters',nCommon,900],
+ ['a-lit','Literate','书','#8f6bf0','Reach the Literate goal: 2,500 common characters',nCommon,2500],
+ ['a-pro','Professional','职','#d9302c','Reach the Professional goal: 3,500 common characters',nCommon,3500],
  ['a-fable','Fable fan','兔','#ff9f2e','Finish both easy readers',()=>(S.done.tutu?1:0)+(S.done.shezu?1:0),2],
  ['a-poet','Poet','诗','#22a77e','Finish both sets of Tang poems',()=>(S.done.tangA?1:0)+(S.done.tangB?1:0),2],
  ['a-sage','Sage','道','#8a6a4f','Finish the Analects or the Tao Te Ching',()=>fin('lunyu','daode')?1:0,1],
