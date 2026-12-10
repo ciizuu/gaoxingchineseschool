@@ -142,10 +142,25 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 <main id="v-library" class="view" hidden><section class="band"><div class="wrap">
   <h2 class="sec"><span class="zh">图书馆</span>Library</h2>
   <p class="lead">Spines fill up as you learn their characters. A gold bookmark means finished.</p>
+  <div class="casetop" id="libTop"></div>
   <div class="case" id="libShelf"></div>
 </div></section></main>
 
 <style>
+.casetop{max-width:1100px;margin:0 auto;padding:0 22px;display:flex;flex-direction:column;align-items:flex-start;gap:0;position:relative;z-index:1}
+.casetop:empty{display:none}
+.flat{--a:#22b07f;--b:#178a62;position:relative;display:flex;align-items:center;gap:10px;height:44px;width:min(300px,78%);padding:0 12px 0 16px;border:0;border-radius:3px 6px 6px 3px;cursor:pointer;color:#fff;text-align:left;
+ background:linear-gradient(180deg,var(--b) 0 12%,var(--a) 12% 84%,var(--b) 84%);box-shadow:0 4px 0 rgb(0 0 0/.18),inset 6px 0 0 rgb(0 0 0/.12);transition:transform .2s}
+@media(max-width:480px){.flat .tn{display:none}.flat .sp{margin-left:auto}}
+.flat+.flat{width:min(280px,72%);margin-left:14px;transform:rotate(-1.5deg)}
+.flat:hover{transform:translateY(-4px) rotate(-1deg)}
+.flat::after{content:"";position:absolute;right:-5px;top:5px;bottom:5px;width:6px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(#fffaf0 0 2px,#e9dcc4 2px 3px)}
+.flat .sl{font:900 11px Nunito,sans-serif;background:rgb(255 255 255/.9);color:var(--b);border-radius:99px;padding:1px 6px;flex:none}
+.flat .st{font:700 17px/1 "Noto Serif SC",serif;letter-spacing:.08em;white-space:nowrap}
+.flat .tn{font:700 12px Nunito,sans-serif;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.flat .sp{width:34px;height:8px;border-radius:4px;background:rgb(0 0 0/.25);overflow:hidden;flex:none}.flat .sp i{display:block;height:100%;background:#ffd166}
+.flat .rec{position:absolute;top:-12px;left:10px;background:#f2604a;color:#fff;font:800 11px Nunito,sans-serif;padding:1px 7px;border-radius:6px 6px 6px 0;transform:rotate(-4deg)}
+.flat .rib{position:absolute;right:30px;top:-4px;width:10px;height:56px;background:#e8b923;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
 .case{--wood:light-dark(#c98d55,#6e452c);--wood2:light-dark(#a8703e,#56351f);--back:light-dark(#8c5c3e,#3a2618);max-width:1100px;margin:0 auto;padding:16px 16px 6px;border-radius:22px;background:var(--wood2);box-shadow:0 8px 0 rgb(0 0 0/.12);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
 @media(max-width:760px){.case{grid-template-columns:minmax(0,1fr)}}
 .srow{position:relative;background:linear-gradient(var(--back),color-mix(in srgb,var(--back) 80%,#000));border-radius:10px 10px 0 0;padding:34px 14px 0;margin-bottom:22px}
@@ -803,7 +818,9 @@ let libW=0;addEventListener('resize',()=>{const w=$('#libShelf')&&$('#libShelf')
 function renderLib(){libW=$('#libShelf').clientWidth;const recs=new Set(recommend(3).map(r=>r[0].id));
  const books=all().filter(m=>m.kind!=='film'&&!m.cues);
  const W=$('#libShelf').clientWidth||360,per=Math.max(4,Math.floor(((W>900?W/2:W)-40)/58));
- const rows=SHELVES.flatMap(([g,zh])=>{const list=books.filter(m=>(m.genre===g)||(g==='My import'&&m.kind==='show')).sort((a,b)=>a.level-b.level);if(!list.length)return[];
+ const top=books.filter(m=>m.genre==='Starter').sort((a,b)=>a.level-b.level);
+ $('#libTop').innerHTML=top.map(m=>{const c=cov(m),[a,b]=SPC[m.genre]||SPC['My import'];return `<button class="flat" data-book="${m.id}" style="--a:${a};--b:${b}" aria-label="${esc(m.title)} ${esc(m.tn||'')}, level ${m.level}, you know ${c.p}% of its characters${S.done[m.id]?', finished':''}">${recs.has(m.id)?'<span class="rec">推荐</span>':''}<span class="sl">L${m.level}</span><span class="st">${esc(m.title)}</span><span class="tn">${esc(m.tn||'')}</span><span class="sp"><i style="width:${c.p}%"></i></span>${isDone(m)?'<span class="rib"></span>':''}</button>`}).join('');
+ const rows=SHELVES.filter(([g])=>g!=='Starter').flatMap(([g,zh])=>{const list=books.filter(m=>(m.genre===g)||(g==='My import'&&m.kind==='show')).sort((a,b)=>a.level-b.level);if(!list.length)return[];
   const parts=[];for(let k=0;k<list.length;k+=per)parts.push(list.slice(k,k+per));
   return parts.map((part,pi)=>`<div class="srow">${pi?'':`<div class="plaque"><b>${zh}</b>${g==='My import'?'My imports':g==='Easy reader'?'Easy readers':g==='Classic novel'?'Four Great Classics':g}</div>`}<div class="books">${part.map((m,i)=>spine(m,recs.has(m.id),i===part.length-1&&part.length>2)).join('')}${pi===parts.length-1?`<span class="deco2" aria-hidden="true">${itemSVG(['d-plant','d-globe','d-cat','d-books','d-trophy','d-pens'][SHELVES.findIndex(x=>x[0]===g)%6])}</span>`:''}</div></div>`)});
  if(rows.length%2)rows.push(`<div class="srow"><div class="plaque"><b>我的书</b>Your own books</div><div class="books" style="align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff8ea;text-align:center"><p style="margin:0;max-width:24em;font-size:14px">Paste in any Chinese text and it becomes a book here.</p><a class="btn" href="#films" data-imp>Add your own text</a></div></div>`);
