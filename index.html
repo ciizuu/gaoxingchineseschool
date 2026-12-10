@@ -330,7 +330,7 @@ details.bk{margin-top:30px}
         <div class="clabel"><b>作业本</b><span class="en">Exercise book</span>
           <div class="cl">姓名 Name <u id="covNick">________</u></div>
           <div class="cl">科目 Subject <u>汉字 Hanzi</u></div>
-          <div class="cl">字数 Characters <u id="covN">0</u></div></div>
+          <div class="cl">掌握 Mastered <u id="covN">0</u></div></div>
         <div class="cfoot">汉字中学 · Hanzi Reader</div>
       </div>
       <div class="pages" id="pages"></div>
@@ -345,7 +345,7 @@ details.bk{margin-top:30px}
     </div>
   </div>
   <h2 class="sec" style="margin-top:34px"><span class="zh">进度</span>Your progress</h2>
-  <p class="lead">Out of China's 3,500 common characters. Thick bar: seen. Green bar: mastered.</p>
+  <p class="lead">Out of China's 3,500 common characters. A character counts once you master it in quizzes.</p>
   <div class="goals" id="goals"></div>
   <div class="nbhead">
     <div class="stat"><span class="sm">Characters seen anywhere</span><b id="nbAll">0</b><span class="sm" id="nbReads"></span></div>
@@ -793,9 +793,9 @@ function recommend(n){const cand=all().filter(m=>!isDone(m)&&m.kind!=='film');co
   .map(([m,,c])=>[m,c.p>=82?`Just right: only ${plural(c.nw,'new character')}`:c.p>=65?`A bit of a challenge: ${plural(c.nw,'new character')}`:'A stretch for now'])}
 
 /* ---------- home, library, films ---------- */
-function renderHome(){const k=seenCount(),cm=nCommon();
- $('#hStat').innerHTML=`${k.toLocaleString()} <small>characters seen</small>`;const ng=nextGoal(cm);$('#hBar').style.width=Math.min(100,100*cm/(ng?ng.n:3500))+'%';
- $('#hSub').textContent=ng?`Next goal: ${ng.name} (${ng.zh}) · ${cm.toLocaleString()} of ${ng.n.toLocaleString()} common characters seen`:`All three goals reached: ${cm.toLocaleString()} common characters seen. Professional level!`;
+function renderHome(){const k=seenCount(),mk=nKnown(),cm=nCommonK();
+ $('#hStat').innerHTML=`${mk.toLocaleString()} <small>characters mastered</small>`;const ng=nextGoal(cm);$('#hBar').style.width=Math.min(100,100*cm/(ng?ng.n:3500))+'%';
+ $('#hSub').textContent=ng?`Next goal: ${ng.name} (${ng.zh}) · ${cm.toLocaleString()} of ${ng.n.toLocaleString()} · ${k.toLocaleString()} seen so far`:`All three goals reached. Professional level!`;
  const lc=S.last&&S.last.id.match(/^([a-z]+)-(\d+)$/),lb=lc&&byId(lc[1]),last=S.last&&(byId(S.last.id)||(lb&&lb.lazy?{title:`${lb.title} 第${lc[2]}回`,tn:`${lb.tn}, chapter ${lc[2]}`}:null)||(S.last.w&&watchItem(S.last.id)));
  $('#hGo').textContent=last?'Continue: '+(last.tn||last.title):'Start your first lesson';$('#hGo').href=last?(S.last.w?'#watch-':'#read-')+last.id:'#read-basics';
  const recent=Object.entries(S.c).sort((a,b)=>b[1].f-a[1].f).slice(0,16).map(e=>e[0]);
@@ -841,10 +841,10 @@ function nbList(){const q=strip($('#nbQ').value.trim().toLowerCase()),so=$('#nbS
  let L=Object.entries(S.c).filter(([,e])=>nbF==='All'||(nbF==='Mastered'?e.k:!e.k));const P=c=>pys(c)[0]||'';
  if(q)L=L.filter(([c])=>c===q||strip(P(c)).startsWith(q));
  return L.sort(so==='n'?(a,b)=>b[1].n-a[1].n:so==='f'?(a,b)=>b[1].f-a[1].f:(a,b)=>strip(P(a[0])).localeCompare(strip(P(b[0]))))}
-function renderNB(){const K=Object.keys(S.c),k=K.length,E=Object.values(S.c),cm=nCommon(),ck=nCommonK(),std=K.filter(c=>STDR[c]).length,lib=libTotal(),inLib=K.filter(c=>lib.has(c)).length,ng=nextGoal(cm);
- $('#goals').innerHTML=GOALS.map(g=>{const done=cm>=g.n,on=ng===g;return `<div class="goal${done?' done':on?' on':''}"><span class="tag">${done?'✓ Reached':on?'Current goal':'Later'}</span><h3><span class="zh">${g.zh}</span>${g.name}</h3>
-  <div class="num">${Math.min(cm,g.n).toLocaleString()} <small>/ ${g.n.toLocaleString()} seen</small></div><div class="meter"><i style="width:${Math.min(100,100*cm/g.n)}%"></i></div>
-  <div class="meter k" title="Mastered"><i style="width:${Math.min(100,100*ck/g.n)}%"></i></div><p><b style="color:var(--mint)">${Math.min(ck,g.n).toLocaleString()} mastered</b> in quizzes</p><p>${g.d}</p></div>`}).join('');
+function renderNB(){const K=Object.keys(S.c),k=K.length,E=Object.values(S.c),cm=nCommon(),ck=nCommonK(),std=K.filter(c=>STDR[c]).length,lib=libTotal(),inLib=K.filter(c=>lib.has(c)).length,ng=nextGoal(ck);
+ $('#goals').innerHTML=GOALS.map(g=>{const done=ck>=g.n,on=ng===g;return `<div class="goal${done?' done':on?' on':''}"><span class="tag">${done?'✓ Reached':on?'Current goal':'Later'}</span><h3><span class="zh">${g.zh}</span>${g.name}</h3>
+  <div class="num">${Math.min(ck,g.n).toLocaleString()} <small>/ ${g.n.toLocaleString()} mastered</small></div><div class="meter"><i style="width:${Math.min(100,100*ck/g.n)}%"></i></div>
+  <div class="meter k" title="Seen"><i style="width:${Math.min(100,100*cm/g.n)}%"></i></div><p>${Math.min(cm,g.n).toLocaleString()} seen</p><p>${g.d}</p></div>`}).join('');
  $('#nbStd').textContent=std.toLocaleString();$('#nbKnownC').textContent=`${ck.toLocaleString()} of them common characters`;
  $('#nbBench').textContent=k>std?`${k-std} more outside the list (rare or traditional)`:'Including less common and rare characters';
  $('#nbAll').textContent=k.toLocaleString();$('#nbReads').textContent=`Read ${E.reduce((s,e)=>s+e.n,0).toLocaleString()} times across books, films and shows · ${inLib} of the ${lib.size} in this site's library`;$('#nbKnown').textContent=nKnown();
@@ -1159,9 +1159,9 @@ const ACH=[
  ['a-50','50 characters','学','#3f9be0','See 50 different characters',seenCount,50],
  ['a-200','200 characters','读','#8f6bf0','See 200 different characters',seenCount,200],
  ['a-500','500 characters','博','#f2604a','See 500 different characters',seenCount,500],
- ['a-conv','Conversational','说','#3f9be0','Reach the Conversational goal: 900 common characters',nCommon,900],
- ['a-lit','Literate','书','#8f6bf0','Reach the Literate goal: 2,500 common characters',nCommon,2500],
- ['a-pro','Professional','职','#d9302c','Reach the Professional goal: 3,500 common characters',nCommon,3500],
+ ['a-conv','Conversational','说','#3f9be0','Reach the Conversational goal: 900 common characters mastered',nCommonK,900],
+ ['a-lit','Literate','书','#8f6bf0','Reach the Literate goal: 2,500 common characters mastered',nCommonK,2500],
+ ['a-pro','Professional','职','#d9302c','Reach the Professional goal: 3,500 common characters mastered',nCommonK,3500],
  ['a-fable','Fable fan','兔','#ff9f2e','Finish both easy readers',()=>(S.done.tutu?1:0)+(S.done.shezu?1:0),2],
  ['a-poet','Poet','诗','#22a77e','Finish both sets of Tang poems',()=>(S.done.tangA?1:0)+(S.done.tangB?1:0),2],
  ['a-sage','Sage','道','#8a6a4f','Finish the Analects or the Tao Te Ching',()=>fin('lunyu','daode')?1:0,1],
@@ -1195,7 +1195,7 @@ function renderShop(){deskState();const c=coins(),inv=S.inv||[];$('#shopCoins').
  $('#shopGrid').innerHTML=STK.map(t=>{const own=inv.includes(t.id);return `<div class="stk">${stickerSVG(t.id)}<h4>${t.name}</h4><span class="ph">${t.real?'Original art':'Placeholder art'}</span>${own?'<span class="dn">✓ Owned</span>':c>=t.price?`<button class="btn" data-buy="${t.id}">Buy · ${t.price} coins</button>`:`<button class="btn ghost" disabled>${t.price} coins · need ${t.price-c} more</button>`}</div>`}).join('');
  renderCovers();
  $('#achGrid').innerHTML=ACH.map(a=>{const own=inv.includes(a.id),v=Math.min(a.fn(),a.goal);return `<div class="stk${own?'':' lock'}">${stickerSVG(a.id)}<h4>${a.name}</h4><span class="sm">${a.desc}</span>${own?'<span class="dn">✓ Earned</span>':`<div class="meter" style="width:100%"><i style="width:${100*v/a.goal}%"></i></div><span class="sm">${v} / ${a.goal}</span>`}</div>`}).join('')}
-function renderCover(){const cv=$('#cover');applyCover(cv);$('#covNick').textContent=S.nick||'________';$('#covN').textContent=seenCount();
+function renderCover(){const cv=$('#cover');applyCover(cv);$('#covNick').textContent=S.nick||'________';$('#covN').textContent=nKnown();
  cv.querySelectorAll('.pl').forEach(e=>e.remove());
  (S.cover||[]).forEach((p,i)=>{const d=document.createElement('div');d.className='pl'+(deco&&i===selCov?' sel':'');d.dataset.pl=i;d.style.cssText=`left:${p.x}%;top:${p.y}%;width:${p.s}%;transform:translate(-50%,-50%) rotate(${p.r}deg)`;d.innerHTML=stickerSVG(p.id);cv.appendChild(d)});
  $('#covTools').hidden=!(deco&&selCov>=0);
@@ -1212,7 +1212,7 @@ function renderCover(){const cv=$('#cover');applyCover(cv);$('#covNick').textCon
  cv.addEventListener('click',()=>{if(!deco)openBook()});cv.addEventListener('keydown',e=>{if(!deco&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openBook()}});cv.tabIndex=0}
 
 /* ---------- leaderboard ---------- */
-let BOARD=null,lbSort='chars',bSent='';
+let BOARD=null,lbSort='known',bSent='';
 function watchBoard(){try{const t=setTimeout(()=>{if(!BOARD){BOARD=[];renderRanks()}},10000);
  db.collection('board').onSnapshot(sn=>{clearTimeout(t);BOARD=sn.docs.map(d=>d.data());if(location.hash==='#ranks')renderRanks()},()=>{clearTimeout(t);BOARD=BOARD||[];renderRanks()})}catch(e){BOARD=[]}}
 function pushBoard(){if(!dbReady||!S.nick)return;const row={id:uid,nick:S.nick,chars:seenCount(),known:nKnown(),fin:Object.keys(S.done).length};const j=JSON.stringify(row);if(j===bSent)return;bSent=j;
@@ -1222,7 +1222,7 @@ function renderRanks(){const jb=$('#joinBox');
  jb.innerHTML=S.nick?`<div class="row" style="margin:0"><span>You’re on the board as <b id="jbN"></b>.</span><button class="btn ghost" id="lbLeave">Leave the board</button></div>`
   :`<p style="margin:0 0 4px;font-weight:800">Join the honor board</p><p class="sm" style="margin:0">Pick a nickname. Others only see it with your scores.</p><div class="row"><input id="lbNick" maxlength="24" placeholder="Nickname" aria-label="Nickname"><button class="btn" id="lbJoin">Join</button></div>`;
  if(S.nick)$('#jbN').textContent=S.nick;
- $('#lbChips').innerHTML=[['chars','Characters seen'],['known','Mastered'],['fin','Works finished']].map(([k,l])=>`<button class="chip${k===lbSort?' on':''}" data-lb="${k}">${l}</button>`).join('');
+ $('#lbChips').innerHTML=[['known','Mastered'],['fin','Works finished'],['chars','Characters seen']].map(([k,l])=>`<button class="chip${k===lbSort?' on':''}" data-lb="${k}">${l}</button>`).join('');
  if(!BOARD){$('#lbBox').innerHTML='<p class="sm">Loading…</p>';return}
  const N=x=>Number(x)||0,rows=BOARD.filter(r=>r&&r.nick).sort((a,b)=>N(b[lbSort])-N(a[lbSort]));
  $('#lbBox').innerHTML=rows.length?`<table class="lb"><thead><tr><th class="rk">#</th><th>Name</th><th class="n">Seen</th><th class="n">Mastered</th><th class="n">Finished</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.id===uid?'me':''}"><td class="rk">${i+1}</td><td>${esc(String(r.nick).slice(0,24))}${r.id===uid?' (you)':''}</td><td class="n">${N(r.chars)}</td><td class="n">${N(r.known)}</td><td class="n">${N(r.fin)}</td></tr>`).join('')}</tbody></table>`
