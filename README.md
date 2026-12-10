@@ -3,7 +3,7 @@
 A cute, campus-themed website for learning to read and write simplified Mandarin.
 
 - **Library:** public-domain stories, Tang poems, the Analects, the Tao Te Ching and Lu Xun excerpts, with pinyin above every character, English under every line, and sound for every character.
-- **Screening room:** an interactive subtitle player (in the style of Language Reactor) for classic 1922–1937 Shanghai films streamed from the Internet Archive, YouTube links, any .mp4 link, or a local file, with your own .srt/.vtt subtitles.
+- **Watch shows with the add-on:** there's no Films tab. Videos play best on the sites that host them, so a page linked from Home (`#films`) has the Chrome extension download, suggested videos, and a player for your own video file with .srt/.vtt subtitles. The classic 1922–1937 film pages still exist for old links but aren't listed or recommended.
 - **Notebook:** an exercise book that collects every character you read, with where you saw it. Decorate the cover with stickers.
 - **Quizzes:** every story and film ends with an auto-graded quiz. A character is mastered after two correct quizzes in a row.
 - **Campus shop:** spend coins earned by studying on stickers (placeholder art for now).
@@ -22,13 +22,13 @@ Tapping any character shows its English meanings and the words it forms in that 
 
 ## Suggested videos
 
-List YouTube videos in `videos/videos.json` and they appear on the Films page with a button to watch them on YouTube, where the Chrome extension adds interactive subtitles. The site never stores anyone's subtitles. See [`videos/README.md`](videos/README.md).
+List YouTube videos in `videos/videos.json` and they appear on the add-on page with a button to watch them on YouTube, where the Chrome extension adds interactive subtitles. The site never stores anyone's subtitles. See [`videos/README.md`](videos/README.md).
 
 ## Chrome extension (YouTube, Netflix, iQIYI, Viki)
 
-The `extension` folder is a Chrome extension that adds a Hanzi Reader panel to videos with Chinese subtitles on YouTube (under the player) and Netflix, iQIYI and Viki (floating in the corner): tap-to-hear characters with pinyin, English, auto-pause, line replay and a transcript. As soon as a video's subtitles load, the panel shows its level and how many of its characters you already know, and at the end it gives a graded quiz. Characters, videos and quiz results are passed to the notebook the next time you open the site, and each video shows up in the Screening room with its transcript.
+The `extension` folder is a Chrome extension that adds a Hanzi Reader panel to videos with Chinese subtitles on YouTube (under the player) and Netflix, iQIYI and Viki (floating in the corner): tap-to-hear characters with pinyin, English, auto-pause, line replay and a transcript. As soon as a video's subtitles load, the panel shows its level and how many of its characters you already know, and at the end it gives a graded quiz. Characters, videos and quiz results are passed to the notebook the next time you open the site, and each video shows up on the add-on page with its transcript.
 
-To install: download `hanzi-reader-extension.zip` from the site's Films page (or this repo) and unzip it, open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked**, and choose the `extension` folder. It works in desktop Chrome, Edge and Brave.
+To install: download `hanzi-reader-extension.zip` from the site's add-on page (Home → Get the add-on) (or this repo) and unzip it, open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked**, and choose the `extension` folder. It works in desktop Chrome, Edge and Brave.
 
 Pinyin data in `extension/pinyin-data.js` comes from [mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data) (MIT License).
 

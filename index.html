@@ -54,7 +54,6 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
   <a class="brand" href="#home" aria-label="Hanzi Reader home"><span class="seal">字</span><span class="bt">Hanzi Reader</span></a>
   <a class="t" href="#home" data-v="home"><small>校园</small>Home</a>
   <a class="t" href="#library" data-v="library"><small>图书馆</small>Library</a>
-  <a class="t" href="#films" data-v="films"><small>放映厅</small>Films</a>
   <a class="t" href="#notebook" data-v="notebook"><small>书桌</small>Desk</a>
   <a class="t" href="#practice" data-v="practice"><small>自习室</small>Practice</a>
   <a class="t" href="#shop" data-v="shop"><small>小卖部</small>Shop</a>
@@ -108,7 +107,7 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
     <div class="wrap herow"><div class="board">
       <p class="hi">同学们好！ Hello, classmates!</p>
       <h1>Learn to read and write Chinese, one character at a time</h1>
-      <p>Stories, poems and films with pinyin above every character, English below every line, and sound for every character. Each one you meet goes into your exercise book.</p>
+      <p>Stories, poems and novels with pinyin above every character, English below every line, and sound for every character. Each one you meet goes into your exercise book.</p>
       <div class="big" id="hStat">0 <small>characters seen</small></div>
       <div class="chalkbar"><i id="hBar" style="width:0"></i></div>
       <p class="sm" id="hSub" style="color:inherit;opacity:.85;margin:-8px 0 16px">0 of the 3,500 most common characters</p>
@@ -176,19 +175,8 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 </style>
 <main id="v-films" class="view" hidden><section class="band"><div class="wrap">
-  <h2 class="sec"><span class="zh">放映厅</span>Screening room</h2>
-  <p class="lead">Watch with interactive subtitles: each line shows in Chinese with pinyin you can tap and hear, English underneath, a clickable transcript, and auto-pause after every line. Every line you watch adds its characters to your notebook, and each video ends with a quiz. <span class="w-only">Videos can stream from YouTube, the Internet Archive or any .mp4 link, or play from a file on your device.</span><span class="c-only">Videos play from a file on your device, because this page can't stream from other websites.</span></p>
-  <div class="imp" style="margin:0 0 26px">
-    <h3 style="margin:0;font-size:24px">Watch your own video</h3>
-    <p class="sm" style="margin:4px 0 0">Choose an episode or film (MP4 or WebM) and its Chinese subtitles (.srt or .vtt). Bilingual subtitle files work too, and you can add an English subtitle file. Files you choose never leave your device.</p>
-    <label for="impT">Title</label><input type="text" id="impT" placeholder="e.g. My show, episode 1">
-    <label for="impL" class="w-only">Video link (YouTube, Internet Archive or .mp4)</label><input type="text" id="impL" class="w-only" placeholder="https://www.youtube.com/watch?v=…">
-    <label for="impV"><span class="w-only">Or a </span>video file</label><input type="file" id="impV" accept="video/*">
-    <label for="impF">Chinese subtitles</label><input type="file" id="impF" accept=".srt,.vtt,.txt,text/plain">
-    <label for="impE">English subtitles (optional)</label><input type="file" id="impE" accept=".srt,.vtt,text/plain">
-    <details style="margin-top:10px"><summary class="sm">Or paste subtitles or plain Chinese text</summary><textarea id="impX" placeholder="Paste .srt text, or any Chinese text to read…"></textarea></details>
-    <div class="row"><button class="btn" id="impGo">Open in player</button></div>
-  </div>
+  <h2 class="sec"><span class="zh">追剧</span>Watch shows with the add-on</h2>
+  <p class="lead">Videos play best on the sites that host them. The free Hanzi Reader add-on for Chrome adds tap-to-hear Chinese subtitles with pinyin and English on YouTube, Netflix, iQIYI and Viki, and everything you watch syncs back to your notebook here.</p>
   <div class="imp" id="extCard" style="margin:0 0 26px">
     <h3 style="margin:0;font-size:24px">Chrome extension: YouTube, Netflix, iQIYI and Viki <span id="extOk" class="dn" hidden>✓ Connected</span></h3>
     <p style="margin:6px 0 0">Watch with Chinese subtitles right on YouTube, Netflix, iQIYI or Viki, with a Hanzi Reader panel: tap-to-hear characters with pinyin, English, auto-pause, line replay and a transcript. <span class="w-only">Everything you watch comes into this notebook the next time you open this site, and each video appears below under “Your videos” with its own quiz.</span><span class="c-only">It connects to your public site at ciizuu.github.io/gaoxingchineseschool, not to this copy inside Claude.</span></p>
@@ -203,9 +191,16 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
   </div>
   <div id="classVids"></div>
   <div id="myVids"></div>
-  <h3 style="font-size:26px;margin:10px 0 4px">Classic Chinese films, 1922–1937</h3>
-  <p class="lead">Generally treated as public domain in the US and hosted free on the Internet Archive. Each has a short study guide in simple Chinese with English. <span class="w-only">Open one and tap “Watch here” to stream it straight from the Internet Archive.</span><span class="c-only">Open one, tap “Watch here”, and choose the MP4 you downloaded from the Internet Archive.</span> The silent films use title cards, sometimes in traditional characters, and Crossroads has no subtitles.</p>
-  <div class="shelf" id="filmShelf"></div>
+  <details class="imp" style="margin:26px 0 0"><summary style="cursor:pointer;font:24px 'ZCOOL KuaiLe',sans-serif">Have your own video file?</summary>
+    <p class="sm" style="margin:4px 0 0">Choose an episode or film (MP4 or WebM) and its Chinese subtitles (.srt or .vtt). Bilingual subtitle files work too, and you can add an English subtitle file. Files you choose never leave your device.</p>
+    <label for="impT">Title</label><input type="text" id="impT" placeholder="e.g. My show, episode 1">
+    <label for="impL" class="w-only">Video link (YouTube, Internet Archive or .mp4)</label><input type="text" id="impL" class="w-only" placeholder="https://www.youtube.com/watch?v=…">
+    <label for="impV"><span class="w-only">Or a </span>video file</label><input type="file" id="impV" accept="video/*">
+    <label for="impF">Chinese subtitles</label><input type="file" id="impF" accept=".srt,.vtt,.txt,text/plain">
+    <label for="impE">English subtitles (optional)</label><input type="file" id="impE" accept=".srt,.vtt,text/plain">
+    <details style="margin-top:10px"><summary class="sm">Or paste subtitles or plain Chinese text</summary><textarea id="impX" placeholder="Paste .srt text, or any Chinese text to read…"></textarea></details>
+    <div class="row"><button class="btn" id="impGo">Open in player</button></div>
+  </details>
 </div></section></main>
 
 <style>
@@ -706,7 +701,7 @@ function card(m,why){const c=cov(m);return `<a class="card l${m.level}" href="#$
 <h3><span class="cn">${esc(m.title)}</span>${esc(m.tn||'')}</h3><p class="sm">${esc(m.by)}</p><p>${esc(m.blurb||'')}</p>${why?`<p class="why">${why}</p>`:''}
 <div class="meter" style="margin-top:12px"><i style="width:${c.p}%"></i></div>
 <p class="sm">You know ${c.p}% of its characters · ${plural(c.nw,'new character')} · ${c.u} different in all</p></a>`}
-function recommend(n){const cand=all().filter(m=>!isDone(m));const k=seenCount();
+function recommend(n){const cand=all().filter(m=>!isDone(m)&&m.kind!=='film');const k=seenCount();
  if(k<25)return cand.sort((a,b)=>a.level-b.level||stats(a).n-stats(b).n).slice(0,n).map(m=>[m,'A gentle start']);
  return cand.map(m=>{const c=cov(m);let s=Math.abs(c.p-88);if(c.p>98)s+=20;return[m,s,c]}).sort((a,b)=>a[1]-b[1]).slice(0,n)
   .map(([m,,c])=>[m,c.p>=82?`Just right: only ${plural(c.nw,'new character')}`:c.p>=65?`A bit of a challenge: ${plural(c.nw,'new character')}`:'A stretch for now'])}
@@ -724,8 +719,9 @@ function renderHome(){const k=seenCount(),cm=nCommon();
  <div class="shelf">${recommend(3).map(([m,w])=>card(m,w)).join('')}</div>
  <h2 class="sec"><span class="zh">指南</span>How it works</h2><div class="shelf">
  <div class="card l1"><h3>1. Read and listen</h3><p>Pinyin sits above every character and English below every line. Tap any character to hear it. Yellow ones are new to you, and every character you read goes into your notebook.</p></div>
- <div class="card l2"><h3>2. Take the quiz</h3><p>Each story and film ends with a short quiz. Answer a character correctly in two quizzes in a row and it gets a red 优 stamp: mastered.</p></div>
- <div class="card l4"><h3>3. Collect and decorate</h3><p>Earn coins by getting quiz answers right, mastering characters and finishing stories and films, plus milestone stickers as you learn. Then spend them in the campus shop on desk items and stickers for your notebook.</p></div></div>`}
+ <div class="card l2"><h3>2. Take the quiz</h3><p>Each story and chapter ends with a short quiz, and so does every video you watch with the add-on. Answer a character correctly in two quizzes in a row and it gets a red 优 stamp: mastered.</p></div>
+ <div class="card l4"><h3>3. Collect and decorate</h3><p>Earn coins by getting quiz answers right, mastering characters and finishing stories, chapters and videos, plus milestone stickers as you learn. Then spend them in the campus shop on desk items and stickers for your notebook.</p></div>
+ <div class="card l3"><h3>4. Watch shows too</h3><p>On a computer, the free Chrome add-on puts tap-to-hear Chinese subtitles on YouTube, Netflix, iQIYI and Viki. New characters from shows land in this notebook.</p><a class="btn ghost" href="#films" style="margin-top:8px">Get the add-on</a></div>`}
 const GEN=['All','Starter','Easy reader','Classical poetry','Classical prose','Modern fiction'];
 const SHELVES=[['Starter','入门'],['Easy reader','故事'],['Classical poetry','古诗'],['Classical prose','古文'],['Modern fiction','白话小说'],['Classic novel','四大名著'],['My import','我的书']];
 const SPC={'Starter':['#22b07f','#178a62'],'Easy reader':['#ff9f2e','#d97f14'],'Classical poetry':['#3f9be0','#2a7cbf'],'Classical prose':['#8a6a4f','#6a4f39'],'Modern fiction':['#f2604a','#c9432f'],'Classic novel':['#c9a227','#9c7c12'],'My import':['#8f6bf0','#6e4fd1']};
@@ -746,7 +742,7 @@ function openBookCard(m){const c=cov(m),[a,b]=SPC[m.genre]||SPC['My import'];
  <div class="row"><a class="btn" href="#read-${m.id}">${m.lazy?'Open the chapters':S.done[m.id]?'Read again':c.p>0&&!S.done[m.id]&&S.last&&S.last.id===m.id?'Keep reading':'Start reading'}</a><button class="btn ghost" id="shX">Back to the shelf</button></div></div></div>`;
  $('#scrim').hidden=false;$('#shX').onclick=closeSheet}
 function renderFilms(){$('#extOk').hidden=!document.documentElement.dataset.hzExt;if(ONCLAUDE){const a=$('#extDl');a.href='https://ciizuu.github.io/gaoxingchineseschool/hanzi-reader-extension.zip';a.removeAttribute('download');a.target='_blank';a.rel='noopener'}renderSugg();const my=IMPORTS.filter(m=>m.cues);$('#myVids').innerHTML=my.length?`<h3 style="font-size:26px;margin:0 0 10px">Your videos</h3><div class="shelf" style="margin-bottom:26px">${my.map(m=>card(m)).join('')}</div>`:'';
- $('#filmShelf').innerHTML=all().filter(m=>m.kind==='film').sort((a,b)=>a.level-b.level).map(m=>card(m)).join('')}
+}
 
 /* ---------- notebook (book) ---------- */
 let nbF='All',bookOpen=false,bpage=0,deco=false,selCov=-1;const PER=20;
@@ -977,7 +973,7 @@ function openWatch(id){const m=watchItem(id);if(!m){location.hash='films';return
  S.last={id,w:1};save();const C=m.cues||[],film=m.film&&byId(m.film);
  if(film&&film.ia&&!ONCLAUDE&&!C.length&&m.stub){W=null;openFilm(film);return}
  $('#watch').innerHTML=`<div class="wv"><div>
- <div class="row" style="margin:0 0 10px"><a class="btn ghost" href="#films">← Films</a>${film?`<a class="btn ghost" href="#read-${film.id}">Study guide and quiz</a>`:''}</div>
+ <div class="row" style="margin:0 0 10px"><a class="btn ghost" href="#films">← Back</a>${film?`<a class="btn ghost" href="#read-${film.id}">Study guide and quiz</a>`:''}</div>
  <h1 class="wtitle"><span class="cn">${esc(m.title)}</span>${esc(m.tn||'')}</h1>
  <div class="vbox"><video id="vid" playsinline controls preload="metadata"></video>
   <div class="pick" id="pick"><div>${ONCLAUDE&&film?`<p style="margin:0 0 6px;font-weight:800">Films can't stream inside Claude.</p><p style="margin:0 0 12px">Watch it streaming on your public site: <a style="color:#ffe27a" href="https://ciizuu.github.io/gaoxingchineseschool/#watch-w${film.id}" target="_blank" rel="noopener">ciizuu.github.io/gaoxingchineseschool</a>. Or choose a downloaded copy here:</p>`:`<p style="margin:0 0 12px">${ONCLAUDE?'Choose the video file on your device to start watching.':'Load a video to start watching.'}</p>`}${ONCLAUDE?'':`<div class="row" style="justify-content:center;margin:0 0 12px"><input class="linkin" id="wL" placeholder="Paste a YouTube, Internet Archive or .mp4 link" aria-label="Video link"><button class="btn" id="wLGo">Load</button></div><p style="margin:0 0 10px">or</p>`}<label class="btn${ONCLAUDE?'':' ghost'}">Choose video file<input type="file" accept="video/*" id="wV" class="vh"></label><p class="sm" style="color:#aaa;margin-top:10px">MP4 or WebM plays in every browser. Files stay on your device.</p></div></div></div>
@@ -1042,7 +1038,7 @@ function ytShim(elId,vid){const s={paused:true,src:'yt',_r:1,duration:0};let p=n
 const guideLogged=new Set();
 function openFilm(f){
  $('#watch').innerHTML=`<div class="wv"><div>
- <div class="row" style="margin:0 0 10px"><a class="btn ghost" href="#films">← Films</a><a class="btn ghost" href="https://archive.org/details/${encodeURIComponent(f.ia)}" target="_blank" rel="noopener">Open on the Internet Archive</a></div>
+ <div class="row" style="margin:0 0 10px"><a class="btn ghost" href="#films">← Back</a><a class="btn ghost" href="https://archive.org/details/${encodeURIComponent(f.ia)}" target="_blank" rel="noopener">Open on the Internet Archive</a></div>
  <h1 class="wtitle"><span class="cn">${esc(f.title)}</span>${esc(f.tn||'')}</h1>
  <div class="vbox"><iframe src="https://archive.org/embed/${encodeURIComponent(f.ia)}" title="${esc(f.tn||f.title)}" allow="fullscreen; autoplay" allowfullscreen></iframe></div>
  <p class="sm" style="margin-top:10px">${esc(f.note||'')} The film plays in the Internet Archive's own player. These old films have no subtitle files, so read the story beside it, tap any character to hear it, then take the quiz.</p></div>
@@ -1079,7 +1075,7 @@ const ACH=[
  ['a-poet','Poet','诗','#22a77e','Finish both sets of Tang poems',()=>(S.done.tangA?1:0)+(S.done.tangB?1:0),2],
  ['a-sage','Sage','道','#8a6a4f','Finish the Analects or the Tao Te Ching',()=>fin('lunyu','daode')?1:0,1],
  ['a-luxun','Lu Xun reader','鲁','#6d6680','Finish any Lu Xun story',()=>fin('kongyiji','guxiang','kuangren')?1:0,1],
- ['a-film','Film buff','影','#a3242a','Finish any film’s quiz',()=>all().some(m=>m.kind==='film'&&S.done[m.id])?1:0,1],
+ ['a-film','Film buff','影','#a3242a','Finish a quiz for any film, show or video',()=>Object.keys(S.done).some(id=>/^(yt|nf|vk|iq|w)/.test(id)||(byId(id)||{}).kind==='film')?1:0,1],
  ['a-watch','Binge watcher','看','#ff7f50','Watch 100 subtitle lines',()=>S.lines||0,100],
  ['a-quiz','Quiz whiz','答','#3f9be0','Answer 50 quiz questions correctly',()=>S.qc||0,50],
  ['a-write','Top student','优','#e0679a','Master 10 characters in quizzes',nKnown,10],
