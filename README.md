@@ -35,3 +35,7 @@ Pinyin data in `extension/pinyin-data.js` comes from [mozillazg/pinyin-data](htt
 ## Publishing with GitHub Pages
 
 Settings → Pages → Build and deployment → Source: **Deploy from a branch**, Branch: **main**, folder **/ (root)**. The site will be at `https://ciizuu.github.io/gaoxingchineseschool/`.
+
+## Home desk
+
+The desk on the home page is `vox-scene.js`, exported from Asset Studio. To edit it, open `tools/asset-studio/hanzi-desk.json` in Asset Studio (Export > Project file > Open project file), make changes, then export a new `vox-scene.js` and replace the one here.

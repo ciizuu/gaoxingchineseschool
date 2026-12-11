@@ -75,6 +75,11 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
 .board .big{font:clamp(40px,6vw,60px)/1 "ZCOOL KuaiLe",sans-serif}.board .big small{font-size:.38em;opacity:.85}
 .chalkbar{height:12px;border-radius:99px;background:rgb(255 255 255/.16);overflow:hidden;margin:10px 0 16px}.chalkbar i{display:block;height:100%;background:#ffe27a;border-radius:99px}
 .board::after{content:"";position:absolute;left:12%;right:12%;bottom:-22px;height:10px;border-radius:0 0 8px 8px;background:#a8703e}
+.desk{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:10px}
+.deskv{border-radius:22px;overflow:hidden;border:2px solid var(--line);background:#fff7ec}
+#homeMain{margin-top:22px}.deskl{display:grid;gap:8px}.deskl a{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:800}
+.deskl b{font:500 22px "Noto Serif SC",serif;color:var(--brick)}.deskl a:hover{transform:translateY(-2px)}
+@media(max-width:700px){.desk{grid-template-columns:1fr}.deskl{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.hero{min-height:0}.scene{position:relative;height:210px}.herow{margin-top:-34px;padding-top:0}}
 </style>
 <main id="v-home" class="view">
@@ -114,7 +119,11 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
       <a class="btn" id="hGo" href="#read-basics" style="background:#ffc61a;color:#4a3400;box-shadow:0 4px 0 #d99d00">Start your first lesson</a>
     </div></div>
   </section>
-  <section class="band"><div class="wrap" id="homeMain"></div></section>
+  <section class="band"><div class="wrap"><div class="desk">
+    <div class="deskv"><vox-scene aria-label="Your desk. Tap the books, notebook, pencils or cat."></vox-scene></div>
+    <div><h2 class="sec"><span class="zh">书桌</span>Your desk</h2><p class="lead">Tap something on the desk.</p>
+     <nav class="deskl"><a href="#library"><b>书</b>Library</a><a href="#notebook"><b>本</b>Notebook</a><a href="#practice"><b>笔</b>Practice</a><a href="#shop"><b>猫</b>Shop</a></nav></div>
+   </div><div id="homeMain"></div></div></section>
 </main>
 
 <style>
@@ -544,6 +553,7 @@ details.bk{margin-top:30px}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script src="vox-scene.js" defer></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
