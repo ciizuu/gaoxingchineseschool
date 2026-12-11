@@ -100,6 +100,31 @@ function natureMesh(g,pl){const P=[],N=[],C=[],W=[];const GW=Math.max(1,Math.min
   else if(k==='leaves'){const n=4+Math.floor(r(1)*4),LC=[[1,.75,.1],[1,.84,.25],[.98,.62,.1],[.9,.7,.2]];for(let f=0;f<n;f++){const q=t=>hsh(i*9+f,j*11,990+t),x=(i+q(1))/R,z=(j+q(2))/R,a=q(3)*6.28,L=.05+q(4)*.03,Wd=L*.6,c=LC[Math.floor(q(5)*4)],y=Y+.003+f*.0004;
     const pt=(u,w)=>[x+u*Math.cos(a)-w*Math.sin(a),y,z+u*Math.sin(a)+w*Math.cos(a)];quad(pt(-L,0),pt(0,-Wd),pt(L,0),pt(0,Wd),[0,1,0],c,0)}}}
  return{P:new Float32Array(P),N:new Float32Array(N),C:new Float32Array(C),W:new Float32Array(W),n:P.length/3}}
+/* ---- trees grown from one drawn leaf, as in Tisustory's "New 3D bush or tree": the leaf is copied into clumps, and hundreds of clumps make the crown ---- */
+const TREE_KINDS={bush:{shape:'round',h:.5,r:.62,trunk:'none',d:1.3},shrub:{shape:'wide',h:.32,r:.42,trunk:'none',d:1.2},tree:{shape:'round',h:2.3,r:1.35,trunk:'auto',d:1.15},tall:{shape:'tall',h:3.1,r:1.5,trunk:'auto',d:1.1}};
+function treeDims(T){const K={...(TREE_KINDS[T.kind]||TREE_KINDS.tree),...T};const rr=Math.max(.2,+K.r||1),vy=K.shape==='tall'?1.35:K.shape==='wide'?.7:.92,vx=K.shape==='wide'?1.25:1;return{rr,hh:Math.max(.2,+K.h||1),vy,vx,K}}
+function treeSize(T){const{rr,hh,vy,vx}=treeDims(T),R=16;return{w:Math.max(1,Math.round(2*rr*vx*R)),d:Math.max(1,Math.round(2*rr*.85*R)),h:Math.max(1,Math.round((hh+rr*vy)*R)),res:R}}
+// four leaf clumps (lit, middle, shaded, darkest) made from the drawing, in one small picture
+function treeAtlas(T){const L=T.leaf||{},S=+L.s||16,px=L.px||'',pal=(L.pal||[]).map(hex);const lc=document.createElement('canvas');lc.width=lc.height=S;const lg=lc.getContext('2d'),im=lg.createImageData(S,S);
+ for(let i=0;i<S*S;i++){const ch=px[i];if(!ch||ch==='.')continue;const c=pal[ch.charCodeAt(0)-48];if(c)im.data.set([c[0]*255,c[1]*255,c[2]*255,255],i*4)}lg.putImageData(im,0,0);
+ const Q=S*3,A=document.createElement('canvas');A.width=A.height=Q*2;const g=A.getContext('2d');g.imageSmoothingEnabled=false;const n=Math.round(7+Math.min(24,+T.lcount||14)/2),seed=(+T.lseed||0)*31;
+ for(let k=0;k<4;k++){const ox=(k%2)*Q,oy=(k>>1)*Q;g.save();g.beginPath();g.rect(ox,oy,Q,Q);g.clip();
+  for(let i=0;i<n;i++){const r=q=>hsh(i,k,seed+q),a=r(1)*6.283,d=r(2)*Q*.24,k2=r(5)<.55?2:1;g.save();g.translate(Math.round(ox+Q/2+Math.cos(a)*d),Math.round(oy+Q/2+Math.sin(a)*d));g.rotate(Math.floor(r(3)*4)*Math.PI/2);g.scale((r(4)<.5?-1:1)*k2,k2);g.drawImage(lc,-S/2,-S/2);g.restore()}
+  g.restore();const sh=[1.1,1,.84,.68][k],d0=g.getImageData(ox,oy,Q,Q);for(let i=0;i<d0.data.length;i+=4){const y=Math.floor(i/4/Q),t=sh*(1.06-.14*y/Q);d0.data[i]*=t;d0.data[i+1]*=t;d0.data[i+2]*=t}g.putImageData(d0,ox,oy)}
+ return A}
+function treeMesh(T){const{rr,hh,vy,vx,K}=treeDims(T),sd=(+T.lseed||0)*977+7;const P=[],N=[],U=[],W=[],TP=[],TN=[],TC=[];
+ const Nn=Math.round(Math.min(420,(50+72*rr*rr)*(+K.d||1)*Math.max(.4,(+T.lcount||14)/14)));
+ for(let i=0;i<Nn;i++){const r=q=>hsh(sd+i,q,17),a=r(1)*6.2832,u=r(2)*2-1,sq=Math.sqrt(1-u*u),f=.35+.65*Math.pow(r(3),.6),dx=Math.cos(a)*sq,dy=u,dz=Math.sin(a)*sq;
+  const px=dx*rr*vx*f,py=hh+dy*rr*vy*f,pz=dz*rr*.85*f,sz=(.62+r(4)*.36)*(+T.lsize||1)*Math.max(.45,Math.min(1.1,rr/1.2));
+  const yaw=(r(5)-.5)*1.3,tilt=.25+r(6)*.5+(dy>.4?.5:0),roll=(r(7)-.5)*.9;const Rv=[Math.cos(yaw)*Math.cos(roll),Math.sin(roll),-Math.sin(yaw)*Math.cos(roll)],Uv=[-Math.sin(roll)*Math.cos(yaw)*.6,Math.cos(tilt),Math.sin(tilt)*.8+Math.sin(yaw)*.2];const ul=Math.hypot(...Uv);for(let j=0;j<3;j++)Uv[j]/=ul;
+  const n0=[dx*.75,dy*.75+.45,dz*.75+.25],nl=Math.hypot(...n0),nn=n0.map(v=>v/nl),k=dy>.35?0:(dz<-.3||dy<-.45)?3:(r(8)<.5?1:2),u0=(k%2)*.5,v0=(k>>1)*.5;
+  const c=(a2,b2)=>[px+Rv[0]*a2*sz+Uv[0]*b2*sz,py+Rv[1]*a2*sz+Uv[1]*b2*sz,pz+Rv[2]*a2*sz+Uv[2]*b2*sz],q=[[c(-.5,-.5),u0,v0+.5],[c(.5,-.5),u0+.5,v0+.5],[c(.5,.5),u0+.5,v0],[c(-.5,.5),u0,v0]];
+  for(const j of[0,1,2,0,2,3]){P.push(...q[j][0]);N.push(...nn);U.push(q[j][1],q[j][2]);W.push(.12)}}
+ if(K.trunk==='auto'){const tc=hex(T.tcol||'#5a4030'),rb=.07+.05*rr,top=Math.max(.3,hh-rr*vy*.3),ln=(hsh(sd,1,950)-.5)*.1,pt=(a,r0,y,o)=>[Math.cos(a)*r0+o,y,Math.sin(a)*r0*.8];
+  const tri=(a,b,c2,n,k)=>{for(const p of[a,b,c2]){TP.push(...p);TN.push(...n);TC.push(tc[0]*k,tc[1]*k,tc[2]*k,0)}};
+  for(let k=0;k<6;k++){const a0=k/6*6.2832,a1=(k+1)/6*6.2832,am=(a0+a1)/2,n=[Math.cos(am),.1,Math.sin(am)],sh=.8+.25*hsh(k,3,9);const A0=pt(a0,rb*1.35,0,0),A1=pt(a1,rb*1.35,0,0),B1=pt(a1,rb*.7,top,ln),B0=pt(a0,rb*.7,top,ln);tri(A0,A1,B1,n,sh);tri(A0,B1,B0,n,sh)}
+  for(let k=0;k<3;k++){const a=hsh(sd,k,951)*6.2832,by=top*(.55+hsh(sd,k,952)*.3),L2=rr*.55,w=rb*.45,ex=[Math.cos(a)*L2+ln,by+L2*.55,Math.sin(a)*L2*.8],n=[Math.cos(a),.3,Math.sin(a)];tri([-w+ln*.6,by,0],[w+ln*.6,by,0],[ex[0]+w*.4,ex[1],ex[2]],n,.9);tri([-w+ln*.6,by,0],[ex[0]+w*.4,ex[1],ex[2]],[ex[0]-w*.4,ex[1],ex[2]],n,.9)}}
+ return{cards:{P:new Float32Array(P),N:new Float32Array(N),U:new Float32Array(U),W:new Float32Array(W),n:P.length/3},trunk:{P:new Float32Array(TP),N:new Float32Array(TN),C:new Float32Array(TC),n:TP.length/3}}}
 /* ---- renderer ---- */
 const DESK_Y=.75,DESK_W=4.2,DESK_D=2.2;
 function Renderer(cv,opt){opt=opt||{};this.cv=cv;const gl=this.gl=cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:!!opt.preserve});if(!gl)throw new Error('WebGL is not available');
@@ -109,6 +134,10 @@ function Renderer(cv,opt){opt=opt||{};this.cv=cv;const gl=this.gl=cv.getContext(
  `precision mediump float;varying vec3 vN,vW;varying vec4 vC;uniform vec3 uSun,uSunC,uAmb,uPickC;uniform vec3 uLP[8],uLC[8];uniform float uLR[8];uniform float uPick,uSel;
  void main(){if(uPick>.5){gl_FragColor=vec4(uPickC,1.);return;}vec3 n=normalize(vN);float sky=.5+.5*n.y;vec3 c=vC.rgb*(uAmb*(.65+.35*sky)+uSunC*max(dot(n,uSun),0.));
  for(int i=0;i<8;i++){vec3 L=uLP[i]-vW;float d=max(length(L),.001);float f=clamp(1.-d/max(uLR[i],.01),0.,1.);c+=vC.rgb*uLC[i]*(max(dot(n,L/d),0.)*.85+.15)*f*f*1.6;}if(vC.a>.5)c=mix(c,vC.rgb*1.1,.85);c+=uSel*vec3(.18,.14,0.);gl_FragColor=vec4(c,1.);}`);
+ this.LPR=prg(`attribute vec3 aP,aN;attribute vec2 aU;attribute float aW;uniform mat4 uM,uVP;uniform float uT;varying vec3 vN,vW;varying vec2 vU;void main(){vec4 w=uM*vec4(aP,1.);w.x+=sin(uT*1.9+w.x*1.7+w.z*1.1)*aW*.18;w.z+=cos(uT*1.4+w.x*.9)*aW*.08;vW=w.xyz;vN=mat3(uM)*aN;vU=aU;gl_Position=uVP*w;}`,
+ `precision mediump float;varying vec3 vN,vW;varying vec2 vU;uniform sampler2D uTex;uniform vec3 uSun,uSunC,uAmb,uPickC;uniform vec3 uLP[8],uLC[8];uniform float uLR[8];uniform float uPick,uSel;
+ void main(){vec4 t=texture2D(uTex,vU);if(t.a<.5)discard;if(uPick>.5){gl_FragColor=vec4(uPickC,1.);return;}vec3 n=normalize(vN);float sky=.5+.5*n.y;vec3 c=t.rgb*(uAmb*(.65+.35*sky)+uSunC*max(dot(n,uSun),0.));
+ for(int i=0;i<8;i++){vec3 L=uLP[i]-vW;float d=max(length(L),.001);float f=clamp(1.-d/max(uLR[i],.01),0.,1.);c+=t.rgb*uLC[i]*(max(dot(n,L/d),0.)*.85+.15)*f*f*1.6;}c+=uSel*vec3(.18,.14,0.);gl_FragColor=vec4(c,1.);}`);
  this.SPR=prg(`attribute vec2 aQ;uniform mat4 uVP;uniform vec3 uC;uniform vec2 uS;varying vec2 vQ;void main(){vQ=aQ;gl_Position=uVP*vec4(uC.x+aQ.x*uS.x,uC.y,uC.z+aQ.y*uS.y,1.);}`,
  `precision mediump float;varying vec2 vQ;uniform float uA;void main(){float r=length(vQ);if(r>1.)discard;gl_FragColor=vec4(.2,.1,.05,uA*(1.-r*r));}`);
  this.qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);
@@ -145,9 +174,9 @@ Renderer.prototype.draw=function(scene,cam,o){o=o||{};const gl=this.gl,cv=this.c
  const LP=[],LC=[],LR=[];scene.items.forEach((it,k)=>{if(LP.length>=24||!it.V)return;const lt=lightOf(it);if(!lt||!lt.on||(!night&&!lt.always))return;const M=this.itemM(scene,it,k,t),c=litCentre(it.V),sc=it.s||1;
   const x=c[0]*sc,y=c[1]*sc,z=c[2]*sc,ca=Math.cos(it.r||0),sa=Math.sin(it.r||0);LP.push(M[12]+x*ca+z*sa,M[13]+y,M[14]-x*sa+z*ca);const col=hex(lt.col||'#ffc873'),st=+lt.str||1;LC.push(col[0]*st,col[1]*st,col[2]*st);LR.push(+lt.range||2.4)});
  while(LP.length<24){LP.push(0,-999,0);LC.push(0,0,0);LR.push(1)}
- gl.uniform3fv(u('uLP'),LP);gl.uniform3fv(u('uLC'),LC);gl.uniform1fv(u('uLR'),LR);
+ gl.uniform3fv(u('uLP'),LP);gl.uniform3fv(u('uLC'),LC);gl.uniform1fv(u('uLR'),LR);this._lu={sun:sun.map(v=>v/sl),sunC:night?[.12,.14,.3]:[.62,.58,.5],amb:night?[.22,.22,.42]:[.6,.62,.68],LP,LC,LR,t:o.t!=null?o.t:t/1000};
  gl.uniform1f(u('uT'),o.t!=null?o.t:t/1000);const lW=gl.getAttribLocation(P,'aW');gl.disableVertexAttribArray(lW);gl.vertexAttrib1f(lW,0);
- const draw=(V,mode,M,pick,pc,sel)=>{const m=this.mesh(V,mode);gl.useProgram(P);gl.uniformMatrix4fv(u('uM'),false,M);gl.uniform1f(u('uPick'),pick?1:0);gl.uniform3fv(u('uPickC'),pc||[0,0,0]);gl.uniform1f(u('uSel'),sel||0);
+ const draw=(V,mode,M,pick,pc,sel)=>{if(V&&V.tree)return this.drawTree(V,M,pick,pc,sel,u);const m=this.mesh(V,mode);gl.useProgram(P);gl.uniformMatrix4fv(u('uM'),false,M);gl.uniform1f(u('uPick'),pick?1:0);gl.uniform3fv(u('uPickC'),pc||[0,0,0]);gl.uniform1f(u('uSel'),sel||0);
   for(const[n,b,s]of[['aP',m.p,3],['aN',m.nn,3],['aC',m.c,4]]){const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,m.n)};
  const room=scene.preset==='room';
  const free=scene.preset==='free';
@@ -159,6 +188,17 @@ Renderer.prototype.draw=function(scene,cam,o){o=o||{};const gl=this.gl,cv=this.c
   scene.items.forEach(it=>{if(!it.V||(room&&+it.y>.02))return;const s=it.s||1,y=room?DESK_Y:free?.125:(scene.noPlinth?0:.14*plk(scene));gl.uniform3fv(gl.getUniformLocation(this.SPR,'uC'),[room||free?it.x:0,y+.003,room||free?it.z:0]);gl.uniform2fv(gl.getUniformLocation(this.SPR,'uS'),[it.V.w/it.V.res*.62*s,it.V.d/it.V.res*.62*s]);gl.drawArrays(gl.TRIANGLES,0,6)});
   gl.disableVertexAttribArray(l);gl.depthMask(true);gl.disable(gl.BLEND)}
  scene.items.forEach((it,i)=>{if(it.V)draw(it.V,surfOf(it,it.V),this.itemM(scene,it,i,t),o.pick,[(i+1)/255,0,0],o.sel===i?.6+.4*Math.sin(t/180):0)})};
+Renderer.prototype.drawTree=function(V,M,pick,pc,sel,u){const gl=this.gl,key=JSON.stringify(V.tree);this.trees=this.trees||new Map();let e=this.trees.get(V.id);
+ if(!e||e.key!==key){if(e){for(const b of e.bufs)gl.deleteBuffer(b);gl.deleteTexture(e.tex)}const m=treeMesh(V.tree),buf=a=>{const o=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return o};
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,treeAtlas(V.tree));
+  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  e={key,tex,c:{p:buf(m.cards.P),nn:buf(m.cards.N),uv:buf(m.cards.U),w:buf(m.cards.W),n:m.cards.n},t:{p:buf(m.trunk.P),nn:buf(m.trunk.N),c:buf(m.trunk.C),n:m.trunk.n}};e.bufs=[e.c.p,e.c.nn,e.c.uv,e.c.w,e.t.p,e.t.nn,e.t.c];this.trees.set(V.id,e)}
+ const P=this.PR;if(e.t.n){gl.useProgram(P);gl.uniformMatrix4fv(u('uM'),false,M);gl.uniform1f(u('uPick'),pick?1:0);gl.uniform3fv(u('uPickC'),pc||[0,0,0]);gl.uniform1f(u('uSel'),sel||0);
+  for(const[n,b,s]of[['aP',e.t.p,3],['aN',e.t.nn,3],['aC',e.t.c,4]]){const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,e.t.n)}
+ const L=this.LPR,lu=this._lu,v=n=>gl.getUniformLocation(L,n);gl.useProgram(L);gl.uniformMatrix4fv(v('uVP'),false,this.VP);gl.uniformMatrix4fv(v('uM'),false,M);gl.uniform1f(v('uT'),lu.t);gl.uniform3fv(v('uSun'),lu.sun);gl.uniform3fv(v('uSunC'),lu.sunC);gl.uniform3fv(v('uAmb'),lu.amb);
+ gl.uniform3fv(v('uLP'),lu.LP);gl.uniform3fv(v('uLC'),lu.LC);gl.uniform1fv(v('uLR'),lu.LR);gl.uniform1f(v('uPick'),pick?1:0);gl.uniform3fv(v('uPickC'),pc||[0,0,0]);gl.uniform1f(v('uSel'),sel||0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,e.tex);gl.uniform1i(v('uTex'),0);
+ for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);const en=[];for(const[n,b,s]of[['aP',e.c.p,3],['aN',e.c.nn,3],['aU',e.c.uv,2],['aW',e.c.w,1]]){const l=gl.getAttribLocation(L,n);if(l<0)continue;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0);en.push(l)}
+ gl.drawArrays(gl.TRIANGLES,0,e.c.n);for(const l of en)gl.disableVertexAttribArray(l);gl.useProgram(P);const lW=gl.getAttribLocation(P,'aW');if(lW>=0){gl.disableVertexAttribArray(lW);gl.vertexAttrib1f(lW,0)}};
 Renderer.prototype.drawNature=function(g,pl,u){const gl=this.gl,P=this.PR,key=JSON.stringify([g.w,g.d,g.col,g.style,g.blades,pl&&pl.m]);let e=this.nat;
  if(!e||e.key!==key){if(e)for(const b of[e.p,e.nn,e.c,e.w])gl.deleteBuffer(b);const m=natureMesh(g,pl);if(!m.n){this.nat={key,n:0};return}const buf=a=>{const o=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return o};e=this.nat={key,p:buf(m.P),nn:buf(m.N),c:buf(m.C),w:buf(m.W),n:m.n}}
  if(!e.n)return;gl.uniformMatrix4fv(u('uM'),false,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);gl.uniform1f(u('uPick'),0);gl.uniform1f(u('uSel'),0);
@@ -170,5 +210,5 @@ Renderer.prototype.pick=function(scene,cam,cx,cy){const r=this.cv.getBoundingCli
  this.draw(scene,cam,{pick:true});const d=new Uint8Array(4);this.gl.readPixels(px,py,1,1,this.gl.RGBA,this.gl.UNSIGNED_BYTE,d);return d[0]-1};
 Renderer.prototype.deskPoint=function(scene,cam,cx,cy){this.camera(scene,cam);const r=this.cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=1-(cy-r.top)/r.height*2,inv=invert(this.VP);
  const un=z=>{const v=[nx,ny,z,1],o=[0,0,0,0];for(let i=0;i<4;i++)for(let k=0;k<4;k++)o[i]+=inv[k*4+i]*v[k];return o.map(q=>q/o[3])};const PY=scene.preset==='free'?.125:DESK_Y,a=un(-1),b=un(1),t=(PY-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t]};
-G.VoxRT={ver:3,swaying,PLANT_KINDS,voxSmooth,meshOf,Renderer,mk,hsh,BUILT,DESK_W,DESK_D,DESK_Y};
+G.VoxRT={ver:4,TREE_KINDS,treeSize,swaying,PLANT_KINDS,voxSmooth,meshOf,Renderer,mk,hsh,BUILT,DESK_W,DESK_D,DESK_Y};
 })(window);
