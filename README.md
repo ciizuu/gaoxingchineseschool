@@ -36,6 +36,6 @@ Pinyin data in `extension/pinyin-data.js` comes from [mozillazg/pinyin-data](htt
 
 Settings → Pages → Build and deployment → Source: **Deploy from a branch**, Branch: **main**, folder **/ (root)**. The site will be at `https://ciizuu.github.io/gaoxingchineseschool/`.
 
-## Home desk
+## The desk
 
-The desk on the home page is `vox-scene.js`, exported from Asset Studio. To edit it, open `tools/asset-studio/hanzi-desk.json` in Asset Studio (Export > Project file > Open project file), make changes, then export a new `vox-scene.js` and replace the one here.
+The Desk page is drawn in voxels by `voxrt.js`. The models come from `desk/hanzi-desk.json`, an Asset Studio project file. To change how the desk items look, open that file in Asset Studio (Export > Project file > Open project file), edit the models, save the project file and replace `desk/hanzi-desk.json`. Keep each model's name the same as the item's name in the shop (Desk lamp, Study plant, Notebook and so on): that is how the site finds it. The scene in the project sets where things go on a new desk.

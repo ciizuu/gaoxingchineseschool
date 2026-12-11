@@ -75,11 +75,7 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
 .board .big{font:clamp(40px,6vw,60px)/1 "ZCOOL KuaiLe",sans-serif}.board .big small{font-size:.38em;opacity:.85}
 .chalkbar{height:12px;border-radius:99px;background:rgb(255 255 255/.16);overflow:hidden;margin:10px 0 16px}.chalkbar i{display:block;height:100%;background:#ffe27a;border-radius:99px}
 .board::after{content:"";position:absolute;left:12%;right:12%;bottom:-22px;height:10px;border-radius:0 0 8px 8px;background:#a8703e}
-.desk{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:10px}
-.deskv{border-radius:22px;overflow:hidden;border:2px solid var(--line);background:#fff7ec}
-#homeMain{margin-top:22px}.deskl{display:grid;gap:8px}.deskl a{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:800}
-.deskl b{font:500 22px "Noto Serif SC",serif;color:var(--brick)}.deskl a:hover{transform:translateY(-2px)}
-@media(max-width:700px){.desk{grid-template-columns:1fr}.deskl{grid-template-columns:1fr 1fr}}
+.scene canvas.vx{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:grab;touch-action:pan-y}.scene.arr canvas.vx{cursor:move}
 @media(max-width:700px){.hero{min-height:0}.scene{position:relative;height:210px}.herow{margin-top:-34px;padding-top:0}}
 </style>
 <main id="v-home" class="view">
@@ -119,11 +115,7 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
       <a class="btn" id="hGo" href="#read-basics" style="background:#ffc61a;color:#4a3400;box-shadow:0 4px 0 #d99d00">Start your first lesson</a>
     </div></div>
   </section>
-  <section class="band"><div class="wrap"><div class="desk">
-    <div class="deskv"><vox-scene aria-label="Your desk. Tap the books, notebook, pencils or cat."></vox-scene></div>
-    <div><h2 class="sec"><span class="zh">书桌</span>Your desk</h2><p class="lead">Tap something on the desk.</p>
-     <nav class="deskl"><a href="#library"><b>书</b>Library</a><a href="#notebook"><b>本</b>Notebook</a><a href="#practice"><b>笔</b>Practice</a><a href="#shop"><b>猫</b>Shop</a></nav></div>
-   </div><div id="homeMain"></div></div></section>
+  <section class="band"><div class="wrap"><div id="homeMain"></div></div></section>
 </main>
 
 <style>
@@ -553,7 +545,7 @@ details.bk{margin-top:30px}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
-<script src="vox-scene.js" defer></script>
+<script src="voxrt.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1279,11 +1271,11 @@ function miniCover(){return `<div class="dkmini${cvNow()==='cv-blue'?'':' '+cvNo
 function renderDesk(){const d=deskState(),sc=$('#scene');const[w1,w2]=WALLS[d.wall],[d1,d2]=WOODS[d.wood];
  sc.style.cssText=`--w1:${w1};--w2:${w2};--d1:${d1};--d2:${d2}`;sc.classList.toggle('arr',dkArr);sc.classList.toggle('night',d.wall==='night');
  const it=(o,i,inner)=>`<div class="dk${i===dkSel?' sel':''}${o.f?' flip':''}" data-dki="${i}" style="left:${o.x}%;top:${o.y}%;width:${o.s}%">${inner}</div>`;
- sc.innerHTML=`<div class="wall"></div><div class="win" aria-hidden="true"><i style="left:58%;top:42%;width:40%;height:62%"></i><i style="left:66%;top:30%;width:26%;height:36%;background:#ffdd66"></i></div><div class="deskt"></div>`
+ if(vxReady())vxMount(sc);else if(VX.st==='load')sc.innerHTML='';else sc.innerHTML=`<div class="wall"></div><div class="win" aria-hidden="true"><i style="left:58%;top:42%;width:40%;height:62%"></i><i style="left:66%;top:30%;width:26%;height:36%;background:#ffdd66"></i></div><div class="deskt"></div>`
   +d.items.map((o,i)=>it(o,i,itemSVG(o.id))).join('')+it(d.nb,'nb',miniCover());
- sc.querySelector('[data-dki="nb"]').setAttribute('aria-label','Your notebook. Open it');
+ {const nbEl=sc.querySelector('[data-dki="nb"]');if(nbEl)nbEl.setAttribute('aria-label','Your notebook. Open it')}
  $('#dkPanel').hidden=!dkArr;$('#dkArrange').textContent=dkArr?'Done arranging':'Arrange desk';$('#dkTools').hidden=!(dkArr&&dkSel!==-1);
- const away=dkSel==='nb';$$('#dkTools [data-dk="away"],#dkTools [data-dk="front"],#dkTools [data-dk="flip"]').forEach(b=>b.hidden=away);
+ const away=dkSel==='nb';$$('#dkTools [data-dk="away"],#dkTools [data-dk="front"],#dkTools [data-dk="flip"]').forEach(b=>b.hidden=away);if(VX.on){$('#dkTools [data-dk="front"]').hidden=true;$('#dkTools [data-dk="flip"]').textContent='Turn';$('#dkTools [data-dk="flip"]').hidden=false}
  if(dkArr){$('#dkWall').innerHTML=Object.entries(WALLS).map(([k,v])=>`<button class="swatch${k===d.wall?' on':''}" data-wall="${k}" style="background:${v[0]}" aria-label="${k} wall"></button>`).join('');
   $('#dkWood').innerHTML=Object.entries(WOODS).map(([k,v])=>`<button class="swatch${k===d.wood?' on':''}" data-wood="${k}" style="background:${v[0]}" aria-label="${k} desk"></button>`).join('');
   const out=new Set(d.items.map(o=>o.id)),own=(S.inv||[]).filter(i=>i.startsWith('d-'));
@@ -1291,7 +1283,7 @@ function renderDesk(){const d=deskState(),sc=$('#scene');const[w1,w2]=WALLS[d.wa
 function showBook(on){bookMode=on;$('#bookArea').hidden=!on;$('.deskwrap').hidden=on;if(on){dkArr=false;dkSel=-1}}
 {const sc=$('#scene');let drag=null;
  const ref=k=>k==='nb'?S.desk.nb:S.desk.items[+k];
- sc.addEventListener('pointerdown',e=>{const el=e.target.closest('.dk');if(!dkArr){return}
+ sc.addEventListener('pointerdown',e=>{if(VX.on)return;const el=e.target.closest('.dk');if(!dkArr){return}
   if(!el){if(dkSel!==-1){dkSel=-1;renderDesk()}return}
   const k=el.dataset.dki;dkSel=k==='nb'?'nb':+k;drag={el,r:sc.getBoundingClientRect(),moved:false,k};el.setPointerCapture(e.pointerId);
   sc.querySelectorAll('.dk').forEach(x=>x.classList.toggle('sel',x===el));$('#dkTools').hidden=false;$$('#dkTools [data-dk="away"],#dkTools [data-dk="front"],#dkTools [data-dk="flip"]').forEach(b=>b.hidden=k==='nb');e.preventDefault()});
@@ -1299,12 +1291,65 @@ function showBook(on){bookMode=on;$('#bookArea').hidden=!on;$('.deskwrap').hidde
   o.x=Math.max(2,Math.min(98,(e.clientX-drag.r.left)/drag.r.width*100));o.y=Math.max(8,Math.min(100,(e.clientY-drag.r.top)/drag.r.height*100));
   drag.el.style.left=o.x+'%';drag.el.style.top=o.y+'%';drag.moved=true});
  const end=()=>{if(drag&&drag.moved)save();drag=null};sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
- sc.addEventListener('click',e=>{if(dkArr)return;const c=e.target.closest('.dkc');if(c){openSheet(c.dataset.c);return}
+ sc.addEventListener('click',e=>{if(dkArr||VX.on)return;const c=e.target.closest('.dkc');if(c){openSheet(c.dataset.c);return}
   const el=e.target.closest('.dk');if(!el)return;const k=el.dataset.dki;if(k==='nb'){showBook(true);openBook();return}
   const o=S.desk.items[+k];if(!o)return;
   if(o.id==='d-lamp'){const on=sc.classList.toggle('lit');sc.style.setProperty('--lx',o.x+'%');sc.style.setProperty('--ly',(o.y-8)+'%');return}
   if(o.id==='d-radio'){const K=Object.keys(S.c);if(!K.length){toast('Read something first, then the radio has characters to play');return}const c=K[Math.random()*K.length|0];say(c);toast(`Radio: ${c} · ${pys(c)[0]||''}`);return}
   const a=dkArt(o.id);if(a&&a.note&&a.note!=='Wall')toast(`${a.name}: ${a.note.toLowerCase()}`)})}
+
+/* ---------- voxel desk (models from desk/hanzi-desk.json, an Asset Studio project) ---------- */
+const VX={on:false,st:'',R:null,cv:null,models:null,proj:null,lamp:false,raf:0,scene:null,cam:{yaw:-.18,pitch:.44,zoom:1}};
+const DK_WALL=new Set(['d-poster','d-lights','d-cork']);
+const CVCOL={'cv-blue':['#7cc3f2','#4f9fd6'],'cv-sketch':['#3a3550','#2b2340'],'cv-sakura':['#ffc0d3','#f29bb8'],'cv-matcha':['#a9d18e','#7fb069']};
+function vxReady(){if(VX.on)return true;if(VX.st==='fail'||!window.VoxRT)return false;if(!VX.st){VX.st='load';
+  fetch('desk/hanzi-desk.json').then(r=>r.ok?r.json():Promise.reject()).then(q=>{VX.proj=q;VX.models={};for(const a of q.assets||[])VX.models[String(a.name).toLowerCase()]=a;
+   VX.cv=document.createElement('canvas');VX.cv.className='vx';VX.R=new VoxRT.Renderer(VX.cv);vxEvents();new ResizeObserver(vxSize).observe(VX.cv);VX.on=true;VX.st='ok'})
+  .catch(()=>{VX.st='fail'}).finally(()=>{if((location.hash.slice(1)||'home')==='notebook')renderDesk()})}
+ return false}
+function vxModel(id){const nm=id==='nb'?'notebook':((dkArt(id)||{}).name||'').toLowerCase(),V=VX.models&&VX.models[nm];if(!V)return null;
+ if(id!=='nb')return V;const cv=cvNow(),c=CVCOL[cv]||CVCOL['cv-blue'];VX.nbc=VX.nbc||{};return VX.nbc[cv]||(VX.nbc[cv]={...V,id:V.id+'-'+cv,pal:[c[0],c[1],...V.pal.slice(2)]})}
+function vxPos(o,id){if(o.X!=null)return;const nm=id==='nb'?'notebook':((dkArt(id)||{}).name||'').toLowerCase(),V=VX.models[nm],P0=VX.proj.scene&&VX.proj.scene.room||[];
+ const at=V&&P0.find(r=>r.a===V.id);if(at){o.X=at.x;o.Z=at.z;o.Y=at.y||0;o.R=at.r||0;o.S=at.s||1;return}
+ // anything else goes in the first free spot
+ const wall=DK_WALL.has(id),d=S.desk,others=[...d.items,d.nb].filter(q=>q!==o&&q.X!=null&&DK_WALL.has(q.id)===wall);
+ const spots=wall?[[2.3,.95],[3.3,.8],[2.2,1.4],[1.15,.7],[3.6,1.3]]:[[1.35,.5],[2.4,.5],[3.0,.45],[.6,1.5],[1.25,1.6],[2.95,1.5],[3.6,1.6],[2.35,.95],[1.55,1.05],[3.35,1.0],[.45,1.0],[3.85,1.1]];
+ const free=sp=>Math.min(9,...others.map(q=>wall?Math.hypot(q.X-sp[0],(q.Y||0)-sp[1]):Math.hypot(q.X-sp[0],q.Z-sp[1])));
+ const sp=spots.reduce((b,x)=>free(x)>free(b)?x:b,spots[0]),pick=spots.find(x=>free(x)>.55)||sp;
+ o.X=pick[0];o.R=0;o.S=1;if(wall){o.Z=.05;o.Y=pick[1]}else{o.Y=0;o.Z=pick[1]}}
+function vxBuild(){const d=deskState(),[w1,w2]=WALLS[d.wall],[d1,d2]=WOODS[d.wood],grow=.75+.5*Math.min(1,nKnown()/600);
+ const list=[...d.items.map((o,i)=>({o,k:i,id:o.id})),{o:d.nb,k:'nb',id:'nb'}],items=[];
+ for(const e of list){const V=vxModel(e.id);if(!V)continue;vxPos(e.o,e.id);items.push({V,k:e.k,id:e.id,x:e.o.X,z:e.o.Z,y:e.o.Y||0,r:e.o.R||0,s:(e.o.S||1)*(e.id==='d-plant'?grow:1),...(e.id==='d-lamp'?{light:{on:true,col:'#ffd98a',str:1.15,range:3.4,always:false}}:{})})}
+ VX.scene={preset:'room',night:d.wall==='night'||VX.lamp,transparent:true,wall:{c1:w1,c2:w2,deco:false},desk:{c1:d1,c2:d2,c3:d1},items}}
+function vxSize(){const cv=VX.cv;if(!cv||!cv.clientWidth)return;cv.width=Math.max(160,Math.round(cv.clientWidth/2));cv.height=Math.max(100,Math.round(cv.clientHeight/2));VX.cam.zoom=cv.clientWidth/cv.clientHeight<1.4?1.08:1;vxReq()}
+function vxReq(){if(!VX.raf)VX.raf=requestAnimationFrame(vxFrame)}
+function vxFrame(){VX.raf=0;if(!VX.on||!VX.scene||!VX.cv.isConnected)return;const sel=dkArr&&dkSel!==-1?VX.scene.items.findIndex(i=>i.k===dkSel):-1;
+ VX.R.draw(VX.scene,VX.cam,{sel});if(sel>=0||VX.scene.items.some(i=>i._hop))vxReq()}
+function vxMount(sc){vxBuild();if(VX.cv.parentNode!==sc){sc.innerHTML='';sc.append(VX.cv)}sc.setAttribute('aria-label','Your desk. Tap the notebook to open it.');vxSize();vxReq()}
+function vxTap(it){it._hop=performance.now();setTimeout(()=>{it._hop=0;vxReq()},300);vxReq();const id=it.id;
+ if(id==='nb'){showBook(true);openBook();return}
+ if(id==='d-lamp'){VX.lamp=!VX.lamp;VX.scene.night=deskState().wall==='night'||VX.lamp;vxReq();return}
+ if(id==='d-radio'){const K=Object.keys(S.c);if(!K.length){toast('Read something first, then the radio has characters to play');return}const c=K[Math.random()*K.length|0];say(c);toast(`Radio: ${c} · ${pys(c)[0]||''}`);return}
+ if(id==='d-clock'){toast(`Study streak: ${streak()} day${streak()===1?'':'s'}`);return}
+ if(id==='d-cal'){toast(`Days studied this month: ${monthDays()}`);return}
+ if(id==='d-trophy'){toast(`Milestone stickers: ${(S.inv||[]).filter(i=>i.startsWith('a-')).length}`);return}
+ if(id==='d-cork'){const r=Object.entries(S.c).sort((a,b)=>b[1].f-a[1].f).slice(0,6).map(e=>e[0]);if(r.length)openSheet(r[0]);else toast('Your newest characters get pinned here');return}
+ if(id==='d-plant'){toast(`It grows as you master characters: ${nKnown()} so far`);return}
+ const a=dkArt(id);if(a&&a.note&&a.note!=='Wall')toast(`${a.name}: ${a.note.toLowerCase()}`)}
+function vxEvents(){const cv=VX.cv;let dr=null;const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const ref=k=>k==='nb'?S.desk.nb:S.desk.items[k];
+ cv.addEventListener('pointerdown',e=>{const i=VX.R.pick(VX.scene,VX.cam,e.clientX,e.clientY),it=VX.scene.items[i];
+  vxReq();let cur=it;if(dkArr){const k=it?it.k:-1;if(k!==dkSel){dkSel=k;renderDesk();cur=it&&VX.scene.items.find(x=>x.k===k)}}
+  dr={x:e.clientX,y:e.clientY,yaw:VX.cam.yaw,pitch:VX.cam.pitch,moved:false,it:dkArr?cur:null,Y:cur?cur.y:0};
+  if(dkArr&&it){cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+ cv.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.moved&&Math.abs(dx)+Math.abs(dy)<5)return;dr.moved=true;
+  if(dr.it){const o=ref(dr.it.k);if(!o)return;const p=VX.R.deskPoint(VX.scene,VX.cam,e.clientX,e.clientY);
+   if(DK_WALL.has(dr.it.id)){o.X=cl(p[0],.3,3.9);o.Y=cl(dr.Y-dy/VX.cv.clientHeight*3.2,.3,1.45)}else{o.X=cl(p[0],.2,4);o.Z=cl(p[1],.2,2)}
+   Object.assign(dr.it,{x:o.X,z:o.Z,y:o.Y||0});vxReq();return}
+  VX.cam.yaw=cl(dr.yaw+dx*.006,-.75,.4);VX.cam.pitch=cl(dr.pitch+dy*.004,.22,.85);vxReq()});
+ const end=e=>{const d=dr;dr=null;if(!d)return;if(d.moved){if(d.it)save();return}if(dkArr)return;
+  const i=VX.R.pick(VX.scene,VX.cam,e.clientX,e.clientY);vxReq();if(i>=0)vxTap(VX.scene.items[i])};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{dr=null})}
 
 /* ---------- routing & events ---------- */
 const VIEWS=['home','library','films','notebook','practice','shop','ranks'];
@@ -1347,7 +1392,8 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const wd=t.closest('[data-wood]');if(wd){S.desk.wood=wd.dataset.wood;save();renderDesk();return}
  const dp=t.closest('[data-dkput]');if(dp){{const n=S.desk.items.length,wall=['d-poster','d-lights','d-cork'].includes(dp.dataset.dkput);S.desk.items.push({id:dp.dataset.dkput,x:wall?55+(n*11)%35:28+(n*13)%48,y:wall?42:86,s:wall?14:11})}dkSel=S.desk.items.length-1;save();renderDesk();return}
  const dt=t.closest('[data-dk]');if(dt&&dkSel!==-1){const a=dt.dataset.dk,o=dkSel==='nb'?S.desk.nb:S.desk.items[dkSel];if(!o)return;
-  if(a==='big')o.s=Math.min(45,o.s+2);if(a==='small')o.s=Math.max(5,o.s-2);if(a==='flip')o.f=!o.f;
+  if(VX.on){if(a==='big')o.S=Math.min(2,(o.S||1)*1.15);if(a==='small')o.S=Math.max(.5,(o.S||1)/1.15);if(a==='flip')o.R=((o.R||0)+Math.PI/4)%(Math.PI*2)}
+  else{if(a==='big')o.s=Math.min(45,o.s+2);if(a==='small')o.s=Math.max(5,o.s-2);if(a==='flip')o.f=!o.f}
   if(a==='front'){S.desk.items.push(S.desk.items.splice(dkSel,1)[0]);dkSel=S.desk.items.length-1}
   if(a==='away'){S.desk.items.splice(dkSel,1);dkSel=-1}save();renderDesk();return}
  if(t.id==='bkClose'){bookOpen=false;renderBook();return}
