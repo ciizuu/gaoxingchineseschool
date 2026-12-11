@@ -50,7 +50,6 @@ html *{box-shadow:none!important;text-shadow:none!important}
 .btn:hover{background:var(--acc-h)!important}
 .btn.ghost,a.btn.ghost{background:transparent!important;color:var(--ink)!important}
 .btn.ghost:hover{background:var(--acc2)!important}
-#hGo{background:var(--acc)!important;color:var(--acc-ink)!important;border:1.5px solid #10151d!important}
 .chip{border:1.5px solid var(--line)!important;background:var(--card)!important}
 .chip.on{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:var(--ink)!important}
 /* top bar */
@@ -103,65 +102,34 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
 </div></nav>
 
 <style>
-.hero{position:relative;overflow:hidden;min-height:clamp(400px,44vw,520px);border-bottom:2px solid var(--line)}
-.hero .scene{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
-.lf{transform-box:fill-box;transform-origin:center;animation:fall 9s linear infinite;animation-delay:var(--d)}
-@keyframes fall{0%{transform:translate(var(--x),-30px) rotate(0)}100%{transform:translate(calc(var(--x) + 120px),440px) rotate(560deg)}}
-.herow{position:relative;padding:clamp(22px,4vw,52px) max(5vw,16px)}
-.board{max-width:520px;background:#2f6b57;color:#f3fbef;border:12px solid #c98d55;border-radius:20px;padding:20px 24px 24px;box-shadow:0 10px 0 rgb(0 0 0/.12),inset 0 0 40px rgb(0 0 0/.18);position:relative}
-.board .hi{font:20px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:#ffe27a;margin:0}
-.board h1{font-size:clamp(30px,4vw,44px);line-height:1.12;margin:6px 0 10px;text-wrap:balance}
-.board p{margin:0 0 14px;opacity:.92}
-.board .big{font:clamp(40px,6vw,60px)/1 "Tisu Pixel","ZCOOL KuaiLe",sans-serif}.board .big small{font-size:.38em;opacity:.85}
-.chalkbar{height:12px;border-radius:99px;background:rgb(255 255 255/.16);overflow:hidden;margin:10px 0 16px}.chalkbar i{display:block;height:100%;background:#ffe27a;border-radius:99px}
-.board::after{content:"";position:absolute;left:12%;right:12%;bottom:-22px;height:10px;border-radius:0 0 8px 8px;background:#a8703e}
-.hero .vxs{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
-.hero.vx::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgb(0 0 0/.78),rgb(0 0 0/.6) 30%,rgb(0 0 0/.25) 48%,rgb(0 0 0/0) 62%);pointer-events:none}.hero.vx .herow{z-index:1}
-@media(max-width:700px){.hero.vx::after{top:0;bottom:auto;height:210px;background:linear-gradient(to bottom,rgb(0 0 0/0) 40%,rgb(0 0 0/.7))}}
-.hero.vx{background:linear-gradient(light-dark(#bfdcea,var(--sky1)),light-dark(#f7e9d3,var(--sky2)))}.hero.vx svg.scene>:not(defs):not(.lfg){display:none}
-@media(max-width:700px){.hero .vxs{height:210px}}
+.hero{border-bottom:1.5px solid var(--line)}
+.herow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;padding-top:clamp(28px,5vw,64px);padding-bottom:clamp(28px,5vw,64px)}
+.intro{max-width:560px}
+.intro .hi{font:20px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:var(--brick);margin:0}
+.intro h1{font-size:40px;line-height:1.2;margin:8px 0 12px;text-wrap:balance}
+.intro p{margin:0 0 14px;color:var(--mute)}
+.intro .big{font:40px/1 "Tisu Pixel","ZCOOL KuaiLe",sans-serif;margin-top:8px}.intro .big small{font-size:20px;color:var(--mute)}
+.chalkbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 8px}.chalkbar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+#hSub{margin:0 0 18px}
+.stack{justify-self:center;display:block;border-radius:12px}.stack img{display:block;width:100%;max-width:420px;height:auto;image-rendering:pixelated}
+.stack:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+@media(max-width:760px){.herow{grid-template-columns:1fr;gap:4px}.stack{order:-1}.stack img{max-width:240px}.intro h1{font-size:30px}}
 .vxl .deco2 img{display:block;width:100%;height:auto;image-rendering:pixelated}
 .scene canvas.vx{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:grab;touch-action:pan-y}.scene.arr canvas.vx{cursor:move}
-@media(max-width:700px){.hero{min-height:0}.hero .scene{position:relative;height:210px}.herow{margin-top:-34px;padding-top:0}}
 </style>
 <main id="v-home" class="view">
-  <section class="hero">
-    <img class="vxs" alt="" hidden>
-    <svg class="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
-        <pattern id="brk" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#ee7c62"/><path d="M0 11.5H24M0 5.5H24M12 0V6M6 6V12M18 6V12" stroke="#df674e" stroke-width="1.2"/></pattern>
-        <pattern id="win" width="46" height="44" patternUnits="userSpaceOnUse"><rect x="8" y="9" width="30" height="24" rx="5" fill="#d9f2ff" stroke="#fff" stroke-width="3"/><path d="M23 9v24" stroke="#fff" stroke-width="2.5"/><rect x="11" y="12" width="8" height="5" rx="2" fill="#fff" opacity=".8"/></pattern>
-        <g id="cloud"><ellipse cx="0" cy="0" rx="46" ry="20" fill="#fff"/><ellipse cx="-28" cy="7" rx="30" ry="15" fill="#fff"/><ellipse cx="30" cy="7" rx="32" ry="15" fill="#fff"/><ellipse cx="4" cy="-13" rx="26" ry="18" fill="#fff"/></g>
-        <g id="tree"><rect x="-8" y="-12" width="16" height="74" rx="6" fill="#9a6a45"/><circle cx="0" cy="-42" r="46" fill="#ffbf1a"/><circle cx="-32" cy="-20" r="31" fill="#ffd23f"/><circle cx="32" cy="-18" r="33" fill="#ffd23f"/><circle cx="10" cy="-66" r="29" fill="#ffdd66"/><circle cx="-16" cy="-54" r="10" fill="#fff6c2" opacity=".75"/></g>
-        <path id="leaf" d="M0 0C-9-4-12-14-8-21C-3-17 3-17 8-21C12-14 9-4 0 0Z" fill="#ffbf1a"/>
-      </defs>
-      <rect width="1200" height="420" fill="url(#skyg)"/>
-      <circle cx="1090" cy="66" r="36" fill="#ffe27a"/><circle cx="1090" cy="66" r="50" fill="#ffe27a" opacity=".25"/>
-      <use href="#cloud" transform="translate(560 70)"/><use href="#cloud" transform="translate(900 110) scale(.7)"/><use href="#cloud" transform="translate(260 60) scale(.8)"/>
-      <g transform="translate(680 0)">
-        <rect x="0" y="152" width="460" height="200" fill="url(#brk)"/><rect x="-8" y="140" width="476" height="16" rx="4" fill="#fff4e3"/>
-        <rect x="14" y="172" width="432" height="176" fill="url(#win)"/>
-        <rect x="175" y="66" width="110" height="90" fill="url(#brk)"/><polygon points="163,72 230,28 297,72" fill="#4d8be6"/>
-        <circle cx="230" cy="110" r="27" fill="#fff" stroke="#4d8be6" stroke-width="5"/><path d="M230 110V93M230 110l13 7" stroke="#2b2440" stroke-width="4" stroke-linecap="round"/>
-        <rect x="160" y="162" width="140" height="36" rx="10" fill="#fff"/><text x="230" y="187" text-anchor="middle" font-family="ZCOOL KuaiLe,sans-serif" font-size="23" fill="#e8553f">汉字中学</text>
-        <rect x="192" y="278" width="76" height="74" rx="8" fill="#4d8be6"/><path d="M230 278v74" stroke="#fff" stroke-width="3"/><rect x="180" y="348" width="100" height="8" rx="3" fill="#fff4e3"/>
-      </g>
-      <rect y="344" width="1200" height="76" fill="#8fdc7c"/>
-      <path d="M0 370H1200V420H0Z" fill="#ff8a73"/><path d="M0 384H1200M0 398H1200M0 412H1200" stroke="#fff" stroke-width="2" opacity=".85"/>
-      <use href="#tree" transform="translate(600 300)"/><use href="#tree" transform="translate(1165 312) scale(.85)"/><use href="#tree" transform="translate(70 312) scale(.9)"/><use href="#tree" transform="translate(340 306) scale(.75)"/>
-      <g class="lfg"><use href="#leaf" class="lf" style="--x:560px;--d:0s"/><use href="#leaf" class="lf" style="--x:640px;--d:-3s"/><use href="#leaf" class="lf" style="--x:1120px;--d:-5.5s"/><use href="#leaf" class="lf" style="--x:300px;--d:-2s"/><use href="#leaf" class="lf" style="--x:860px;--d:-7s"/></g>
-    </svg>
-    <div class="wrap herow"><div class="board">
+  <section class="hero"><div class="wrap herow">
+    <div class="intro">
       <p class="hi">同学们好！ Hello, classmates!</p>
       <h1>Learn to read and write Chinese, one character at a time</h1>
       <p>Real stories with pinyin, English and sound. Every character you meet goes into your notebook.</p>
-      <div class="big" id="hStat">0 <small>characters seen</small></div>
+      <div class="big" id="hStat">0 <small>characters mastered</small></div>
       <div class="chalkbar"><i id="hBar" style="width:0"></i></div>
-      <p class="sm" id="hSub" style="color:inherit;opacity:.85;margin:-8px 0 16px">0 of the 3,500 most common characters</p>
-      <a class="btn" id="hGo" href="#read-basics" style="background:#ffc61a;color:#4a3400;box-shadow:0 4px 0 #d99d00">Start your first lesson</a>
-    </div></div>
-  </section>
+      <p class="sm" id="hSub">0 of the 3,500 most common characters</p>
+      <a class="btn" id="hGo" href="#read-basics">Start your first lesson</a>
+    </div>
+    <a class="stack" id="hStack" href="#read-basics" aria-label="Start your first lesson" hidden><img alt=""></a>
+  </div></section>
   <section class="band"><div class="wrap"><div id="homeMain"></div></div></section>
 </main>
 
@@ -592,7 +560,7 @@ details.bk{margin-top:30px}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
-<script src="voxrt.js?v=5"></script>
+<script src="voxrt.js?v=6"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -846,7 +814,7 @@ function renderHome(){const k=seenCount(),mk=nKnown(),cm=nCommonK();
  $('#hStat').innerHTML=`${mk.toLocaleString()} <small>characters mastered</small>`;const ng=nextGoal(cm);$('#hBar').style.width=Math.min(100,100*cm/(ng?ng.n:3500))+'%';
  $('#hSub').textContent=ng?`Next goal: ${ng.name} (${ng.zh}) · ${cm.toLocaleString()} of ${ng.n.toLocaleString()} · ${k.toLocaleString()} seen so far`:`All three goals reached. Professional level!`;
  const lc=S.last&&S.last.id.match(/^([a-z]+)-(\d+)$/),lb=lc&&byId(lc[1]),last=S.last&&(byId(S.last.id)||(lb&&lb.lazy?{title:`${lb.title} 第${lc[2]}回`,tn:`${lb.tn}, chapter ${lc[2]}`}:null)||(S.last.w&&watchItem(S.last.id)));
- $('#hGo').textContent=last?'Continue: '+(last.tn||last.title):'Start your first lesson';$('#hGo').href=last?(S.last.w?'#watch-':'#read-')+last.id:'#read-basics';
+ $('#hGo').textContent=last?'Continue: '+(last.tn||last.title):'Start your first lesson';$('#hGo').href=last?(S.last.w?'#watch-':'#read-')+last.id:'#read-basics';if(VXS.lib)vxsStack();
  const recent=Object.entries(S.c).sort((a,b)=>b[1].f-a[1].f).slice(0,16).map(e=>e[0]);
  const est=cm<900?'working toward Conversational':cm<2500?'Conversational, working toward Literate':cm<3500?'Literate, working toward Professional':'Professional';
  $('#homeMain').innerHTML=`${recent.length?`<h2 class="sec"><span class="zh">新字</span>Your newest characters</h2><p class="lead">Tap one to hear it and see where you met it.</p><div class="strip">${recent.map(c=>`<button class="mini" data-c="${c}" aria-label="${c}">${c}</button>`).join('')}</div>`:''}
@@ -1401,21 +1369,23 @@ function vxEvents(){const cv=VX.cv;let dr=null;const cl=(v,a,b)=>Math.max(a,Math
 /* ---------- voxel skins: library, chalkboard and school (Asset Studio projects in art/) ---------- */
 const VXS={st:'',R:null,cv:null,deco:{}};
 // bump ART_V whenever a file in art/ or voxrt.js changes, so browsers fetch the new one
-const ART_V=5;
+const ART_V=6;
 function vxsSnap(V,o){o=o||{};const k=o.k||2,p=o.pitch||0,cv=VXS.cv;cv.width=Math.max(1,Math.round(V.w*k));cv.height=Math.max(1,Math.round((V.h*Math.cos(p)+V.d*Math.sin(p)+(o.pad||0)*V.res)*k));
  VXS.R.draw({preset:'front',transparent:true,pad:o.pad||0,items:[{V,s:1,r:o.yaw||0}]},{yaw:0,pitch:p});return cv.toDataURL()}
-// the school behind the chalkboard: drawn at the size it is shown (2 screen pixels per drawn pixel), with a fixed number of pixels per unit,
-// so its blocks match the rest of the site; on wide screens the school sits to the right of the board, on phones in the middle
-function vxsHero(){const sch=VXS.sch,im=$('.hero .vxs'),hero=$('.hero');if(!sch||!im||!hero)return;const phone=innerWidth<=700,W=hero.clientWidth,H=phone?210:hero.clientHeight;if(!W||!H)return;
- if(VXS.hw===W&&VXS.hh===H&&VXS.hd===matchMedia('(prefers-color-scheme: dark)').matches)return;VXS.hw=W;VXS.hh=H;VXS.hd=matchMedia('(prefers-color-scheme: dark)').matches;
- const cv=VXS.cv,byId={};for(const a of sch.assets)byId[a.id]=a;cv.width=Math.round(W/2);cv.height=Math.round(H/2);const ppu=phone?18:40,cam={...(sch.fcam||{yaw:0,pitch:.3}),ppu,sx:phone?0:-(cv.width/2/ppu)*.44};
- VXS.R.draw({preset:'free',light:sch.scene.light,transparent:true,night:VXS.hd,ground:sch.scene.free.ground,plants:sch.scene.free.plants,items:sch.scene.free.items.map(it=>({...it,V:byId[it.a]})).filter(it=>it.V)},cam,{t:1});
- im.src=cv.toDataURL();im.hidden=false;hero.classList.add('vx')}
+// the home page's one picture: a voxel stack of your books, the book you're reading on top (tap it to carry on), with a mug of tea beside it
+function vxsStack(){const L=VXS.lib,D=VXS.desk||{},a=$('#hStack');if(!L||!L['flat book']||!a)return;
+ const last=S.last&&byId(S.last.id),picks=[last,...recommend(4).map(r=>r[0])].filter((m,i,A)=>m&&A.findIndex(x=>x&&x.id===m.id)===i).slice(0,4);while(picks.length<4)picks.push(null);
+ const gs=picks.map(m=>m?(SPC[m.genre]?m.genre:'My import'):['Easy reader','Classical poetry','Modern fiction','Classical prose'][picks.indexOf(m)%4]),dark=matchMedia('(prefers-color-scheme: dark)').matches,key=gs.join()+dark;
+ if(VXS.sk!==key){VXS.sk=key;const B=L['flat book'],items=gs.slice().reverse().map((g,i)=>{const[c1,c2]=SPC[g]||SPC['My import'];return{V:{...vxsTint(B,c1,c2),id:'stk'+g},x:3+(hsh2(i)-.5)*.25,z:2,y:i*B.h/B.res,r:(hsh2(i+7)-.5)*.35,s:1}});
+  if(D['tea mug'])items.push({V:D['tea mug'],x:4.55,z:2.55,y:0,r:-.6,s:2.1});
+  const cv=VXS.cv;cv.width=230;cv.height=190;VXS.R.draw({preset:'free',noGround:true,transparent:true,night:dark,light:'golden',items},{yaw:-.55,pitch:.5,ppu:60,cx:.35,cy:.95,cz:.2},{t:1});a.querySelector('img').src=cv.toDataURL();a.hidden=false}
+ const go=$('#hGo');a.href=go.getAttribute('href');a.setAttribute('aria-label',go.textContent)}
+const hsh2=i=>{const x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x)};
 const vxsTint=(V,a,b)=>({...V,id:V.id+a+b,pal:[a,b,...V.pal.slice(2)]});
-function vxsInit(){if(VXS.st||!window.VoxRT||!(VoxRT.ver>=5))return;VXS.st='load';
+function vxsInit(){if(VXS.st||!window.VoxRT||!(VoxRT.ver>=6))return;VXS.st='load';
  try{VXS.cv=document.createElement('canvas');VXS.R=new VoxRT.Renderer(VXS.cv,{preserve:true})}catch(e){VXS.st='fail';return}
  const get=n=>fetch('art/'+n+'.json?v='+ART_V).then(r=>r.ok?r.json():null).catch(()=>null),by=q=>{const o={};for(const a of(q&&q.assets)||[])o[String(a.name).trim().toLowerCase()]=a;return o};
- Promise.all(['library','chalkboard','school','desk'].map(get)).then(([lib,bd,sch,desk])=>{const css=[],img=(u,s)=>`url(${u}) ${s}`;
+ Promise.all(['library','desk'].map(get)).then(([lib,desk])=>{const css=[],img=(u,s)=>`url(${u}) ${s}`;
   try{const L=by(lib),D=by(desk);
    if(L.book){for(const[g,[a,b]]of Object.entries(SPC))css.push(`.vxl .spine[data-g="${g}"]{border-image-source:url(${vxsSnap(vxsTint(L.book,a,b))})}`);
     css.push('.vxl .spine{background:none;box-shadow:none;border-radius:0;border:0;border-image-slice:12 4 fill;border-image-width:18px 6px;border-image-repeat:stretch;image-rendering:pixelated}')}
@@ -1426,10 +1396,7 @@ function vxsInit(){if(VXS.st||!window.VoxRT||!(VoxRT.ver>=5))return;VXS.st='load
    if(L.plaque)css.push(`.vxl .plaque{background:none;border-radius:0;border:0;border-image:${img(vxsSnap(L.plaque),'6 fill / 9px stretch')};image-rendering:pixelated}`);
    const DN={'d-plant':'study plant','d-globe':'globe','d-cat':'lucky cat','d-books':'book stack','d-trophy':'trophy','d-pens':'pencil cup'};
    for(const id in DN){const V=D[DN[id]];if(V)VXS.deco[id]=vxsSnap(V,{k:4,pitch:.3,yaw:-.35,pad:.06})}
-   const B=by(bd);
-   if(B.chalkboard){const u=vxsSnap(B.chalkboard,{k:2});css.push(`.vxl .board{background:none;box-shadow:none;border-radius:0;border-style:solid;border-width:16px 16px 32px;border-image:url(${u}) 8 8 16 fill / 16px 16px 32px round;image-rendering:pixelated;filter:drop-shadow(0 8px 0 rgb(0 0 0/.14))}.vxl .board::after{display:none}`);
-    if(B.chalk){const C=B.chalk,cu=vxsSnap(C,{k:2,pitch:.5});css.push(`.vxl .board::after{display:block;content:"";position:absolute;left:28px;right:auto;top:calc(100% + 2px);bottom:auto;width:${C.w*4}px;height:${Math.round((C.h*Math.cos(.5)+C.d*Math.sin(.5))*4)}px;background:url(${cu}) 0 0/100% 100% no-repeat;border-radius:0;box-shadow:none;image-rendering:pixelated}`)}}
-   if(sch&&sch.scene&&sch.scene.free){VXS.sch=sch;vxsHero();addEventListener('resize',()=>{clearTimeout(VXS.rt);VXS.rt=setTimeout(vxsHero,250)})}
+   VXS.lib=L;VXS.desk=D;vxsStack();
   }catch(e){}
   if(css.length){const st=document.createElement('style');st.id='vxs';st.textContent=css.join('\n');document.head.append(st);document.body.classList.add('vxl')}
   VXS.st='ok';if((location.hash.slice(1)||'home')==='library')renderLib()})}
