@@ -36,6 +36,13 @@ Pinyin data in `extension/pinyin-data.js` comes from [mozillazg/pinyin-data](htt
 
 Settings → Pages → Build and deployment → Source: **Deploy from a branch**, Branch: **main**, folder **/ (root)**. The site will be at `https://ciizuu.github.io/gaoxingchineseschool/`.
 
-## The desk
+## Voxel art
 
-The Desk page is drawn in voxels by `voxrt.js`. The models come from `desk/hanzi-desk.json`, an Asset Studio project file. To change how the desk items look, open that file in Asset Studio (Export > Project file > Open project file), edit the models, save the project file and replace `desk/hanzi-desk.json`. Keep each model's name the same as the item's name in the shop (Desk lamp, Study plant, Notebook and so on): that is how the site finds it. The scene in the project sets where things go on a new desk. The assets named Wall and Desk are the room itself: edit them like any other model. Their first two colours (the wall stripes) and first four (the desk wood) are swapped for the colours people pick in the shop.
+The desk, library, chalkboard and home-page school are drawn in voxels by `voxrt.js`. Each comes from an Asset Studio project file in `art/`:
+
+- `art/desk.json`: the Desk page. Every desk item, plus the Wall and Desk.
+- `art/library.json`: the bookcase. Book is one spine (its top and bottom 6 rows and 2 columns each side stay fixed; the middle stretches to fit). Flat book, Shelf board, Back panel, Case wood and Plaque work the same way.
+- `art/chalkboard.json`: the board on the home page. Keep its frame 3 blocks thick. Chalk tray sits under it.
+- `art/school.json`: the picture behind the chalkboard. The whole Free scene is used as you arrange it, from the saved camera angle.
+
+To change any of them, open the file in Asset Studio (Open in the top bar), edit, press Save and replace the file in `art/` with the same name. Keep each model's name as it is: the site finds models by name. Colours 0 and 1 of the books, the first two wall colours and the first four desk colours are swapped for the shelf, wall and wood colours the site picks.

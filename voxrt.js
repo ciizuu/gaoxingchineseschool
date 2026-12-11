@@ -1,4 +1,4 @@
-/* Voxel renderer from Asset Studio (Tisustory voxSmooth). Draws the desk on the Desk page. */
+/* Voxel renderer from Asset Studio (Tisustory voxSmooth). Draws the voxel art from the projects in art/. */
 (function(G){
 'use strict';
 /* ---- Tisustory's voxel smoothing, unchanged ---- */
@@ -105,13 +105,14 @@ const RC=new Map();function recol(V,o,map){if(!o)return V;const pal=V.pal.slice(
 Renderer.prototype.camera=function(scene,cam){const cv=this.cv,a=cv.width/cv.height;let cen,hh;
  if(scene.preset==='room'){cen=[2.1,1.05,.6];hh=1.62}
  else if(scene.preset==='free'){const g=scene.ground||{},W=+g.w||6,D=+g.d||4,wl=g.walls||{},wh=(wl.back||wl.left||wl.right)?(+wl.h||2.5):.6;cen=[W/2,Math.min(1.2,wh*.35),D/2];hh=Math.max(1.2,Math.hypot(W,D)*.42+.3,wh*.6+.4)}
+ else if(scene.preset==='front'){const V=scene.items[0]&&scene.items[0].V;const w=V?V.w/V.res:1,h=V?V.h/V.res:1,d=V?V.d/V.res:0;const tp=Math.sin(Math.abs(cam.pitch||0));cen=[0,h/2+d*tp*.5,0];hh=Math.max(h/2+d*tp*.5,w/2/a)+(scene.pad||0)}
  else if(scene.preset==='sticker'){const V=scene.items[0]&&scene.items[0].V;const w=V?V.w/V.res:1,h=V?V.h/V.res:.1,d=V?V.d/V.res:1;cen=[0,h/2,0];hh=Math.max(d/2,w/2/a)*1.04+.01}
  else{const V=scene.items[0]&&scene.items[0].V,s=(scene.items[0]&&scene.items[0].s)||1;const w=V?V.w/V.res*s:1,h=V?V.h/V.res*s:1,d=V?V.d/V.res*s:1;const pb=scene.noPlinth?0:.14*plk(scene);cen=[0,pb+h/2,0];hh=Math.max(.3,Math.max(h*.62+.25,Math.hypot(w,d)*.5*Math.max(1,1/a)+.2))}
- hh/=(cam.zoom||1);const view=mul(mul(RX(cam.pitch),RY(cam.yaw)),T(-cen[0],-cen[1],-cen[2]));this.VP=mul(ORTHO(-hh*a,hh*a,-hh,hh,-50,50),view);return this.VP};
+ cen=[cen[0]+(+cam.cx||0),cen[1]+(+cam.cy||0),cen[2]];hh/=(cam.zoom||1);const view=mul(mul(RX(cam.pitch),RY(cam.yaw)),T(-cen[0],-cen[1],-cen[2]));this.VP=mul(ORTHO(-hh*a,hh*a,-hh,hh,-50,50),view);return this.VP};
 const plk=scene=>{const it=scene.items[0],V=it&&it.V;return V?Math.max(.35,Math.max(V.w,V.d)/V.res*(it.s||1)*1.2/1.3):1};
 Renderer.prototype.itemM=function(scene,it,i,t){const hop=it._hop?Math.sin(Math.min(1,(t-it._hop)/280)*Math.PI)*.12:0,s=it.s||1;
  if(scene.preset==='room')return mul(mul(T(it.x,DESK_Y+(+it.y||0)+hop,it.z),RY(it.r||0)),SC(s));
- if(scene.preset==='free')return mul(mul(T(it.x,.125+(+it.y||0)+hop,it.z),RY(it.r||0)),SC(s));const base=scene.noPlinth||scene.preset==='sticker'?0:.14*plk(scene);return mul(mul(T(0,base+hop,0),RY(it.r||0)),SC(s))};
+ if(scene.preset==='free')return mul(mul(T(it.x,.125+(+it.y||0)+hop,it.z),RY(it.r||0)),SC(s));const base=scene.noPlinth||scene.preset==='sticker'||scene.preset==='front'?0:.14*plk(scene);return mul(mul(T(0,base+hop,0),RY(it.r||0)),SC(s))};
 Renderer.prototype.draw=function(scene,cam,o){o=o||{};const gl=this.gl,cv=this.cv,t=performance.now();this.camera(scene,cam);gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  const bg=o.pick?[0,0,0,1]:scene.transparent?[0,0,0,0]:(()=>{const c=hex(scene.bg||'#efe3d0');return[...c,1]})();gl.clearColor(...bg);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const night=!!scene.night,P=this.PR;gl.useProgram(P);const u=n=>gl.getUniformLocation(P,n);gl.uniformMatrix4fv(u('uVP'),false,this.VP);
@@ -126,8 +127,8 @@ Renderer.prototype.draw=function(scene,cam,o){o=o||{};const gl=this.gl,cv=this.c
  const free=scene.preset==='free';
  if(room){const wv=scene.wallV,dv=scene.deskV;draw(wv?recol(wv,night&&wv.pal[5]==='#8fd3ff'?Object.assign({n5:'#1d2350',n6:'#2a2f66',n7:'#3b3f7a',n8:'#fff3b0',n11:'#fff6c7',lit:[8,11]},scene.wall):scene.wall,[['c1',0],['c2',1],['n5',5],['n6',6],['n7',7],['n8',8],['n11',11]]):this.builtin('wall',scene.wall?Object.assign({},scene.wall,{night}):night),wv?surfOf({},wv):'',T(DESK_W/2,0,-.06),o.pick);draw(dv?recol(dv,scene.desk,[['c2',0],['c1',1],['c3',2],['c2',3]]):this.builtin('desk',scene.desk||null),dv?surfOf({},dv):'',T(DESK_W/2,0,DESK_D/2),o.pick)}
  else if(free){const g=scene.ground||{};draw(this.builtin('ground',g),'',T((+g.w||6)/2,0,(+g.d||4)/2),o.pick)}
- else if(!scene.noPlinth&&scene.preset!=='sticker')draw(this.builtin('plinth'),'round',SC(plk(scene)),o.pick);
- if(!o.pick&&scene.preset!=='sticker'){gl.useProgram(this.SPR);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const l=gl.getAttribLocation(this.SPR,'aQ');gl.bindBuffer(gl.ARRAY_BUFFER,this.qb);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+ else if(!scene.noPlinth&&scene.preset!=='sticker'&&scene.preset!=='front')draw(this.builtin('plinth'),'round',SC(plk(scene)),o.pick);
+ if(!o.pick&&scene.preset!=='sticker'&&scene.preset!=='front'){gl.useProgram(this.SPR);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const l=gl.getAttribLocation(this.SPR,'aQ');gl.bindBuffer(gl.ARRAY_BUFFER,this.qb);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
   gl.uniformMatrix4fv(gl.getUniformLocation(this.SPR,'uVP'),false,this.VP);gl.uniform1f(gl.getUniformLocation(this.SPR,'uA'),night?.25:.3);
   scene.items.forEach(it=>{if(!it.V||(room&&+it.y>.02))return;const s=it.s||1,y=room?DESK_Y:free?.125:(scene.noPlinth?0:.14*plk(scene));gl.uniform3fv(gl.getUniformLocation(this.SPR,'uC'),[room||free?it.x:0,y+.003,room||free?it.z:0]);gl.uniform2fv(gl.getUniformLocation(this.SPR,'uS'),[it.V.w/it.V.res*.62*s,it.V.d/it.V.res*.62*s]);gl.drawArrays(gl.TRIANGLES,0,6)});
   gl.disableVertexAttribArray(l);gl.depthMask(true);gl.disable(gl.BLEND)}
