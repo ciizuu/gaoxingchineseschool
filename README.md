@@ -42,7 +42,7 @@ The desk, library, chalkboard and home-page school are drawn in voxels by `voxrt
 
 - `art/desk.json`: the Desk page. Every desk item, plus the Wall and Desk.
 - `art/library.json`: the bookcase. Book is one spine (its top and bottom 6 rows and 2 columns each side stay fixed; the middle stretches to fit). Flat book, Shelf board, Back panel, Case wood and Plaque work the same way.
-- `art/chalkboard.json`: the board on the home page. Keep its frame 3 blocks thick. Chalk tray sits under it.
-- `art/school.json`: the picture behind the chalkboard. The whole Free scene is used as you arrange it, from the saved camera angle.
+- `art/chalkboard.json`: the board on the home page. The outer 4 blocks at the top and sides and the bottom 8 rows (frame and ledge) are kept as drawn; the middle repeats to fit the text. Chalk sits on the ledge.
+- `art/school.json`: the picture behind the chalkboard. The whole Free scene is used as you arrange it, from the saved camera angle, centred on the school. The site sets the zoom so its blocks match the rest of the art, and keeps the school to the right of the board.
 
 To change any of them, open the file in Asset Studio (Open in the top bar), edit, press Save and replace the file in `art/` with the same name. Keep each model's name as it is: the site finds models by name. After changing anything in `art/` or `voxrt.js`, raise `ART_V` in index.html (and the `?v=` on the voxrt.js script tag for voxrt.js) so browsers don't keep showing the old version. Colours 0 and 1 of the books, the first two wall colours and the first four desk colours are swapped for the shelf, wall and wood colours the site picks.

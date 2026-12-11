@@ -75,8 +75,8 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
 .board .big{font:clamp(40px,6vw,60px)/1 "ZCOOL KuaiLe",sans-serif}.board .big small{font-size:.38em;opacity:.85}
 .chalkbar{height:12px;border-radius:99px;background:rgb(255 255 255/.16);overflow:hidden;margin:10px 0 16px}.chalkbar i{display:block;height:100%;background:#ffe27a;border-radius:99px}
 .board::after{content:"";position:absolute;left:12%;right:12%;bottom:-22px;height:10px;border-radius:0 0 8px 8px;background:#a8703e}
-.hero .vxs{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:right bottom;image-rendering:pixelated}
-.hero.vx{background:linear-gradient(var(--sky1),var(--sky2))}.hero.vx svg.scene>:not(defs):not(.lfg){display:none}
+.hero .vxs{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+.hero.vx{background:linear-gradient(light-dark(#bfdcea,var(--sky1)),light-dark(#f7e9d3,var(--sky2)))}.hero.vx svg.scene>:not(defs):not(.lfg){display:none}
 @media(max-width:700px){.hero .vxs{height:210px}}
 .vxl .deco2 img{display:block;width:100%;height:auto;image-rendering:pixelated}
 .scene canvas.vx{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:grab;touch-action:pan-y}.scene.arr canvas.vx{cursor:move}
@@ -550,7 +550,7 @@ details.bk{margin-top:30px}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
-<script src="voxrt.js?v=4"></script>
+<script src="voxrt.js?v=5"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1359,11 +1359,18 @@ function vxEvents(){const cv=VX.cv;let dr=null;const cl=(v,a,b)=>Math.max(a,Math
 /* ---------- voxel skins: library, chalkboard and school (Asset Studio projects in art/) ---------- */
 const VXS={st:'',R:null,cv:null,deco:{}};
 // bump ART_V whenever a file in art/ or voxrt.js changes, so browsers fetch the new one
-const ART_V=4;
+const ART_V=5;
 function vxsSnap(V,o){o=o||{};const k=o.k||2,p=o.pitch||0,cv=VXS.cv;cv.width=Math.max(1,Math.round(V.w*k));cv.height=Math.max(1,Math.round((V.h*Math.cos(p)+V.d*Math.sin(p)+(o.pad||0)*V.res)*k));
  VXS.R.draw({preset:'front',transparent:true,pad:o.pad||0,items:[{V,s:1,r:o.yaw||0}]},{yaw:0,pitch:p});return cv.toDataURL()}
+// the school behind the chalkboard: drawn at the size it is shown (2 screen pixels per drawn pixel), with a fixed number of pixels per unit,
+// so its blocks match the rest of the site; on wide screens the school sits to the right of the board, on phones in the middle
+function vxsHero(){const sch=VXS.sch,im=$('.hero .vxs'),hero=$('.hero');if(!sch||!im||!hero)return;const phone=innerWidth<=700,W=hero.clientWidth,H=phone?210:hero.clientHeight;if(!W||!H)return;
+ if(VXS.hw===W&&VXS.hh===H&&VXS.hd===matchMedia('(prefers-color-scheme: dark)').matches)return;VXS.hw=W;VXS.hh=H;VXS.hd=matchMedia('(prefers-color-scheme: dark)').matches;
+ const cv=VXS.cv,byId={};for(const a of sch.assets)byId[a.id]=a;cv.width=Math.round(W/2);cv.height=Math.round(H/2);const ppu=phone?18:40,cam={...(sch.fcam||{yaw:0,pitch:.3}),ppu,sx:phone?0:-(cv.width/2/ppu)*.44};
+ VXS.R.draw({preset:'free',light:sch.scene.light,transparent:true,night:VXS.hd,ground:sch.scene.free.ground,plants:sch.scene.free.plants,items:sch.scene.free.items.map(it=>({...it,V:byId[it.a]})).filter(it=>it.V)},cam,{t:1});
+ im.src=cv.toDataURL();im.hidden=false;hero.classList.add('vx')}
 const vxsTint=(V,a,b)=>({...V,id:V.id+a+b,pal:[a,b,...V.pal.slice(2)]});
-function vxsInit(){if(VXS.st||!window.VoxRT||!(VoxRT.ver>=2))return;VXS.st='load';
+function vxsInit(){if(VXS.st||!window.VoxRT||!(VoxRT.ver>=5))return;VXS.st='load';
  try{VXS.cv=document.createElement('canvas');VXS.R=new VoxRT.Renderer(VXS.cv,{preserve:true})}catch(e){VXS.st='fail';return}
  const get=n=>fetch('art/'+n+'.json?v='+ART_V).then(r=>r.ok?r.json():null).catch(()=>null),by=q=>{const o={};for(const a of(q&&q.assets)||[])o[String(a.name).trim().toLowerCase()]=a;return o};
  Promise.all(['library','chalkboard','school','desk'].map(get)).then(([lib,bd,sch,desk])=>{const css=[],img=(u,s)=>`url(${u}) ${s}`;
@@ -1378,11 +1385,9 @@ function vxsInit(){if(VXS.st||!window.VoxRT||!(VoxRT.ver>=2))return;VXS.st='load
    const DN={'d-plant':'study plant','d-globe':'globe','d-cat':'lucky cat','d-books':'book stack','d-trophy':'trophy','d-pens':'pencil cup'};
    for(const id in DN){const V=D[DN[id]];if(V)VXS.deco[id]=vxsSnap(V,{k:4,pitch:.3,yaw:-.35,pad:.06})}
    const B=by(bd);
-   if(B.chalkboard)css.push(`.vxl .board{border-radius:0;border-image:${img(vxsSnap(B.chalkboard),'6 fill / 12px round')};image-rendering:pixelated}`);
-   if(B['chalk tray']){const T=B['chalk tray'],u=vxsSnap(T,{k:2,pitch:.6});css.push(`.vxl .board::after{background:url(${u}) center/100% 100% no-repeat;border-radius:0;height:auto;aspect-ratio:${T.w}/${(T.h*Math.cos(.6)+T.d*Math.sin(.6)).toFixed(2)};top:calc(100% + 4px);bottom:auto;image-rendering:pixelated}`)}
-   if(sch&&sch.scene&&sch.scene.free){const S0=by(sch),byId={};for(const a of sch.assets)byId[a.id]=a;const cv=VXS.cv;cv.width=720;cv.height=340;
-    VXS.R.draw({preset:'free',transparent:true,night:matchMedia('(prefers-color-scheme: dark)').matches,ground:sch.scene.free.ground,plants:sch.scene.free.plants,items:sch.scene.free.items.map(it=>({...it,V:byId[it.a]})).filter(it=>it.V)},sch.fcam||{yaw:0,pitch:.3},{t:1});
-    const im=$('.hero .vxs');im.src=cv.toDataURL();im.hidden=false;$('.hero').classList.add('vx')}
+   if(B.chalkboard){const u=vxsSnap(B.chalkboard,{k:2});css.push(`.vxl .board{background:none;box-shadow:none;border-radius:0;border-style:solid;border-width:16px 16px 32px;border-image:url(${u}) 8 8 16 fill / 16px 16px 32px round;image-rendering:pixelated;filter:drop-shadow(0 8px 0 rgb(0 0 0/.14))}.vxl .board::after{display:none}`);
+    if(B.chalk){const C=B.chalk,cu=vxsSnap(C,{k:2,pitch:.5});css.push(`.vxl .board::after{display:block;content:"";position:absolute;left:28px;right:auto;top:calc(100% + 2px);bottom:auto;width:${C.w*4}px;height:${Math.round((C.h*Math.cos(.5)+C.d*Math.sin(.5))*4)}px;background:url(${cu}) 0 0/100% 100% no-repeat;border-radius:0;box-shadow:none;image-rendering:pixelated}`)}}
+   if(sch&&sch.scene&&sch.scene.free){VXS.sch=sch;vxsHero();addEventListener('resize',()=>{clearTimeout(VXS.rt);VXS.rt=setTimeout(vxsHero,250)})}
   }catch(e){}
   if(css.length){const st=document.createElement('style');st.id='vxs';st.textContent=css.join('\n');document.head.append(st);document.body.classList.add('vxl')}
   VXS.st='ok';if((location.hash.slice(1)||'home')==='library')renderLib()})}

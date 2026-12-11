@@ -44,7 +44,7 @@ const BUILT={
     const t=(y-1.58)/.94;return t<.35?7:t<.7?6:5}
    const dx=Math.abs(x-3.55),dy=Math.abs(y-1.45);if(o.deco!==false&&dx+dy<.42)return dx+dy>.36||(dx<.03&&dy<.2)||(dy<.03&&dx<.2)?10:9;
    return Math.floor(x*4)%2});return m.done({id:'_wall'+(night?'n':'d')+(o.c1||'')+(o.deco===false?'p':'')})},
- ground:g=>{const W=Math.max(1,Math.min(16,+g.w||6)),D=Math.max(1,Math.min(16,+g.d||4)),wl=g.walls||{},WH=(wl.back||wl.left||wl.right)?Math.max(.5,Math.min(5,+wl.h||2.5)):.125;
+ ground:g=>{const W=Math.max(1,Math.min(40,+g.w||6)),D=Math.max(1,Math.min(40,+g.d||4)),wl=g.walls||{},WH=(wl.back||wl.left||wl.right)?Math.max(.5,Math.min(5,+wl.h||2.5)):.125;
   const sh=(c,k)=>{const n=parseInt(String(c||'#888888').slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k))).toString(16).padStart(2,'0');return'#'+f(n>>16)+f(n>>8&255)+f(n&255)};
   const pal=[g.col||'#8fcf6a',g.col2||sh(g.col,.88),sh(g.col,.72),wl.col||'#cfe6fb',sh(wl.col||'#cfe6fb',.9),sh(wl.col||'#cfe6fb',.62)];const m=mk(W,D,WH,8,pal);const t=.125,st=g.style||'plain';
   m.fill((x,y,z,a,b,c)=>{const wall=(wl.back&&z<t)||(wl.left&&x<t)||(wl.right&&x>W-t);if(wall)return y<.25?5:(Math.floor((wl.back&&z<t?x:z)*4)%2?3:4);if(y>t)return null;
@@ -77,7 +77,7 @@ function invert(a){const o=new Float32Array(16);const b00=a[0]*a[5]-a[1]*a[4],b0
  o[12]=(a[5]*b07-a[4]*b09-a[6]*b06)*det;o[13]=(a[0]*b09-a[1]*b07+a[2]*b06)*det;o[14]=(a[13]*b01-a[12]*b03-a[14]*b00)*det;o[15]=(a[8]*b03-a[9]*b01+a[10]*b00)*det;return o}
 /* ---- nature, as in Tisustory: grass blades over grass ground, and plants painted onto the ground (grass, flowers, reeds, pebbles, fallen leaves). Blades and flowers sway. ---- */
 const PLANT_KINDS=['grass','flowers','reeds','pebbles','leaves'];
-function natureMesh(g,pl){const P=[],N=[],C=[],W=[];const GW=Math.max(1,Math.min(16,+g.w||6)),GD=Math.max(1,Math.min(16,+g.d||4)),Y=.125,R=4;
+function natureMesh(g,pl){const P=[],N=[],C=[],W=[];const GW=Math.max(1,Math.min(40,+g.w||6)),GD=Math.max(1,Math.min(40,+g.d||4)),Y=.125,R=4;
  const base=hex(g.col||'#8fcf6a'),mixc=(c,k,t)=>c.map((v,i)=>Math.min(1,v*k+(t?t[i]:0)));
  const v=(p,n,c,w,lit)=>{P.push(p[0],p[1],p[2]);N.push(n[0],n[1],n[2]);C.push(c[0],c[1],c[2],lit?1:0);W.push(w)};
  const blade=(x,z,h,w,lean,a,c0,c1)=>{const ca=Math.cos(a)*w,sa=Math.sin(a)*w,n=[-Math.sin(a)*.5,.6,Math.cos(a)*.6+.2];v([x-ca,Y,z-sa],n,c0,0);v([x+ca,Y,z+sa],n,c0,0);v([x+lean*Math.cos(a+1.57),Y+h,z+lean*Math.sin(a+1.57)],n,c1,h)};
@@ -162,7 +162,7 @@ Renderer.prototype.camera=function(scene,cam){const cv=this.cv,a=cv.width/cv.hei
  else if(scene.preset==='front'){const V=scene.items[0]&&scene.items[0].V;const w=V?V.w/V.res:1,h=V?V.h/V.res:1,d=V?V.d/V.res:0;const tp=Math.sin(Math.abs(cam.pitch||0));cen=[0,h/2+d*tp*.5,0];hh=Math.max(h/2+d*tp*.5,w/2/a)+(scene.pad||0)}
  else if(scene.preset==='sticker'){const V=scene.items[0]&&scene.items[0].V;const w=V?V.w/V.res:1,h=V?V.h/V.res:.1,d=V?V.d/V.res:1;cen=[0,h/2,0];hh=Math.max(d/2,w/2/a)*1.04+.01}
  else{const V=scene.items[0]&&scene.items[0].V,s=(scene.items[0]&&scene.items[0].s)||1;const w=V?V.w/V.res*s:1,h=V?V.h/V.res*s:1,d=V?V.d/V.res*s:1;const pb=scene.noPlinth?0:.14*plk(scene);cen=[0,pb+h/2,0];hh=Math.max(.3,Math.max(h*.62+.25,Math.hypot(w,d)*.5*Math.max(1,1/a)+.2))}
- cen=[cen[0]+(+cam.cx||0),cen[1]+(+cam.cy||0),cen[2]];hh/=(cam.zoom||1);const view=mul(mul(RX(cam.pitch),RY(cam.yaw)),T(-cen[0],-cen[1],-cen[2]));this.VP=mul(ORTHO(-hh*a,hh*a,-hh,hh,-50,50),view);return this.VP};
+ cen=[cen[0]+(+cam.cx||0),cen[1]+(+cam.cy||0),cen[2]+(+cam.cz||0)];hh/=(cam.zoom||1);if(+cam.ppu>0)hh=cv.height/2/cam.ppu;const view=mul(T(-(+cam.sx||0),-(+cam.sy||0),0),mul(mul(RX(cam.pitch),RY(cam.yaw)),T(-cen[0],-cen[1],-cen[2])));this.VP=mul(ORTHO(-hh*a,hh*a,-hh,hh,-50,50),view);return this.VP};
 const plk=scene=>{const it=scene.items[0],V=it&&it.V;return V?Math.max(.35,Math.max(V.w,V.d)/V.res*(it.s||1)*1.2/1.3):1};
 Renderer.prototype.itemM=function(scene,it,i,t){const hop=it._hop?Math.sin(Math.min(1,(t-it._hop)/280)*Math.PI)*.12:0,s=it.s||1;
  if(scene.preset==='room')return mul(mul(T(it.x,DESK_Y+(+it.y||0)+hop,it.z),RY(it.r||0)),SC(s));
@@ -170,11 +170,11 @@ Renderer.prototype.itemM=function(scene,it,i,t){const hop=it._hop?Math.sin(Math.
 Renderer.prototype.draw=function(scene,cam,o){o=o||{};const gl=this.gl,cv=this.cv,t=performance.now();this.camera(scene,cam);gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  const bg=o.pick?[0,0,0,1]:scene.transparent?[0,0,0,0]:(()=>{const c=hex(scene.bg||'#efe3d0');return[...c,1]})();gl.clearColor(...bg);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const night=!!scene.night,P=this.PR;gl.useProgram(P);const u=n=>gl.getUniformLocation(P,n);gl.uniformMatrix4fv(u('uVP'),false,this.VP);
- const sun=night?[.2,.6,.4]:[-.45,.75,.55],sl=Math.hypot(...sun);gl.uniform3fv(u('uSun'),sun.map(v=>v/sl));gl.uniform3fv(u('uSunC'),night?[.12,.14,.3]:[.62,.58,.5]);gl.uniform3fv(u('uAmb'),night?[.22,.22,.42]:[.6,.62,.68]);
+ const gold=!night&&scene.light==='golden',sun=night?[.2,.6,.4]:gold?[-.62,.55,.56]:[-.45,.75,.55],sl=Math.hypot(...sun),sunC=night?[.12,.14,.3]:gold?[.74,.6,.44]:[.62,.58,.5],amb=night?[.22,.22,.42]:gold?[.55,.55,.62]:[.6,.62,.68];gl.uniform3fv(u('uSun'),sun.map(v=>v/sl));gl.uniform3fv(u('uSunC'),sunC);gl.uniform3fv(u('uAmb'),amb);
  const LP=[],LC=[],LR=[];scene.items.forEach((it,k)=>{if(LP.length>=24||!it.V)return;const lt=lightOf(it);if(!lt||!lt.on||(!night&&!lt.always))return;const M=this.itemM(scene,it,k,t),c=litCentre(it.V),sc=it.s||1;
   const x=c[0]*sc,y=c[1]*sc,z=c[2]*sc,ca=Math.cos(it.r||0),sa=Math.sin(it.r||0);LP.push(M[12]+x*ca+z*sa,M[13]+y,M[14]-x*sa+z*ca);const col=hex(lt.col||'#ffc873'),st=+lt.str||1;LC.push(col[0]*st,col[1]*st,col[2]*st);LR.push(+lt.range||2.4)});
  while(LP.length<24){LP.push(0,-999,0);LC.push(0,0,0);LR.push(1)}
- gl.uniform3fv(u('uLP'),LP);gl.uniform3fv(u('uLC'),LC);gl.uniform1fv(u('uLR'),LR);this._lu={sun:sun.map(v=>v/sl),sunC:night?[.12,.14,.3]:[.62,.58,.5],amb:night?[.22,.22,.42]:[.6,.62,.68],LP,LC,LR,t:o.t!=null?o.t:t/1000};
+ gl.uniform3fv(u('uLP'),LP);gl.uniform3fv(u('uLC'),LC);gl.uniform1fv(u('uLR'),LR);this._lu={sun:sun.map(v=>v/sl),sunC,amb,LP,LC,LR,t:o.t!=null?o.t:t/1000};
  gl.uniform1f(u('uT'),o.t!=null?o.t:t/1000);const lW=gl.getAttribLocation(P,'aW');gl.disableVertexAttribArray(lW);gl.vertexAttrib1f(lW,0);
  const draw=(V,mode,M,pick,pc,sel)=>{if(V&&V.tree)return this.drawTree(V,M,pick,pc,sel,u);const m=this.mesh(V,mode);gl.useProgram(P);gl.uniformMatrix4fv(u('uM'),false,M);gl.uniform1f(u('uPick'),pick?1:0);gl.uniform3fv(u('uPickC'),pc||[0,0,0]);gl.uniform1f(u('uSel'),sel||0);
   for(const[n,b,s]of[['aP',m.p,3],['aN',m.nn,3],['aC',m.c,4]]){const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,m.n)};
@@ -210,5 +210,5 @@ Renderer.prototype.pick=function(scene,cam,cx,cy){const r=this.cv.getBoundingCli
  this.draw(scene,cam,{pick:true});const d=new Uint8Array(4);this.gl.readPixels(px,py,1,1,this.gl.RGBA,this.gl.UNSIGNED_BYTE,d);return d[0]-1};
 Renderer.prototype.deskPoint=function(scene,cam,cx,cy){this.camera(scene,cam);const r=this.cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=1-(cy-r.top)/r.height*2,inv=invert(this.VP);
  const un=z=>{const v=[nx,ny,z,1],o=[0,0,0,0];for(let i=0;i<4;i++)for(let k=0;k<4;k++)o[i]+=inv[k*4+i]*v[k];return o.map(q=>q/o[3])};const PY=scene.preset==='free'?.125:DESK_Y,a=un(-1),b=un(1),t=(PY-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t]};
-G.VoxRT={ver:4,TREE_KINDS,treeSize,swaying,PLANT_KINDS,voxSmooth,meshOf,Renderer,mk,hsh,BUILT,DESK_W,DESK_D,DESK_Y};
+G.VoxRT={ver:5,TREE_KINDS,treeSize,swaying,PLANT_KINDS,voxSmooth,meshOf,Renderer,mk,hsh,BUILT,DESK_W,DESK_D,DESK_Y};
 })(window);
