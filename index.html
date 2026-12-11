@@ -79,6 +79,8 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
 .chalkbar{height:12px;border-radius:99px;background:rgb(255 255 255/.16);overflow:hidden;margin:10px 0 16px}.chalkbar i{display:block;height:100%;background:#ffe27a;border-radius:99px}
 .board::after{content:"";position:absolute;left:12%;right:12%;bottom:-22px;height:10px;border-radius:0 0 8px 8px;background:#a8703e}
 .hero .vxs{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+.hero.vx::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgb(0 0 0/.78),rgb(0 0 0/.6) 30%,rgb(0 0 0/.25) 48%,rgb(0 0 0/0) 62%);pointer-events:none}.hero.vx .herow{z-index:1}
+@media(max-width:700px){.hero.vx::after{top:0;bottom:auto;height:210px;background:linear-gradient(to bottom,rgb(0 0 0/0) 40%,rgb(0 0 0/.7))}}
 .hero.vx{background:linear-gradient(light-dark(#bfdcea,var(--sky1)),light-dark(#f7e9d3,var(--sky2)))}.hero.vx svg.scene>:not(defs):not(.lfg){display:none}
 @media(max-width:700px){.hero .vxs{height:210px}}
 .vxl .deco2 img{display:block;width:100%;height:auto;image-rendering:pixelated}
