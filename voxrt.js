@@ -100,6 +100,8 @@ const LCC=new WeakMap();function litCentre(V){let c=LCC.get(V);if(c&&c.k===V.v.l
  if(lit.size)for(let y=0;y<V.h;y++)for(let z=0;z<V.d;z++)for(let x=0;x<V.w;x++)if(lit.has(V.v[(y*V.d+z)*V.w+x])){sx+=x+.5;sy+=y+.5;sz+=z+.5;n++}
  const R=V.res||16,p=n?[(sx/n-V.w/2)/R,sy/n/R,(sz/n-V.d/2)/R]:[0,V.h/R*.85,0];LCC.set(V,{k:V.v.length+':'+(V.lit||[]).join(),p});return p}
 const surfOf=(it,V)=>smAmt(it.surf!=null&&it.surf!==''?it.surf:(V.sm!=null?V.sm:V.smooth));
+// a wall or desk model in the site's chosen colours: the first palette slots take them
+const RC=new Map();function recol(V,o,map){if(!o)return V;const pal=V.pal.slice();for(const[k,i]of map)if(o[k]&&i<pal.length)pal[i]=o[k];const lit=o.lit||V.lit,key=V.id+'|'+pal.join()+'|'+lit;let r=RC.get(key);if(!r||r.src!==V.v){r={...V,id:V.id+'~'+pal.join('')+lit,pal,lit,src:V.v};if(RC.size>24)RC.clear();RC.set(key,r)}return r}
 Renderer.prototype.camera=function(scene,cam){const cv=this.cv,a=cv.width/cv.height;let cen,hh;
  if(scene.preset==='room'){cen=[2.1,1.05,.6];hh=1.62}
  else if(scene.preset==='free'){const g=scene.ground||{},W=+g.w||6,D=+g.d||4,wl=g.walls||{},wh=(wl.back||wl.left||wl.right)?(+wl.h||2.5):.6;cen=[W/2,Math.min(1.2,wh*.35),D/2];hh=Math.max(1.2,Math.hypot(W,D)*.42+.3,wh*.6+.4)}
@@ -122,7 +124,7 @@ Renderer.prototype.draw=function(scene,cam,o){o=o||{};const gl=this.gl,cv=this.c
   for(const[n,b,s]of[['aP',m.p,3],['aN',m.nn,3],['aC',m.c,4]]){const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,m.n)};
  const room=scene.preset==='room';
  const free=scene.preset==='free';
- if(room){draw(this.builtin('wall',scene.wall?Object.assign({},scene.wall,{night}):night),'',T(DESK_W/2,0,-.06),o.pick);draw(this.builtin('desk',scene.desk||null),'',T(DESK_W/2,0,DESK_D/2),o.pick)}
+ if(room){const wv=scene.wallV,dv=scene.deskV;draw(wv?recol(wv,night&&wv.pal[5]==='#8fd3ff'?Object.assign({n5:'#1d2350',n6:'#2a2f66',n7:'#3b3f7a',n8:'#fff3b0',n11:'#fff6c7',lit:[8,11]},scene.wall):scene.wall,[['c1',0],['c2',1],['n5',5],['n6',6],['n7',7],['n8',8],['n11',11]]):this.builtin('wall',scene.wall?Object.assign({},scene.wall,{night}):night),wv?surfOf({},wv):'',T(DESK_W/2,0,-.06),o.pick);draw(dv?recol(dv,scene.desk,[['c2',0],['c1',1],['c3',2],['c2',3]]):this.builtin('desk',scene.desk||null),dv?surfOf({},dv):'',T(DESK_W/2,0,DESK_D/2),o.pick)}
  else if(free){const g=scene.ground||{};draw(this.builtin('ground',g),'',T((+g.w||6)/2,0,(+g.d||4)/2),o.pick)}
  else if(!scene.noPlinth&&scene.preset!=='sticker')draw(this.builtin('plinth'),'round',SC(plk(scene)),o.pick);
  if(!o.pick&&scene.preset!=='sticker'){gl.useProgram(this.SPR);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const l=gl.getAttribLocation(this.SPR,'aQ');gl.bindBuffer(gl.ARRAY_BUFFER,this.qb);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
@@ -134,5 +136,5 @@ Renderer.prototype.pick=function(scene,cam,cx,cy){const r=this.cv.getBoundingCli
  this.draw(scene,cam,{pick:true});const d=new Uint8Array(4);this.gl.readPixels(px,py,1,1,this.gl.RGBA,this.gl.UNSIGNED_BYTE,d);return d[0]-1};
 Renderer.prototype.deskPoint=function(scene,cam,cx,cy){this.camera(scene,cam);const r=this.cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=1-(cy-r.top)/r.height*2,inv=invert(this.VP);
  const un=z=>{const v=[nx,ny,z,1],o=[0,0,0,0];for(let i=0;i<4;i++)for(let k=0;k<4;k++)o[i]+=inv[k*4+i]*v[k];return o.map(q=>q/o[3])};const PY=scene.preset==='free'?.125:DESK_Y,a=un(-1),b=un(1),t=(PY-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t]};
-G.VoxRT={voxSmooth,meshOf,Renderer,mk,hsh,DESK_W,DESK_D,DESK_Y};
+G.VoxRT={voxSmooth,meshOf,Renderer,mk,hsh,BUILT,DESK_W,DESK_D,DESK_Y};
 })(window);

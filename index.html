@@ -1320,7 +1320,7 @@ function vxPos(o,id){if(o.X!=null)return;const nm=id==='nb'?'notebook':((dkArt(i
 function vxBuild(){const d=deskState(),[w1,w2]=WALLS[d.wall],[d1,d2]=WOODS[d.wood],grow=.75+.5*Math.min(1,nKnown()/600);
  const list=[...d.items.map((o,i)=>({o,k:i,id:o.id})),{o:d.nb,k:'nb',id:'nb'}],items=[];
  for(const e of list){const V=vxModel(e.id);if(!V)continue;vxPos(e.o,e.id);items.push({V,k:e.k,id:e.id,x:e.o.X,z:e.o.Z,y:e.o.Y||0,r:e.o.R||0,s:(e.o.S||1)*(e.id==='d-plant'?grow:1),...(e.id==='d-lamp'?{light:{on:true,col:'#ffd98a',str:1.15,range:3.4,always:false}}:{})})}
- VX.scene={preset:'room',night:d.wall==='night'||VX.lamp,transparent:true,wall:{c1:w1,c2:w2,deco:false},desk:{c1:d1,c2:d2,c3:d1},items}}
+ VX.scene={preset:'room',night:d.wall==='night'||VX.lamp,transparent:true,wall:{c1:w1,c2:w2,deco:false},desk:{c1:d1,c2:d2,c3:d1},wallV:VX.models.wall,deskV:VX.models.desk,items}}
 function vxSize(){const cv=VX.cv;if(!cv||!cv.clientWidth)return;cv.width=Math.max(160,Math.round(cv.clientWidth/2));cv.height=Math.max(100,Math.round(cv.clientHeight/2));VX.cam.zoom=cv.clientWidth/cv.clientHeight<1.4?1.08:1;vxReq()}
 function vxReq(){if(!VX.raf)VX.raf=requestAnimationFrame(vxFrame)}
 function vxFrame(){VX.raf=0;if(!VX.on||!VX.scene||!VX.cv.isConnected)return;const sel=dkArr&&dkSel!==-1?VX.scene.items.findIndex(i=>i.k===dkSel):-1;
