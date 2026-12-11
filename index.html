@@ -11,7 +11,7 @@
 /* VOICE: cheerful, bright, a little silly, like the first sunny week of a Chinese school term
    IDEA: a Chinese campus: red-brick teaching building, ginkgo trees, the running track, blackboard, exercise books, the honor board
    PICTURE: an illustrated campus scene with falling ginkgo leaves; the notebook is a blue 作业本 that opens to grid-paper pages
-   COLOUR and TYPE: sky blue, ginkgo yellow, brick coral, chalkboard green on warm paper; ZCOOL KuaiLe display, Nunito UI, Noto Serif SC for reading
+   COLOUR and TYPE: sky blue, ginkgo yellow, brick coral, chalkboard green on warm paper; Tisu Pixel,ZCOOL KuaiLe display, Tisu Pixel,Nunito UI, Noto Serif SC for reading
    LAYOUT: pill tab bar, scene hero with blackboard, sticker-like cards with chunky shadows, centred book */
 :root{color-scheme:light dark;--bg:light-dark(#fff8ea,#141826);--ink:light-dark(#2b2440,#f1ecff);--mute:light-dark(#6d6680,#aaa4bd);--card:light-dark(#ffffff,#1f2434);--line:light-dark(#f1e3c8,#2f3550);--brick:light-dark(#f2604a,#ff8a78);--sky:light-dark(#3f9be0,#7ab8ff);--mint:light-dark(#22a77e,#5fd3ae);--gink:#ffc61a;--hl:light-dark(#fff0a3,#5a4b12);--grid:light-dark(#ffb0a3,#7a4040);--sky1:light-dark(#8fd3ff,#1c2654);--sky2:light-dark(#e6f7ff,#3d4c80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -20,8 +20,8 @@
 .oncl .w-only,.onweb .c-only{display:none!important}
 .vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .linkin{min-height:46px;font-size:16px;padding:0 12px;border-radius:12px;border:2px solid #3a4056;background:#fff;color:#2b2440;flex:1 1 220px;max-width:340px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.disp{font-family:"ZCOOL KuaiLe",Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tisu Pixel,Nunito,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Tisu Pixel","ZCOOL KuaiLe",Tisu Pixel,Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
 .para,.cn,.chz,.qchar,.qsent{font-family:"Noto Serif SC","Songti SC",serif}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -34,16 +34,19 @@ button,input,textarea,select{font:inherit;color:inherit}
 .spk{display:inline-flex;vertical-align:middle;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);cursor:pointer;align-items:center;justify-content:center;padding:0;color:var(--sky)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* pixel fonts: Tisu Pixel (from Tisustory) for all Latin text. It only has Latin letters, so Chinese falls back to the fonts after them, unchanged. Pinyin keeps Nunito, which has every tone mark. */
+@font-face{font-family:'Tisu Pixel';font-style:normal;font-weight:500;font-display:swap;src:url(data:font/woff;base64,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) format('woff')}
+rt,.qpy,.py .qo,.mpy,.cpy,.pyb{font-family:Nunito,"Noto Sans SC",system-ui,sans-serif!important}body{font-variant-ligatures:none}</style>
 </head>
 <body>
 
 <style>
 nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:2px solid var(--line)}
 nav.top .wrap{display:flex;align-items:center;gap:4px;padding:6px max(4vw,12px);overflow-x:auto;scrollbar-width:none}
-.brand{flex:none;display:flex;align-items:center;gap:8px;margin-right:8px;color:var(--ink);text-decoration:none;font:20px "ZCOOL KuaiLe",sans-serif;white-space:nowrap}
-.seal{display:inline-grid;place-items:center;width:34px;height:34px;background:var(--brick);color:#fff;border-radius:11px;font:20px "ZCOOL KuaiLe",sans-serif;transform:rotate(-6deg);box-shadow:0 3px 0 color-mix(in srgb,var(--brick) 70%,#000)}
+.brand{flex:none;display:flex;align-items:center;gap:8px;margin-right:8px;color:var(--ink);text-decoration:none;font:20px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;white-space:nowrap}
+.seal{display:inline-grid;place-items:center;width:34px;height:34px;background:var(--brick);color:#fff;border-radius:11px;font:20px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;transform:rotate(-6deg);box-shadow:0 3px 0 color-mix(in srgb,var(--brick) 70%,#000)}
 nav.top a.t{flex:none;display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:6px 12px;border-radius:14px;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
-nav.top a.t small{font:11px "ZCOOL KuaiLe",sans-serif;color:var(--mute)}
+nav.top a.t small{font:11px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:var(--mute)}
 nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4ff}
 .coin{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#ffe27a;color:#5a3d00;font-weight:900;text-decoration:none;white-space:nowrap;box-shadow:0 3px 0 #e8b72c}
 .coin i{width:16px;height:16px;border-radius:50%;background:#f5b400;box-shadow:inset 0 0 0 3px #ffe9a3}
@@ -69,10 +72,10 @@ nav.top a.t.on{background:var(--sky);color:#fff}nav.top a.t.on small{color:#e6f4
 @keyframes fall{0%{transform:translate(var(--x),-30px) rotate(0)}100%{transform:translate(calc(var(--x) + 120px),440px) rotate(560deg)}}
 .herow{position:relative;padding:clamp(22px,4vw,52px) max(5vw,16px)}
 .board{max-width:520px;background:#2f6b57;color:#f3fbef;border:12px solid #c98d55;border-radius:20px;padding:20px 24px 24px;box-shadow:0 10px 0 rgb(0 0 0/.12),inset 0 0 40px rgb(0 0 0/.18);position:relative}
-.board .hi{font:20px "ZCOOL KuaiLe",sans-serif;color:#ffe27a;margin:0}
+.board .hi{font:20px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:#ffe27a;margin:0}
 .board h1{font-size:clamp(30px,4vw,44px);line-height:1.12;margin:6px 0 10px;text-wrap:balance}
 .board p{margin:0 0 14px;opacity:.92}
-.board .big{font:clamp(40px,6vw,60px)/1 "ZCOOL KuaiLe",sans-serif}.board .big small{font-size:.38em;opacity:.85}
+.board .big{font:clamp(40px,6vw,60px)/1 "Tisu Pixel","ZCOOL KuaiLe",sans-serif}.board .big small{font-size:.38em;opacity:.85}
 .chalkbar{height:12px;border-radius:99px;background:rgb(255 255 255/.16);overflow:hidden;margin:10px 0 16px}.chalkbar i{display:block;height:100%;background:#ffe27a;border-radius:99px}
 .board::after{content:"";position:absolute;left:12%;right:12%;bottom:-22px;height:10px;border-radius:0 0 8px 8px;background:#a8703e}
 .hero .vxs{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
@@ -161,30 +164,30 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 .flat+.flat{width:min(280px,72%);margin-left:14px;transform:rotate(-1.5deg)}
 .flat:hover{transform:translateY(-4px) rotate(-1deg)}
 .flat::after{content:"";position:absolute;right:-5px;top:5px;bottom:5px;width:6px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(#fffaf0 0 2px,#e9dcc4 2px 3px)}
-.flat .sl{font:900 11px Nunito,sans-serif;background:rgb(255 255 255/.9);color:var(--b);border-radius:99px;padding:1px 6px;flex:none}
+.flat .sl{font:900 11px Tisu Pixel,Nunito,sans-serif;background:rgb(255 255 255/.9);color:var(--b);border-radius:99px;padding:1px 6px;flex:none}
 .flat .st{font:700 17px/1 "Noto Serif SC",serif;letter-spacing:.08em;white-space:nowrap}
-.flat .tn{font:700 12px Nunito,sans-serif;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.flat .tn{font:700 12px Tisu Pixel,Nunito,sans-serif;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .flat .sp{width:34px;height:8px;border-radius:4px;background:rgb(0 0 0/.25);overflow:hidden;flex:none}.flat .sp i{display:block;height:100%;background:#ffd166}
-.flat .rec{position:absolute;top:-12px;left:10px;background:#f2604a;color:#fff;font:800 11px Nunito,sans-serif;padding:1px 7px;border-radius:6px 6px 6px 0;transform:rotate(-4deg)}
+.flat .rec{position:absolute;top:-12px;left:10px;background:#f2604a;color:#fff;font:800 11px Tisu Pixel,Nunito,sans-serif;padding:1px 7px;border-radius:6px 6px 6px 0;transform:rotate(-4deg)}
 .flat .rib{position:absolute;right:30px;top:-4px;width:10px;height:56px;background:#e8b923;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
 .case{--wood:light-dark(#c98d55,#6e452c);--wood2:light-dark(#a8703e,#56351f);--back:light-dark(#8c5c3e,#3a2618);max-width:1100px;margin:0 auto;padding:16px 16px 6px;border-radius:22px;background:var(--wood2);box-shadow:0 8px 0 rgb(0 0 0/.12);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
 @media(max-width:760px){.case{grid-template-columns:minmax(0,1fr)}}
 .srow{position:relative;background:linear-gradient(var(--back),color-mix(in srgb,var(--back) 80%,#000));border-radius:10px 10px 0 0;padding:34px 14px 0;margin-bottom:22px}
 .srow::after{content:"";position:absolute;left:-8px;right:-8px;bottom:-16px;height:16px;border-radius:4px;background:linear-gradient(var(--wood),var(--wood2));box-shadow:0 6px 8px rgb(0 0 0/.25)}
 .plaque{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fff8ea;color:#2b2440;padding:3px 14px;border-radius:8px;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 2px 0 rgb(0 0 0/.2)}
-.plaque b{font:15px "ZCOOL KuaiLe",sans-serif;color:#f2604a;margin-right:6px;font-weight:400}
+.plaque b{font:15px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:#f2604a;margin-right:6px;font-weight:400}
 .deco2{flex:none;margin-left:auto;align-self:flex-end;width:74px;pointer-events:none}.deco2 svg{display:block;width:100%;height:auto}
 .books{display:flex;align-items:flex-end;gap:5px;min-height:200px;overflow-x:auto;overflow-y:visible;padding:16px 4px 0;scrollbar-width:thin}
 .spine{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border:0;border-radius:5px 5px 2px 2px;cursor:pointer;color:#fff;
  background:linear-gradient(90deg,var(--b) 0 10%,var(--a) 10% 86%,var(--b) 86%);box-shadow:inset 0 0 0 2px rgb(0 0 0/.08),2px 0 0 rgb(0 0 0/.18);transition:transform .2s}
 .spine:hover,.spine:focus-visible{transform:translateY(-12px)}
 .spine.tilt{transform:rotate(7deg);transform-origin:bottom left;margin-left:8px}.spine.tilt:hover{transform:rotate(7deg) translateY(-10px)}
-.spine .sl{font:900 11px Nunito,sans-serif;background:rgb(255 255 255/.9);color:var(--b);border-radius:99px;padding:1px 6px}
+.spine .sl{font:900 11px Tisu Pixel,Nunito,sans-serif;background:rgb(255 255 255/.9);color:var(--b);border-radius:99px;padding:1px 6px}
 .spine .st{flex:1;writing-mode:vertical-rl;text-orientation:upright;font:700 17px/1 "Noto Serif SC",serif;letter-spacing:.06em;overflow:hidden;max-height:100%}
-.spine .st.lat{text-orientation:mixed;font:800 13px Nunito,sans-serif}
+.spine .st.lat{text-orientation:mixed;font:800 13px Tisu Pixel,Nunito,sans-serif}
 .spine .sp{width:60%;height:28px;border-radius:4px;background:rgb(0 0 0/.22);display:flex;align-items:flex-end;overflow:hidden}.spine .sp i{display:block;width:100%;background:#ffe27a}
 .spine .rib{position:absolute;top:-6px;right:5%;width:8px;height:34px;background:#ffc61a;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
-.spine .rec{position:absolute;top:-18px;left:50%;transform:translateX(-50%) rotate(-8deg);background:#f2604a;color:#fff;font:12px "ZCOOL KuaiLe",sans-serif;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.spine .rec{position:absolute;top:-18px;left:50%;transform:translateX(-50%) rotate(-8deg);background:#f2604a;color:#fff;font:12px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;padding:1px 6px;border-radius:6px;white-space:nowrap}
 .bkcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:start}
 .bcover{height:170px;border-radius:6px 12px 12px 6px;display:grid;place-items:center;background:linear-gradient(90deg,var(--b) 0 12%,var(--a) 12%);color:#fff;box-shadow:0 6px 0 var(--b)}
 .bcover span{writing-mode:vertical-rl;text-orientation:upright;font:700 24px "Noto Serif SC",serif;letter-spacing:.08em;background:rgb(255 255 255/.18);padding:10px 6px;border-radius:6px}
@@ -211,7 +214,7 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
   </div>
   <div id="classVids"></div>
   <div id="myVids"></div>
-  <details class="imp" style="margin:26px 0 0"><summary style="cursor:pointer;font:24px 'ZCOOL KuaiLe',sans-serif">Have your own video file?</summary>
+  <details class="imp" style="margin:26px 0 0"><summary style="cursor:pointer;font:24px 'Tisu Pixel','ZCOOL KuaiLe',sans-serif">Have your own video file?</summary>
     <p class="sm" style="margin:4px 0 0">An MP4 or WebM with .srt or .vtt subtitles. Files stay on your device.</p>
     <label for="impT">Title</label><input type="text" id="impT" placeholder="e.g. My show, episode 1">
     <label for="impL" class="w-only">Video link (YouTube, Internet Archive or .mp4)</label><input type="text" id="impL" class="w-only" placeholder="https://www.youtube.com/watch?v=…">
@@ -226,14 +229,14 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 <style>
 .nbhead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
 .stat{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:14px 16px}
-.stat b{display:block;font:clamp(30px,5vw,44px)/1.05 "ZCOOL KuaiLe",sans-serif}
+.stat b{display:block;font:clamp(30px,5vw,44px)/1.05 "Tisu Pixel","ZCOOL KuaiLe",sans-serif}
 .stat .meter{margin-top:8px}
 .goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
 .goal{position:relative;background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px}
 .goal.on{border-color:var(--sky);box-shadow:0 5px 0 color-mix(in srgb,var(--sky) 45%,var(--line))}
 .goal.done{border-color:var(--mint);box-shadow:0 5px 0 color-mix(in srgb,var(--mint) 45%,var(--line))}
 .goal h3{margin:0;font-size:24px}.goal h3 .zh{color:var(--brick);margin-right:8px}
-.goal .num{font:clamp(26px,4vw,36px)/1.05 "ZCOOL KuaiLe",sans-serif}.goal .num small{font-size:.5em;color:var(--mute)}
+.goal .num{font:clamp(26px,4vw,36px)/1.05 "Tisu Pixel","ZCOOL KuaiLe",sans-serif}.goal .num small{font-size:.5em;color:var(--mute)}
 .goal p{margin:0;font-size:13px;color:var(--mute)}
 .goal .meter{margin-top:2px}.goal .meter.k{height:6px}.goal .meter.k i{background:var(--mint)}
 .goal .tag{align-self:flex-start;font-size:12px;font-weight:900;padding:3px 10px;border-radius:99px;background:var(--line)}
@@ -248,10 +251,10 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 .book.opening .cover{transform:rotateY(-160deg);opacity:0}
 .book.open .cover{display:none}
 .clabel{position:absolute;left:16%;right:9%;top:11%;background:#fff;color:#2b2440;border-radius:12px;padding:12px 14px 14px;box-shadow:0 0 0 3px #f2604a inset}
-.clabel b{display:block;text-align:center;font:34px "ZCOOL KuaiLe",sans-serif;color:#f2604a;line-height:1.1}
+.clabel b{display:block;text-align:center;font:34px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:#f2604a;line-height:1.1}
 .clabel .en{display:block;text-align:center;font-size:12px;color:#6d6680;margin-bottom:6px}
 .cl{font-size:13px;font-weight:700;display:flex;gap:6px;border-bottom:2px dotted #c9c2d6;padding:5px 0}.cl u{text-decoration:none;font-weight:900;color:#3f7be0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cfoot{position:absolute;left:16%;right:9%;bottom:6%;text-align:center;font:15px "ZCOOL KuaiLe",sans-serif;color:#fff;opacity:.9}
+.cfoot{position:absolute;left:16%;right:9%;bottom:6%;text-align:center;font:15px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:#fff;opacity:.9}
 .pl{position:absolute;touch-action:none;filter:drop-shadow(0 3px 3px rgb(0 0 0/.25))}.book.deco .pl{cursor:grab}.pl svg{display:block;width:100%;height:auto}
 .pl.sel{outline:2px dashed #fff;outline-offset:3px;border-radius:50%}
 .pages{display:none}
@@ -269,7 +272,7 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
 .face>.page{height:100%;overflow:hidden}
 .face.front::after,.face.back::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgb(0 0 0/.12),transparent 35%);opacity:0;transition:opacity .66s}
 .leaf.go .face::after{opacity:1}
-.phead{display:flex;justify-content:space-between;font:15px "ZCOOL KuaiLe",sans-serif;color:#f2604a;border-bottom:2px solid #ffd7cf;margin-bottom:10px;padding-bottom:4px}
+.phead{display:flex;justify-content:space-between;font:15px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:#f2604a;border-bottom:2px solid #ffd7cf;margin-bottom:10px;padding-bottom:4px}
 .cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}
 .cell{position:relative;display:flex;flex-direction:column;align-items:center;padding:2px 0 4px;border:0;background:transparent;cursor:pointer;color:#2b2440;border-radius:10px}
 .cell:hover .chz{border-color:#f2604a}
@@ -278,7 +281,7 @@ a.card{transition:transform .15s}a.card:hover{transform:translateY(-3px) rotate(
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0V10M0 5H10M0 0L10 10M10 0L0 10' stroke='%23ffb0a3' stroke-width='.1' stroke-dasharray='.5 .4' fill='none'/%3E%3C/svg%3E") center/100% 100%}
 .cell .cnt{font-size:10px;color:#8a839b;font-weight:800}
 .cell.empty{cursor:default}.cell.empty .chz{opacity:.55}
-.stamp{position:absolute;top:16px;right:-4px;transform:rotate(-14deg);width:30px;height:30px;border-radius:50%;border:2px solid #e8553f;color:#e8553f;font:15px "ZCOOL KuaiLe",sans-serif;display:grid;place-items:center;background:rgb(255 255 255/.8)}
+.stamp{position:absolute;top:16px;right:-4px;transform:rotate(-14deg);width:30px;height:30px;border-radius:50%;border:2px solid #e8553f;color:#e8553f;font:15px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;display:grid;place-items:center;background:rgb(255 255 255/.8)}
 .emptyp{padding:30px 10px;text-align:center;color:#6d6680}
 .bknav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 .deco{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:14px 16px;width:min(100%,560px)}
@@ -301,7 +304,7 @@ details.bk{margin-top:30px}
 .dk.flip svg{transform:scaleX(-1)}
 .scene.arr .dk{cursor:grab}.dk.sel{outline:3px dashed var(--brick);outline-offset:4px;border-radius:10px}
 .dkmini{position:relative;container-type:inline-size;aspect-ratio:3/4;border-radius:5px 10px 10px 5px;overflow:hidden;background:linear-gradient(90deg,rgb(0 0 0/.16) 0 7%,transparent 7%),#7cc3f2;box-shadow:0 5px 0 #4f9fd6,0 10px 16px rgb(0 0 0/.18);transform:rotate(-4deg)}
-.dkmini .ml{position:absolute;left:16%;right:9%;top:11%;background:#fff;border-radius:6px;padding:5% 3%;text-align:center;white-space:nowrap;font:19cqw/1.2 "ZCOOL KuaiLe",sans-serif;color:#f2604a;box-shadow:0 0 0 2px #f2604a inset}
+.dkmini .ml{position:absolute;left:16%;right:9%;top:11%;background:#fff;border-radius:6px;padding:5% 3%;text-align:center;white-space:nowrap;font:19cqw/1.2 "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:#f2604a;box-shadow:0 0 0 2px #f2604a inset}
 .dkmini .pl{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px rgb(0 0 0/.25))}.dkmini .pl svg{display:block;width:100%;height:auto}
 .scene.lit::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--lx) var(--ly),rgb(255 222 140/.5),transparent 42%)}
 .scene.night .wall{filter:brightness(.55)}.scene.night .deskt{filter:brightness(.7)}
@@ -368,7 +371,7 @@ details.bk{margin-top:30px}
 <style>
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px}
 .prac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:start}
-.pyb{font:clamp(34px,6vw,54px)/1.1 "ZCOOL KuaiLe",sans-serif;color:var(--brick)}
+.pyb{font:clamp(34px,6vw,54px)/1.1 "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:var(--brick)}
 .ctx{font:500 22px/1.8 "Noto Serif SC",serif;margin:12px 0 4px}
 .ctx u,.qsent u{text-decoration:none;display:inline-block;min-width:1.1em;border-bottom:3px solid var(--brick)}
 .tz{position:relative;width:min(100%,340px);aspect-ratio:1;color:#2b2440;border:3px solid #f2604a;border-radius:10px;background:#fffdf5}
@@ -390,10 +393,10 @@ details.bk{margin-top:30px}
 
 <style>
 .wallet{display:flex;flex-wrap:wrap;align-items:center;gap:18px;background:#ffe27a;color:#4a3400;border-radius:22px;padding:18px 22px;margin-bottom:22px;box-shadow:0 6px 0 #e8b72c}
-.wallet b{font:clamp(44px,7vw,66px)/1 "ZCOOL KuaiLe",sans-serif}
+.wallet b{font:clamp(44px,7vw,66px)/1 "Tisu Pixel","ZCOOL KuaiLe",sans-serif}
 .wallet ul{margin:0;padding-left:18px;font-size:14px;font-weight:600}
 .stk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 12px;border-radius:20px;background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
-.stk svg{width:88px;height:88px}.stk h4{margin:0;font:18px "ZCOOL KuaiLe",sans-serif}.stk .btn{min-height:40px;padding:0 14px;font-size:14px}
+.stk svg{width:88px;height:88px}.stk h4{margin:0;font:18px "Tisu Pixel","ZCOOL KuaiLe",sans-serif}.stk .btn{min-height:40px;padding:0 14px;font-size:14px}
 .stk.lock svg{filter:grayscale(1);opacity:.35}
 /* ---------- cover styles ---------- */
 .cover.cv-sketch,.dkmini.cv-sketch,.cvprev.cv-sketch{background:radial-gradient(circle at 20% 30%,rgb(255 255 255/.07) 0 1px,transparent 2px) 0 0/7px 7px,radial-gradient(circle at 70% 60%,rgb(0 0 0/.06) 0 1px,transparent 2px) 0 0/9px 9px,linear-gradient(160deg,#c9a77c,#b8956a);box-shadow:0 6px 0 #9c7a52,0 18px 30px rgb(0 0 0/.18);border-radius:6px 14px 14px 6px}
@@ -413,12 +416,12 @@ details.bk{margin-top:30px}
 .cv-matcha .clabel{box-shadow:0 0 0 3px #3d8a52 inset}.cv-matcha .clabel b{color:#3d8a52}.cv-matcha .cl u{color:#2f7044}
 .dkmini.cv-matcha .ml,.cvprev.cv-matcha .ml{color:#3d8a52;box-shadow:0 0 0 2px #3d8a52 inset}
 .cvprev{position:relative;container-type:inline-size;width:84px;aspect-ratio:3/4;border-radius:4px 9px 9px 4px;overflow:hidden;background:linear-gradient(90deg,rgb(0 0 0/.16) 0 7%,transparent 7%),#7cc3f2;box-shadow:0 4px 0 #4f9fd6}
-.cvprev .ml{position:absolute;left:18%;right:9%;top:14%;background:#fff;border-radius:4px;padding:5% 2%;text-align:center;font:17cqw/1.2 "ZCOOL KuaiLe",sans-serif;color:#f2604a;box-shadow:0 0 0 2px #f2604a inset;z-index:4}
+.cvprev .ml{position:absolute;left:18%;right:9%;top:14%;background:#fff;border-radius:4px;padding:5% 2%;text-align:center;font:17cqw/1.2 "Tisu Pixel","ZCOOL KuaiLe",sans-serif;color:#f2604a;box-shadow:0 0 0 2px #f2604a inset;z-index:4}
 
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .ph{font-size:11px;color:var(--mute)}
 .lb{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden}.lb th,.lb td{padding:12px 10px;border-bottom:2px solid var(--line);text-align:left}
-.lb th{font:15px "ZCOOL KuaiLe",sans-serif;background:#f2604a;color:#fff}
+.lb th{font:15px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;background:#f2604a;color:#fff}
 .lb td.n,.lb th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.lb tr.me{background:var(--hl)}
 .lb .rk{font-weight:900;width:3em}
 .join{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:16px;margin-bottom:18px}
@@ -457,22 +460,22 @@ details.bk{margin-top:30px}
 .toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
 .chap h2{font-size:24px;margin:30px 0 10px;padding-top:12px;border-top:3px dotted var(--grid)}.chap h2 .cn{margin-right:8px;font-family:"Noto Serif SC",serif;font-weight:700}
 .para{font-weight:500;font-size:23px;line-height:2.35;margin:0;letter-spacing:.02em}
-.para ruby,.cur .zh ruby{cursor:pointer;border-radius:4px;ruby-position:over}.para rt,.cur .zh rt{font:700 12px Nunito,sans-serif;color:var(--sky);letter-spacing:0}
+.para ruby,.cur .zh ruby{cursor:pointer;border-radius:4px;ruby-position:over}.para rt,.cur .zh rt{font:700 12px Tisu Pixel,Nunito,sans-serif;color:var(--sky);letter-spacing:0}
 .nopy .para rt{visibility:hidden}
 .para ruby.nw,.cur .zh ruby.nw{background:var(--hl)}.para ruby:hover{color:var(--brick)}
 .tr{margin:2px 0 18px;color:var(--mute);font-size:16px;line-height:1.55;border-left:4px solid var(--gink);padding-left:10px}
 .noen .tr{display:none}
 .gw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 3px 6px;max-width:9em}
-.gz{white-space:nowrap}.ge{font:600 11px/1.15 Nunito,sans-serif;color:var(--mint);text-align:center;letter-spacing:0;white-space:normal;max-width:8.5em}
+.gz{white-space:nowrap}.ge{font:600 11px/1.15 Tisu Pixel,Nunito,sans-serif;color:var(--mint);text-align:center;letter-spacing:0;white-space:normal;max-width:8.5em}
 .para:has(.gw){line-height:2.1}
 .endbox{margin:34px 0 6px;padding:22px;border-radius:20px;background:color-mix(in srgb,var(--gink) 22%,var(--card));text-align:center}
 .note{font-size:14px;color:var(--mute);margin:8px 0}
 .tip{background:color-mix(in srgb,var(--sky) 12%,var(--card));border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 0}
 .toclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
 .tocl{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:15px}
-.tocl .easy{display:inline-block;font:800 11px Nunito,sans-serif;font-style:normal;background:var(--mint);color:#fff;border-radius:99px;padding:1px 8px;margin-bottom:3px}
+.tocl .easy{display:inline-block;font:800 11px Tisu Pixel,Nunito,sans-serif;font-style:normal;background:var(--mint);color:#fff;border-radius:99px;padding:1px 8px;margin-bottom:3px}
 .tocl .ten{display:block;font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px}
-.tocl b{color:var(--brick);font:15px "ZCOOL KuaiLe",sans-serif;font-weight:400}.tocl .cn{font-size:15px;line-height:1.35}.tocl i{font-style:normal;color:var(--mint);font-weight:900}
+.tocl b{color:var(--brick);font:15px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;font-weight:400}.tocl .cn{font-size:15px;line-height:1.35}.tocl i{font-style:normal;color:var(--mint);font-weight:900}
 .tocl:hover{border-color:var(--brick)}.tocl.done{background:color-mix(in srgb,var(--mint) 12%,var(--bg))}.tocl.last{border-color:var(--sky)}
 .tip .nwk{background:var(--hl);padding:0 4px;border-radius:4px}
 </style>
@@ -525,20 +528,20 @@ details.bk{margin-top:30px}
 .qtop{display:flex;justify-content:space-between;align-items:center;font-weight:800}
 .linkb{background:none;border:0;color:var(--sky);font-weight:800;cursor:pointer;text-decoration:underline;min-height:40px}
 .qbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 16px}.qbar i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .3s}
-.qk{font:22px "ZCOOL KuaiLe",sans-serif;margin:0 0 10px}
+.qk{font:22px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;margin:0 0 10px}
 .qchar{font-size:96px;line-height:1.1;text-align:center;margin:4px 0 10px}
 .qsent{font-size:24px;line-height:1.8;margin:0 0 4px}
-.qpy{font:800 22px Nunito,sans-serif;color:var(--brick)}
-.bigplay{display:flex;align-items:center;gap:10px;margin:6px auto 6px;min-height:64px;padding:0 26px;border-radius:999px;border:0;background:var(--sky);color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--sky) 65%,#000)}
+.qpy{font:800 22px Tisu Pixel,Nunito,sans-serif;color:var(--brick)}
+.bigplay{display:flex;align-items:center;gap:10px;margin:6px auto 6px;min-height:64px;padding:0 26px;border-radius:999px;border:0;background:var(--sky);color:#fff;font:800 18px Tisu Pixel,Nunito,sans-serif;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--sky) 65%,#000)}
 .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .qo{min-height:84px;border-radius:20px;border:3px solid var(--line);background:var(--card);font:500 44px "Noto Serif SC",serif;cursor:pointer;box-shadow:0 5px 0 var(--line);color:var(--ink)}
-.qopts.py .qo{font:800 24px Nunito,sans-serif}
+.qopts.py .qo{font:800 24px Tisu Pixel,Nunito,sans-serif}
 .qo.right{background:#d5f6e6;border-color:#22a77e;color:#14583f}.qo.wrong{background:#ffe0da;border-color:#f2604a;color:#8a2416}
 .fb{margin:16px 0 12px;padding:12px 14px;border-radius:16px;font-size:16px}.fb.ok{background:#d5f6e6;color:#14583f}.fb.no{background:#ffe0da;color:#8a2416}
 .qend{text-align:center}
-.bigstamp{display:inline-grid;place-items:center;width:132px;height:132px;border-radius:50%;border:6px solid #e8553f;color:#e8553f;font:40px "ZCOOL KuaiLe",sans-serif;transform:rotate(-12deg);margin:10px auto;animation:stampin .4s ease-out}
+.bigstamp{display:inline-grid;place-items:center;width:132px;height:132px;border-radius:50%;border:6px solid #e8553f;color:#e8553f;font:40px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;transform:rotate(-12deg);margin:10px auto;animation:stampin .4s ease-out}
 @keyframes stampin{from{transform:rotate(-12deg) scale(2);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
-.qscore{font:44px "ZCOOL KuaiLe",sans-serif;margin:0}
+.qscore{font:44px "Tisu Pixel","ZCOOL KuaiLe",sans-serif;margin:0}
 .qres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 .qr{width:56px;height:56px;border-radius:12px;font:500 30px "Noto Serif SC",serif;cursor:pointer;border:3px solid;background:var(--card);color:var(--ink)}
 .qr.ok{border-color:#22a77e}.qr.no{border-color:#f2604a}
@@ -900,7 +903,7 @@ function glossize(p,m){const a=[...p],y=pys(p);let o='',i=0;
 /* ---------- reader ---------- */
 let pyOn=true,enOn=true,io=null,seenP=new Set(),cur=null,goCh=null;
 function rubyize(p){const a=[...p],y=pys(p);return a.map((c,i)=>HAN.test(c)?`<ruby class="h${S.c[c]?'':' nw'}" data-c="${c}" data-i="${i}" data-p="${esc(y[i])}">${c}<rt>${esc(y[i])||'&nbsp;'}</rt></ruby>`:esc(c)).join('')}
-function endBox(m){return `<p style="margin:0 0 4px;font:22px 'ZCOOL KuaiLe',sans-serif">${S.done[m.id]?'You finished this one!':m.kind==='film'?'Read the guide? Watch the film, then take the quiz.':'Quiz time!'}</p><button class="btn" data-quiz="${m.id}">${S.done[m.id]?'Retake the quiz':'Take the end-of-story quiz'}</button>`}
+function endBox(m){return `<p style="margin:0 0 4px;font:22px 'Tisu Pixel','ZCOOL KuaiLe',sans-serif">${S.done[m.id]?'You finished this one!':m.kind==='film'?'Read the guide? Watch the film, then take the quiz.':'Quiz time!'}</p><button class="btn" data-quiz="${m.id}">${S.done[m.id]?'Retake the quiz':'Take the end-of-story quiz'}</button>`}
 function openReader(id){if(S.gloss){const m0=byId(id);const need=m0&&!m0.lazy?needShards(m0):[];if(need.length){Promise.all(need.map(dshard)).then(()=>{if(location.hash==='#read-'+id)openReader(id)})}}
  const mm=id.match(/^([a-z]+)-(\d+)$/);if(mm&&!CHAP[id]){const bk=byId(mm[1]);if(bk&&bk.lazy){openChapter(bk,+mm[2]);return}}
  const m=byId(id);if(!m){location.hash='library';return}if(m.lazy){renderToc(m);return}if(!cur||cur.id!==m.id)seenP=new Set();cur=m;
@@ -1106,7 +1109,7 @@ function openWatch(id){const m=watchItem(id);if(!m){location.hash='films';return
 function bindV(v){const id=W.m.id,C=W.m.cues||[];
  v.onloadedmetadata=()=>{const p=(S.pos||{})[id];if(p&&p<v.duration-5)v.currentTime=p};
  v.onplay=()=>{$('#wPlay').textContent='Pause';loop()};v.onpause=()=>{$('#wPlay').textContent='Play';tick()};v.onseeked=tick;
- v.onended=()=>{if(C.length&&!W.m.stub){$('#cz').innerHTML=`<span style="font:22px 'ZCOOL KuaiLe',sans-serif">That's the end! 看完了！</span> <button class="btn" data-quiz="${W.m.id}">Take the quiz</button>`;$('#ce').textContent=''}};
+ v.onended=()=>{if(C.length&&!W.m.stub){$('#cz').innerHTML=`<span style="font:22px 'Tisu Pixel','ZCOOL KuaiLe',sans-serif">That's the end! 看完了！</span> <button class="btn" data-quiz="${W.m.id}">Take the quiz</button>`;$('#ce').textContent=''}};
  v.onerror=()=>toast('This video couldn’t be played. Try another link or an MP4/WebM file.')}
 function parseLink(u){u=(u||'').trim();let m;
  if(m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/))return{type:'yt',id:m[1]};
@@ -1142,7 +1145,7 @@ function openFilm(f){
  <p class="sm" style="margin-top:10px">${esc(f.note||'')} The film plays in the Internet Archive's own player. These old films have no subtitle files, so read the story beside it, tap any character to hear it, then take the quiz.</p></div>
  <div><div class="paper" style="padding:18px"><h2 style="margin:0 0 4px;font-size:26px">Study guide</h2>
  ${f.ch.map((c,ci)=>`<h3 style="margin:16px 0 6px;font-size:20px"><span class="cn" style="margin-right:6px">${esc(c.t)}</span>${esc(c.te||'')}</h3>${c.p.map((p,pi)=>`<p class="para" style="font-size:20px;line-height:2.2">${rubyize(p)} <button class="spk" data-sayc="${esc(p)}" aria-label="Read this line aloud">${SPK}</button></p>${c.e&&c.e[pi]?`<p class="tr">${esc(c.e[pi])}</p>`:''}`).join('')}`).join('')}
- <div class="endbox" style="margin-top:18px"><p style="margin:0 0 10px;font:20px 'ZCOOL KuaiLe',sans-serif">Watched it? Test yourself.</p><button class="btn" data-quiz="${f.id}">${S.done[f.id]?'Retake the film quiz':'Take the film quiz'}</button></div></div></div></div>`;
+ <div class="endbox" style="margin-top:18px"><p style="margin:0 0 10px;font:20px 'Tisu Pixel','ZCOOL KuaiLe',sans-serif">Watched it? Test yourself.</p><button class="btn" data-quiz="${f.id}">${S.done[f.id]?'Retake the film quiz':'Take the film quiz'}</button></div></div></div></div>`;
  if(!guideLogged.has(f.id)){guideLogged.add(f.id);let nw=0;f.ch.forEach(c=>c.p.forEach(p=>{for(const ch of p)if(HAN.test(ch)&&log(ch,f.id))nw++}));save();if(nw)toast(`+${plural(nw,'new character')} saved to your notebook`)}
  scrollTo(0,0)}
 function cueAt(t){const C=W.m.cues||[];let lo=0,hi=C.length-1,r=-1;while(lo<=hi){const k=(lo+hi)>>1;if(C[k].s<=t+.05){r=k;lo=k+1}else hi=k-1}return r}
@@ -1250,7 +1253,7 @@ const dkArt=id=>DK.find(x=>x.id===id);
 const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function streak(){const ds=new Set(S.days||[]),d=new Date();if(!ds.has(dayKey(d)))d.setDate(d.getDate()-1);let n=0;while(ds.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
 function monthDays(){const d=new Date(),p=d.getFullYear()+'-'+(d.getMonth()+1)+'-';return(S.days||[]).filter(x=>x.startsWith(p)).length}
-function itemSVG(id){const T=(x,y,t,sz,c,w)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" fill="${c||'#2b2440'}" font-weight="${w||700}" font-family="ZCOOL KuaiLe,Nunito,sans-serif">${t}</text>`;
+function itemSVG(id){const T=(x,y,t,sz,c,w)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" fill="${c||'#2b2440'}" font-weight="${w||700}" font-family="ZCOOL KuaiLe,Tisu Pixel,Nunito,sans-serif">${t}</text>`;
  switch(id){
  case 'd-lamp':return `<svg viewBox="0 0 100 120"><ellipse cx="50" cy="114" rx="30" ry="6" fill="#2b2440" opacity=".2"/><rect x="28" y="104" width="44" height="12" rx="6" fill="#4d8be6"/><path d="M50 106L36 64L66 30" stroke="#4d8be6" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="36" cy="64" r="6" fill="#ffc61a"/><path d="M54 14L92 38L76 52L44 30Z" fill="#ff8a73"/><ellipse cx="84" cy="46" rx="11" ry="5" fill="#fff6c2" transform="rotate(32 84 46)"/></svg>`;
  case 'd-plant':{const k=nKnown(),st=Math.min(5,Math.floor(k/10));const lv=[];const L=[[50,62,-20],[50,54,25],[50,46,-35],[50,40,35],[50,32,-10],[50,26,15]];for(let i=0;i<=st;i++){const[x,y,r]=L[i];lv.push(`<ellipse cx="${x+(r<0?-11:11)}" cy="${y}" rx="13" ry="6" fill="${i%2?'#3fbf7f':'#22a77e'}" transform="rotate(${r} ${x} ${y})"/>`)}
@@ -1262,7 +1265,7 @@ function itemSVG(id){const T=(x,y,t,sz,c,w)=>`<text x="${x}" y="${y}" text-ancho
  case 'd-clock':{const n=streak();return `<svg viewBox="0 0 110 90"><rect x="6" y="10" width="98" height="72" rx="18" fill="#ff8a73"/><rect x="18" y="22" width="74" height="40" rx="8" fill="#2b2440"/>${T(55,51,n+'天',24,'#7dffb0')}${T(55,76,'streak',11,'#fff','800')}<circle cx="22" cy="8" r="8" fill="#ffc61a"/><circle cx="88" cy="8" r="8" fill="#ffc61a"/></svg>`}
  case 'd-cal':{const d=new Date();return `<svg viewBox="0 0 90 100"><rect x="6" y="10" width="78" height="86" rx="10" fill="#fff" stroke="#e9dcc0" stroke-width="3"/><rect x="6" y="10" width="78" height="26" rx="10" fill="#f2604a"/><rect x="6" y="26" width="78" height="10" fill="#f2604a"/>${T(45,30,(d.getMonth()+1)+'月',16,'#fff')}${T(45,72,monthDays(),30,'#2b2440')}${T(45,88,'days studied',9,'#6d6680','800')}<rect x="22" y="4" width="6" height="14" rx="3" fill="#2b2440"/><rect x="62" y="4" width="6" height="14" rx="3" fill="#2b2440"/></svg>`}
  case 'd-lights':return `<svg viewBox="0 0 200 60"><path d="M4 10Q100 60 196 10" stroke="#6d6680" stroke-width="2" fill="none"/>${[20,45,70,100,130,155,180].map((x,i)=>{const y=10+50*(1-Math.pow((x-100)/96,2))*0.5;return `<circle cx="${x}" cy="${y+6}" r="6" fill="${['#ffc61a','#ff8fb1','#7dd3ff','#7dffb0'][i%4]}"/>`}).join('')}</svg>`;
- case 'd-cork':{const r=Object.entries(S.c).sort((a,b)=>b[1].f-a[1].f).slice(0,6).map(e=>e[0]);return `<svg viewBox="0 0 160 110"><rect x="4" y="4" width="152" height="102" rx="8" fill="#c98d55" stroke="#a8703e" stroke-width="6"/>${r.map((c,i)=>{const x=14+(i%3)*48,y=14+Math.floor(i/3)*46;return `<g class="dkc" data-c="${c}" style="cursor:pointer"><rect x="${x}" y="${y}" width="40" height="38" rx="3" fill="${['#fff6a8','#ffd6e0','#d6f0ff'][i%3]}" transform="rotate(${i%2?4:-3} ${x+20} ${y+19})"/><circle cx="${x+20}" cy="${y+3}" r="3.5" fill="#f2604a"/>${T(x+20,y+30,c,22,'#2b2440','500').replace('ZCOOL KuaiLe,Nunito','Noto Serif SC,serif')}</g>`}).join('')}${r.length?'':T(80,60,'新字',22,'#fff')}</svg>`}
+ case 'd-cork':{const r=Object.entries(S.c).sort((a,b)=>b[1].f-a[1].f).slice(0,6).map(e=>e[0]);return `<svg viewBox="0 0 160 110"><rect x="4" y="4" width="152" height="102" rx="8" fill="#c98d55" stroke="#a8703e" stroke-width="6"/>${r.map((c,i)=>{const x=14+(i%3)*48,y=14+Math.floor(i/3)*46;return `<g class="dkc" data-c="${c}" style="cursor:pointer"><rect x="${x}" y="${y}" width="40" height="38" rx="3" fill="${['#fff6a8','#ffd6e0','#d6f0ff'][i%3]}" transform="rotate(${i%2?4:-3} ${x+20} ${y+19})"/><circle cx="${x+20}" cy="${y+3}" r="3.5" fill="#f2604a"/>${T(x+20,y+30,c,22,'#2b2440','500').replace('ZCOOL KuaiLe,Tisu Pixel,Nunito','Noto Serif SC,serif')}</g>`}).join('')}${r.length?'':T(80,60,'新字',22,'#fff')}</svg>`}
  case 'd-globe':return `<svg viewBox="0 0 100 120"><path d="M20 60A32 32 0 0 0 80 60" stroke="#ffc61a" stroke-width="5" fill="none"/><circle cx="50" cy="56" r="28" fill="#3f9be0"/><path d="M34 44Q42 36 50 44T62 50Q58 62 48 60T34 44ZM56 70Q64 64 70 70Q66 78 58 78Z" fill="#7dffb0"/><rect x="47" y="84" width="6" height="18" fill="#ffc61a"/><rect x="30" y="102" width="40" height="10" rx="5" fill="#ffc61a"/></svg>`;
  case 'd-radio':return `<svg viewBox="0 0 120 90"><path d="M84 30L104 4" stroke="#6d6680" stroke-width="3"/><rect x="6" y="28" width="108" height="58" rx="14" fill="#22a77e"/><circle cx="38" cy="57" r="19" fill="#fff6c2"/>${[0,1,2].map(i=>`<circle cx="38" cy="57" r="${5+i*5}" fill="none" stroke="#c9b97a" stroke-width="1.5"/>`).join('')}<rect x="66" y="42" width="38" height="12" rx="4" fill="#fff6c2"/><circle cx="74" cy="70" r="6" fill="#ffc61a"/><circle cx="96" cy="70" r="6" fill="#ffc61a"/></svg>`;
  case 'd-trophy':{const n=(S.inv||[]).filter(i=>i.startsWith('a-')).length;return `<svg viewBox="0 0 100 120"><path d="M28 14H72V40C72 58 62 68 50 68C38 68 28 58 28 40Z" fill="#ffc61a"/><path d="M28 22H14C14 44 26 48 30 48M72 22H86C86 44 74 48 70 48" stroke="#ffc61a" stroke-width="6" fill="none"/><rect x="44" y="66" width="12" height="20" fill="#e8a317"/><rect x="26" y="86" width="48" height="26" rx="5" fill="#8a6a4f"/>${T(50,44,n,22,'#fff')}${T(50,104,'stickers',10,'#fff','800')}</svg>`}
