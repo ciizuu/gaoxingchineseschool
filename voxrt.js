@@ -75,12 +75,37 @@ function invert(a){const o=new Float32Array(16);const b00=a[0]*a[5]-a[1]*a[4],b0
  o[4]=(a[6]*b08-a[4]*b11-a[7]*b07)*det;o[5]=(a[0]*b11-a[2]*b08+a[3]*b07)*det;o[6]=(a[14]*b02-a[12]*b05-a[15]*b01)*det;o[7]=(a[8]*b05-a[10]*b02+a[11]*b01)*det;
  o[8]=(a[4]*b10-a[5]*b08+a[7]*b06)*det;o[9]=(a[1]*b08-a[0]*b10-a[3]*b06)*det;o[10]=(a[12]*b04-a[13]*b02+a[15]*b00)*det;o[11]=(a[9]*b02-a[8]*b04-a[11]*b00)*det;
  o[12]=(a[5]*b07-a[4]*b09-a[6]*b06)*det;o[13]=(a[0]*b09-a[1]*b07+a[2]*b06)*det;o[14]=(a[13]*b01-a[12]*b03-a[14]*b00)*det;o[15]=(a[8]*b03-a[9]*b01+a[10]*b00)*det;return o}
+/* ---- nature, as in Tisustory: grass blades over grass ground, and plants painted onto the ground (grass, flowers, reeds, pebbles, fallen leaves). Blades and flowers sway. ---- */
+const PLANT_KINDS=['grass','flowers','reeds','pebbles','leaves'];
+function natureMesh(g,pl){const P=[],N=[],C=[],W=[];const GW=Math.max(1,Math.min(16,+g.w||6)),GD=Math.max(1,Math.min(16,+g.d||4)),Y=.125,R=4;
+ const base=hex(g.col||'#8fcf6a'),mixc=(c,k,t)=>c.map((v,i)=>Math.min(1,v*k+(t?t[i]:0)));
+ const v=(p,n,c,w,lit)=>{P.push(p[0],p[1],p[2]);N.push(n[0],n[1],n[2]);C.push(c[0],c[1],c[2],lit?1:0);W.push(w)};
+ const blade=(x,z,h,w,lean,a,c0,c1)=>{const ca=Math.cos(a)*w,sa=Math.sin(a)*w,n=[-Math.sin(a)*.5,.6,Math.cos(a)*.6+.2];v([x-ca,Y,z-sa],n,c0,0);v([x+ca,Y,z+sa],n,c0,0);v([x+lean*Math.cos(a+1.57),Y+h,z+lean*Math.sin(a+1.57)],n,c1,h)};
+ const quad=(a,b,c,d,n,col,w,lit)=>{for(const q of[a,b,c,a,c,d])v(q,n,col,w,lit)};
+ const box=(x,z,y0,sx,sy,sz,col)=>{const x0=x-sx,x1=x+sx,z0=z-sz,z1=z+sz,y1=y0+sy,top=col,side=col.map(c=>c*.8);
+  quad([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0],top,0);quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],side,0);quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],side,0);quad([x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[1,0,0],side,0);quad([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1],side,0)};
+ const tuft=(i,j,s,n,h0,h1,dark)=>{for(let k=0;k<n;k++){const r=q=>hsh(i*7+k,j*13+q,s);const x=(i+r(1))/R,z=(j+r(2))/R;if(x<0||z<0||x>GW||z>GD)continue;const h=h0+r(3)*(h1-h0);
+   blade(x,z,h,.012+r(4)*.012,(r(5)-.5)*h*.5,r(6)*3.14,mixc(base,dark?.55:.68),mixc(base,dark?.85:1.05+r(7)*.15))}};
+ const dens=Math.max(0,Math.min(3,+g.blades||0));
+ if(dens&&(g.style||'plain')==='grass')for(let j=0;j<GD*R;j++)for(let i=0;i<GW*R;i++)tuft(i,j,11,[0,2,4,7][dens],.05,.13,false);
+ const M=(pl&&pl.m)||{},FL=[[1,.55,.7],[1,.85,.3],[1,1,1],[.75,.6,1],[1,.5,.4]];
+ for(const key in M){const[i,j]=key.split(',').map(Number),k=M[key],r=q=>hsh(i,j,900+q);if(!(i>=0&&j>=0&&i<GW*R&&j<GD*R))continue;
+  if(k==='grass')tuft(i,j,21,9,.14,.3,false);
+  else if(k==='reeds'){tuft(i,j,31,5,.3,.55,true);if(r(1)<.6){const x=(i+r(2))/R,z=(j+r(3))/R,h=.45+r(4)*.15;box(x,z,Y,.006,h,.006,[.35,.5,.25]);box(x,z,Y+h,.02,.07,.02,[.45,.28,.15])}}
+  else if(k==='flowers'){tuft(i,j,41,3,.05,.1,false);const n=2+Math.floor(r(1)*3);for(let f=0;f<n;f++){const q=t=>hsh(i*3+f,j*5,950+t),x=(i+q(1))/R,z=(j+q(2))/R,h=.07+q(3)*.09,c=FL[Math.floor(q(4)*FL.length)],s=.03+q(5)*.016;
+    v([x-.004,Y,z],[0,.5,.8],mixc(base,.7),0);v([x+.004,Y,z],[0,.5,.8],mixc(base,.7),0);v([x,Y+h,z],[0,.5,.8],mixc(base,.8),h);
+    quad([x-s,Y+h-s*.3,z],[x+s,Y+h-s*.3,z],[x+s,Y+h+s,z],[x-s,Y+h+s,z],[0,.6,.8],c,h);quad([x,Y+h-s*.3,z-s],[x,Y+h-s*.3,z+s],[x,Y+h+s,z+s],[x,Y+h+s,z-s],[.8,.6,0],c,h);
+    box(x,z,Y+h+s*.2,s*.35,s*.4,s*.35,[1,.85,.3])}}
+  else if(k==='pebbles'){const n=1+Math.floor(r(1)*3);for(let f=0;f<n;f++){const q=t=>hsh(i*5+f,j*3,970+t),g0=.55+q(5)*.25;box((i+.15+q(1)*.7)/R,(j+.15+q(2)*.7)/R,Y,.02+q(3)*.025,.012+q(4)*.02,.018+q(6)*.02,[g0,g0*.97,g0*.92])}}
+  else if(k==='leaves'){const n=4+Math.floor(r(1)*4),LC=[[1,.75,.1],[1,.84,.25],[.98,.62,.1],[.9,.7,.2]];for(let f=0;f<n;f++){const q=t=>hsh(i*9+f,j*11,990+t),x=(i+q(1))/R,z=(j+q(2))/R,a=q(3)*6.28,L=.05+q(4)*.03,Wd=L*.6,c=LC[Math.floor(q(5)*4)],y=Y+.003+f*.0004;
+    const pt=(u,w)=>[x+u*Math.cos(a)-w*Math.sin(a),y,z+u*Math.sin(a)+w*Math.cos(a)];quad(pt(-L,0),pt(0,-Wd),pt(L,0),pt(0,Wd),[0,1,0],c,0)}}}
+ return{P:new Float32Array(P),N:new Float32Array(N),C:new Float32Array(C),W:new Float32Array(W),n:P.length/3}}
 /* ---- renderer ---- */
 const DESK_Y=.75,DESK_W=4.2,DESK_D=2.2;
 function Renderer(cv,opt){opt=opt||{};this.cv=cv;const gl=this.gl=cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:!!opt.preserve});if(!gl)throw new Error('WebGL is not available');
  const shd=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
  const prg=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,shd(gl.VERTEX_SHADER,v));gl.attachShader(p,shd(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p};
- this.PR=prg(`attribute vec3 aP,aN;attribute vec4 aC;uniform mat4 uM,uVP;varying vec3 vN,vW;varying vec4 vC;void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}`,
+ this.PR=prg(`attribute vec3 aP,aN;attribute vec4 aC;attribute float aW;uniform mat4 uM,uVP;uniform float uT;varying vec3 vN,vW;varying vec4 vC;void main(){vec4 w=uM*vec4(aP,1.);w.x+=sin(uT*1.9+w.x*1.7+w.z*1.1)*aW*.18;w.z+=cos(uT*1.4+w.x*.9)*aW*.08;vW=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}`,
  `precision mediump float;varying vec3 vN,vW;varying vec4 vC;uniform vec3 uSun,uSunC,uAmb,uPickC;uniform vec3 uLP[8],uLC[8];uniform float uLR[8];uniform float uPick,uSel;
  void main(){if(uPick>.5){gl_FragColor=vec4(uPickC,1.);return;}vec3 n=normalize(vN);float sky=.5+.5*n.y;vec3 c=vC.rgb*(uAmb*(.65+.35*sky)+uSunC*max(dot(n,uSun),0.));
  for(int i=0;i<8;i++){vec3 L=uLP[i]-vW;float d=max(length(L),.001);float f=clamp(1.-d/max(uLR[i],.01),0.,1.);c+=vC.rgb*uLC[i]*(max(dot(n,L/d),0.)*.85+.15)*f*f*1.6;}if(vC.a>.5)c=mix(c,vC.rgb*1.1,.85);c+=uSel*vec3(.18,.14,0.);gl_FragColor=vec4(c,1.);}`);
@@ -121,21 +146,29 @@ Renderer.prototype.draw=function(scene,cam,o){o=o||{};const gl=this.gl,cv=this.c
   const x=c[0]*sc,y=c[1]*sc,z=c[2]*sc,ca=Math.cos(it.r||0),sa=Math.sin(it.r||0);LP.push(M[12]+x*ca+z*sa,M[13]+y,M[14]-x*sa+z*ca);const col=hex(lt.col||'#ffc873'),st=+lt.str||1;LC.push(col[0]*st,col[1]*st,col[2]*st);LR.push(+lt.range||2.4)});
  while(LP.length<24){LP.push(0,-999,0);LC.push(0,0,0);LR.push(1)}
  gl.uniform3fv(u('uLP'),LP);gl.uniform3fv(u('uLC'),LC);gl.uniform1fv(u('uLR'),LR);
+ gl.uniform1f(u('uT'),o.t!=null?o.t:t/1000);const lW=gl.getAttribLocation(P,'aW');gl.disableVertexAttribArray(lW);gl.vertexAttrib1f(lW,0);
  const draw=(V,mode,M,pick,pc,sel)=>{const m=this.mesh(V,mode);gl.useProgram(P);gl.uniformMatrix4fv(u('uM'),false,M);gl.uniform1f(u('uPick'),pick?1:0);gl.uniform3fv(u('uPickC'),pc||[0,0,0]);gl.uniform1f(u('uSel'),sel||0);
   for(const[n,b,s]of[['aP',m.p,3],['aN',m.nn,3],['aC',m.c,4]]){const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0)}gl.drawArrays(gl.TRIANGLES,0,m.n)};
  const room=scene.preset==='room';
  const free=scene.preset==='free';
  if(room){const wv=scene.wallV,dv=scene.deskV;draw(wv?recol(wv,night&&wv.pal[5]==='#8fd3ff'?Object.assign({n5:'#1d2350',n6:'#2a2f66',n7:'#3b3f7a',n8:'#fff3b0',n11:'#fff6c7',lit:[8,11]},scene.wall):scene.wall,[['c1',0],['c2',1],['n5',5],['n6',6],['n7',7],['n8',8],['n11',11]]):this.builtin('wall',scene.wall?Object.assign({},scene.wall,{night}):night),wv?surfOf({},wv):'',T(DESK_W/2,0,-.06),o.pick);draw(dv?recol(dv,scene.desk,[['c2',0],['c1',1],['c3',2],['c2',3]]):this.builtin('desk',scene.desk||null),dv?surfOf({},dv):'',T(DESK_W/2,0,DESK_D/2),o.pick)}
- else if(free){const g=scene.ground||{};draw(this.builtin('ground',g),'',T((+g.w||6)/2,0,(+g.d||4)/2),o.pick)}
+ else if(free){const g=scene.ground||{};draw(this.builtin('ground',g),'',T((+g.w||6)/2,0,(+g.d||4)/2),o.pick);if(!o.pick)this.drawNature(g,scene.plants,u)}
  else if(!scene.noPlinth&&scene.preset!=='sticker'&&scene.preset!=='front')draw(this.builtin('plinth'),'round',SC(plk(scene)),o.pick);
  if(!o.pick&&scene.preset!=='sticker'&&scene.preset!=='front'){gl.useProgram(this.SPR);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const l=gl.getAttribLocation(this.SPR,'aQ');gl.bindBuffer(gl.ARRAY_BUFFER,this.qb);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
   gl.uniformMatrix4fv(gl.getUniformLocation(this.SPR,'uVP'),false,this.VP);gl.uniform1f(gl.getUniformLocation(this.SPR,'uA'),night?.25:.3);
   scene.items.forEach(it=>{if(!it.V||(room&&+it.y>.02))return;const s=it.s||1,y=room?DESK_Y:free?.125:(scene.noPlinth?0:.14*plk(scene));gl.uniform3fv(gl.getUniformLocation(this.SPR,'uC'),[room||free?it.x:0,y+.003,room||free?it.z:0]);gl.uniform2fv(gl.getUniformLocation(this.SPR,'uS'),[it.V.w/it.V.res*.62*s,it.V.d/it.V.res*.62*s]);gl.drawArrays(gl.TRIANGLES,0,6)});
   gl.disableVertexAttribArray(l);gl.depthMask(true);gl.disable(gl.BLEND)}
  scene.items.forEach((it,i)=>{if(it.V)draw(it.V,surfOf(it,it.V),this.itemM(scene,it,i,t),o.pick,[(i+1)/255,0,0],o.sel===i?.6+.4*Math.sin(t/180):0)})};
+Renderer.prototype.drawNature=function(g,pl,u){const gl=this.gl,P=this.PR,key=JSON.stringify([g.w,g.d,g.col,g.style,g.blades,pl&&pl.m]);let e=this.nat;
+ if(!e||e.key!==key){if(e)for(const b of[e.p,e.nn,e.c,e.w])gl.deleteBuffer(b);const m=natureMesh(g,pl);if(!m.n){this.nat={key,n:0};return}const buf=a=>{const o=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return o};e=this.nat={key,p:buf(m.P),nn:buf(m.N),c:buf(m.C),w:buf(m.W),n:m.n}}
+ if(!e.n)return;gl.uniformMatrix4fv(u('uM'),false,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);gl.uniform1f(u('uPick'),0);gl.uniform1f(u('uSel'),0);
+ for(const[n,b,s]of[['aP',e.p,3],['aN',e.nn,3],['aC',e.c,4],['aW',e.w,1]]){const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0)}
+ gl.drawArrays(gl.TRIANGLES,0,e.n);gl.disableVertexAttribArray(gl.getAttribLocation(P,'aW'))};
+// does this scene have anything that sways?
+const swaying=s=>s&&s.preset==='free'&&s.ground&&s.ground.sway!==false&&((+s.ground.blades&&s.ground.style==='grass')||Object.keys((s.plants&&s.plants.m)||{}).length>0);
 Renderer.prototype.pick=function(scene,cam,cx,cy){const r=this.cv.getBoundingClientRect(),px=Math.floor((cx-r.left)/r.width*this.cv.width),py=this.cv.height-1-Math.floor((cy-r.top)/r.height*this.cv.height);
  this.draw(scene,cam,{pick:true});const d=new Uint8Array(4);this.gl.readPixels(px,py,1,1,this.gl.RGBA,this.gl.UNSIGNED_BYTE,d);return d[0]-1};
 Renderer.prototype.deskPoint=function(scene,cam,cx,cy){this.camera(scene,cam);const r=this.cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=1-(cy-r.top)/r.height*2,inv=invert(this.VP);
  const un=z=>{const v=[nx,ny,z,1],o=[0,0,0,0];for(let i=0;i<4;i++)for(let k=0;k<4;k++)o[i]+=inv[k*4+i]*v[k];return o.map(q=>q/o[3])};const PY=scene.preset==='free'?.125:DESK_Y,a=un(-1),b=un(1),t=(PY-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t]};
-G.VoxRT={ver:2,voxSmooth,meshOf,Renderer,mk,hsh,BUILT,DESK_W,DESK_D,DESK_Y};
+G.VoxRT={ver:3,swaying,PLANT_KINDS,voxSmooth,meshOf,Renderer,mk,hsh,BUILT,DESK_W,DESK_D,DESK_Y};
 })(window);

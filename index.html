@@ -550,7 +550,7 @@ details.bk{margin-top:30px}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
-<script src="voxrt.js?v=2"></script>
+<script src="voxrt.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1359,7 +1359,7 @@ function vxEvents(){const cv=VX.cv;let dr=null;const cl=(v,a,b)=>Math.max(a,Math
 /* ---------- voxel skins: library, chalkboard and school (Asset Studio projects in art/) ---------- */
 const VXS={st:'',R:null,cv:null,deco:{}};
 // bump ART_V whenever a file in art/ or voxrt.js changes, so browsers fetch the new one
-const ART_V=2;
+const ART_V=3;
 function vxsSnap(V,o){o=o||{};const k=o.k||2,p=o.pitch||0,cv=VXS.cv;cv.width=Math.max(1,Math.round(V.w*k));cv.height=Math.max(1,Math.round((V.h*Math.cos(p)+V.d*Math.sin(p)+(o.pad||0)*V.res)*k));
  VXS.R.draw({preset:'front',transparent:true,pad:o.pad||0,items:[{V,s:1,r:o.yaw||0}]},{yaw:0,pitch:p});return cv.toDataURL()}
 const vxsTint=(V,a,b)=>({...V,id:V.id+a+b,pal:[a,b,...V.pal.slice(2)]});
@@ -1381,7 +1381,7 @@ function vxsInit(){if(VXS.st||!window.VoxRT||!(VoxRT.ver>=2))return;VXS.st='load
    if(B.chalkboard)css.push(`.vxl .board{border-radius:0;border-image:${img(vxsSnap(B.chalkboard),'6 fill / 12px round')};image-rendering:pixelated}`);
    if(B['chalk tray']){const T=B['chalk tray'],u=vxsSnap(T,{k:2,pitch:.6});css.push(`.vxl .board::after{background:url(${u}) center/100% 100% no-repeat;border-radius:0;height:auto;aspect-ratio:${T.w}/${(T.h*Math.cos(.6)+T.d*Math.sin(.6)).toFixed(2)};top:calc(100% + 4px);bottom:auto;image-rendering:pixelated}`)}
    if(sch&&sch.scene&&sch.scene.free){const S0=by(sch),byId={};for(const a of sch.assets)byId[a.id]=a;const cv=VXS.cv;cv.width=720;cv.height=340;
-    VXS.R.draw({preset:'free',transparent:true,night:matchMedia('(prefers-color-scheme: dark)').matches,ground:sch.scene.free.ground,items:sch.scene.free.items.map(it=>({...it,V:byId[it.a]})).filter(it=>it.V)},sch.fcam||{yaw:0,pitch:.3});
+    VXS.R.draw({preset:'free',transparent:true,night:matchMedia('(prefers-color-scheme: dark)').matches,ground:sch.scene.free.ground,plants:sch.scene.free.plants,items:sch.scene.free.items.map(it=>({...it,V:byId[it.a]})).filter(it=>it.V)},sch.fcam||{yaw:0,pitch:.3},{t:1});
     const im=$('.hero .vxs');im.src=cv.toDataURL();im.hidden=false;$('.hero').classList.add('vx')}
   }catch(e){}
   if(css.length){const st=document.createElement('style');st.id='vxs';st.textContent=css.join('\n');document.head.append(st);document.body.classList.add('vxl')}
