@@ -137,5 +137,5 @@ Renderer.prototype.pick=function(scene,cam,cx,cy){const r=this.cv.getBoundingCli
  this.draw(scene,cam,{pick:true});const d=new Uint8Array(4);this.gl.readPixels(px,py,1,1,this.gl.RGBA,this.gl.UNSIGNED_BYTE,d);return d[0]-1};
 Renderer.prototype.deskPoint=function(scene,cam,cx,cy){this.camera(scene,cam);const r=this.cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=1-(cy-r.top)/r.height*2,inv=invert(this.VP);
  const un=z=>{const v=[nx,ny,z,1],o=[0,0,0,0];for(let i=0;i<4;i++)for(let k=0;k<4;k++)o[i]+=inv[k*4+i]*v[k];return o.map(q=>q/o[3])};const PY=scene.preset==='free'?.125:DESK_Y,a=un(-1),b=un(1),t=(PY-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t]};
-G.VoxRT={voxSmooth,meshOf,Renderer,mk,hsh,BUILT,DESK_W,DESK_D,DESK_Y};
+G.VoxRT={ver:2,voxSmooth,meshOf,Renderer,mk,hsh,BUILT,DESK_W,DESK_D,DESK_Y};
 })(window);
